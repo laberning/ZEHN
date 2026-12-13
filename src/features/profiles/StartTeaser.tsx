@@ -1,5 +1,5 @@
 // Teaser der Startseite: die Grundreihe, das F verschwindet, am Platz klebt der Zettel des Diebs.
-// Reine Dekoration (Text steht darunter); bei reduzierter Bewegung steht das F still als leere Kappe.
+// Reine Dekoration (Text steht darunter); das F blendet auch bei reduzierter Bewegung aus und ein (profiles.css).
 
 import { START_TEXTS } from '../../content/texts/shell.ts';
 

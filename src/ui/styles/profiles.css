@@ -49,11 +49,18 @@
 .start-gap {
   width: 18px;
 }
-/* das F: leere gestrichelte Kappe, der Buchstabe blendet ruhig aus und wieder ein (aus bei reduzierter Bewegung, base.css) */
+/* das F: leere gestrichelte Kappe, der Buchstabe blendet ruhig aus und wieder ein */
 .start-key.gone {
   border-style: dashed;
   color: transparent;
   animation: start-fade 2.4s ease-in-out infinite alternate;
+}
+/* Auch bei „Bewegung reduzieren“: Das F bewegt sich nicht, es wechselt nur die Farbe, und sein Verschwinden ist
+   die Aussage des Bildes (die Regel in base.css schaltet sonst jede Animation ab) */
+@media (prefers-reduced-motion: reduce) {
+  .start-key.gone {
+    animation: start-fade 2.4s ease-in-out infinite alternate !important;
+  }
 }
 @keyframes start-fade {
   from {
