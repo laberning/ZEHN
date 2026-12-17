@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { findModule } from '../domain/course.ts';
 import { examStory, fallakte, moduleLabel } from '../domain/book.ts';
-import { isTypeable, learnKey } from '../domain/keyboard.ts';
+import { learnKey, STANDARD } from '../domain/keyboard.ts';
 import { isDigit } from '../domain/textGenerator.ts';
 import { objectOf, stageAt } from '../domain/storyObject.ts';
 import type { Choice, Line } from '../domain/dialog.ts';
@@ -53,7 +53,7 @@ describe('Akt 6: Gerüst', () => {
     for (const k of keys) {
       expect(isDigit(k), k).toBe(true);
       expect(learnKey(k), k).toBe(k);
-      expect(isTypeable(k), k).toBe(true);
+      expect(STANDARD.isTypeable(k), k).toBe(true);
     }
   });
 

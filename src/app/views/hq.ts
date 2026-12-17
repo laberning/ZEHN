@@ -146,8 +146,8 @@ export function hqView(p: Profile, rules: GameRules, story: Pick<StoryContent, '
     incoming: incomingMessage(p, story, undefined, time),
     modules: missionMap(p, rules, story, current),
     extra: extraCards(p, rules, story, owned, new Set(waiting.flatMap((g) => g.gives ?? []))),
-    keyRule: current && briefingSeen(p, story, current) ? keyRuleText(learnKeys(findLesson(rules.course, current).lesson.newKeys)) : null,
-    todo: current ? lessonTodo(lessonStatus(p, rules.course, current)) : null,
+    keyRule: current && briefingSeen(p, story, current) ? keyRuleText(rules.layout, learnKeys(findLesson(rules.course, current).lesson.newKeys)) : null,
+    todo: current ? lessonTodo(rules.layout, lessonStatus(p, rules.course, current)) : null,
     nextGift: waiting.length ? nextGiftText({ kind: 'waiting' }) : nextGift(p, rules, story, current),
   };
 }

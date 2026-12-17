@@ -5,6 +5,7 @@ import { lessonAdvice, lessonRuleText, roundAdvice, slippedAdvice } from '../../
 import type { Seal } from '../../domain/mastery.ts';
 import type { LessonStatus } from '../../domain/progress.ts';
 import type { RoundReview } from '../../domain/roundReview.ts';
+import { useKeyboardLayout } from '../hooks/useKeyboardLayout.ts';
 import { KeySeals } from './KeySeals.tsx';
 import { KruemelSays } from './KruemelSays.tsx';
 
@@ -20,12 +21,13 @@ interface Props {
 }
 
 export function LessonCheck({ status, before, review = null, slipped = null }: Props) {
-  const roundNote = roundAdvice(review);
+  const layout = useKeyboardLayout();
+  const roundNote = roundAdvice(layout, review);
   return (
     <div className="lesson-check">
-      <KruemelSays size={64}>{lessonAdvice(status)}</KruemelSays>
+      <KruemelSays size={64}>{lessonAdvice(layout, status)}</KruemelSays>
       {roundNote && <KruemelSays size={64}>{roundNote}</KruemelSays>}
-      {slipped && <KruemelSays size={64}>{slippedAdvice(slipped)}</KruemelSays>}
+      {slipped && <KruemelSays size={64}>{slippedAdvice(layout, slipped)}</KruemelSays>}
       <KeySeals seals={status.keys} before={before} big />
       <p className="muted rule">{lessonRuleText(status)}</p>
     </div>

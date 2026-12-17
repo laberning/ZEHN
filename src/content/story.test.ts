@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { keysUpTo, lessonOrder } from '../domain/course.ts';
 import { timeOf, timeVars, type TimeInfo } from '../domain/daytime.ts';
 import { availableLines, fillLine, type ChatId, type Line } from '../domain/dialog.ts';
-import { SHIFT_RIGHT, charsOf, isCapitalLetter, isShiftKey, isTypeable, keystrokeFor, learnKeys, type Finger } from '../domain/keyboard.ts';
+import { SHIFT_RIGHT, charsOf, isCapitalLetter, isShiftKey, learnKeys, type Finger, STANDARD } from '../domain/keyboard.ts';
 import type { StoryRef } from '../domain/book.ts';
 import { ALL_ACTS, BUILT_ACTS, ALL_CASES as EXTRA_CASES, ALL_COURSE, ALL_LESSONS, ALL_SCENES as SCENES, EXAM_STORY, LESSON_STORY, OBJECTS, actScenes, isMain, mainRank, masteredRank, sceneLines } from '../test/content.ts';
 import { emojisIn, hasEmoji } from '../test/emoji.ts';
@@ -102,7 +102,7 @@ describe('Fallakte', () => {
 const briefingKeys = (chars: readonly string[]): string[] => [
   ...new Set(
     chars.flatMap((c) => {
-      const k = keystrokeFor(c)!;
+      const k = STANDARD.keystrokeFor(c)!;
       const shift = k.shift === 'left' ? 'ShiftLeft' : 'ShiftRight';
       if (isCapitalLetter(c)) return [shift];
       if (k.altGr) return ['AltRight', k.key.code];
@@ -126,7 +126,7 @@ const FINGER_WORD: Record<Finger, RegExp> = {
 
 /** Nennt der Text den Finger der Lerneinheit? Bei mehreren Zeichen einer Einheit genügt ein Treffer; eine Umschalttaste tippt der kleine Finger */
 function mentionsFingerOf(text: string, unit: string, newKeys: readonly string[]): boolean {
-  const fingers: Finger[] = isShiftKey(unit) ? [unit === SHIFT_RIGHT ? 'rPinky' : 'lPinky'] : charsOf(unit, newKeys).map((c) => keystrokeFor(c)!.key.finger);
+  const fingers: Finger[] = isShiftKey(unit) ? [unit === SHIFT_RIGHT ? 'rPinky' : 'lPinky'] : charsOf(unit, newKeys).map((c) => STANDARD.keystrokeFor(c)!.key.finger);
   return fingers.some((f) => FINGER_WORD[f].test(text));
 }
 
@@ -359,7 +359,7 @@ describe('Chat-Szenen', () => {
           expect(l.choices.length, `${id}: getippte Antwort steht allein`).toBe(1);
           for (const c of l.choices) {
             found.push({ lessonId, word: c.typed! });
-            expect([...c.typed!].every((ch) => ok.has(ch) && isTypeable(ch)), `${id}: ${c.typed}`).toBe(true);
+            expect([...c.typed!].every((ch) => ok.has(ch) && STANDARD.isTypeable(ch)), `${id}: ${c.typed}`).toBe(true);
             expect(c.text, id).toBe(c.typed);
           }
         }

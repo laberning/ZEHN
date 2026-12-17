@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSE } from '../../content/course.ts';
 import { findLesson, keysUpTo } from '../../domain/course.ts';
 import { DAY, PUNCT_COURSE, SHIFT_COURSE, T0, keyStat, mastered, masteredModule, profile } from '../../test/factories.ts';
-import { SHIFT_LEFT } from '../../domain/keyboard.ts';
+import { SHIFT_LEFT, STANDARD } from '../../domain/keyboard.ts';
 import { applyKeystrokes, type ScoredKeystroke } from '../../domain/keyStats.ts';
 import { parentTexts } from '../../content/texts/akte.ts';
 import { RULES } from '../rules.ts';
@@ -96,7 +96,7 @@ describe('akteView: Zeichen mit Umschalttaste', () => {
     expect(v.heat['?']).not.toBeNull();
     expect(v.shakyKeys.map((k) => k.key)).toEqual(['?']);
     expect(v.shakyText).toBe('Übe besonders: Fragezeichen (rechter kleiner Finger + linke Shift-Taste, 80 %)');
-    expect(parentTexts({ ...v.parent, apm: null, shaky: v.shakyKeys }).attention).toContain('Fragezeichen (rechter kleiner Finger + linke Shift-Taste) wird noch oft vertippt');
+    expect(parentTexts(STANDARD, { ...v.parent, apm: null, shaky: v.shakyKeys }).attention).toContain('Fragezeichen (rechter kleiner Finger + linke Shift-Taste) wird noch oft vertippt');
   });
 });
 
@@ -106,7 +106,7 @@ describe('akteView: Bewegung je Taste', () => {
   const ok = (expected: string, n: number): ScoredKeystroke[] => Array.from({ length: n }, () => ({ expected, correct: true, ms: 400, typed: expected }));
   /** Taste mit 30 Anschlägen, `wrong` davon Griffe zu `typed` (zu hoch oder zu tief), Rest richtig */
   const shaky = (key: string, typed: string, wrong: number): ScoredKeystroke[] => [...ok(key, 30 - wrong), ...Array.from({ length: wrong }, () => slip(key, typed))];
-  const view = (strokes: ScoredKeystroke[]) => akteView(profile({ ...begun, stats: applyKeystrokes({}, strokes) }), RULES, T0);
+  const view = (strokes: ScoredKeystroke[]) => akteView(profile({ ...begun, stats: applyKeystrokes(STANDARD, {}, strokes) }), RULES, T0);
 
   it('ein Satz je Wackeltaste mit klarem Muster, in der Reihenfolge der Wackeltasten', () => {
     const v = view([...shaky('k', 'i', 6), ...shaky('d', 'e', 4)]);
@@ -132,7 +132,7 @@ describe('akteView: Bewegung je Taste', () => {
 
   it('falsche Umschalt-Hand wird an der Umschalttaste gezeigt, nicht am Buchstaben', () => {
     const strokes: ScoredKeystroke[] = Array.from({ length: 5 }, () => ({ expected: 'K', correct: true, ms: 400, typed: 'K', shift: 'right' as const }));
-    const stats = applyKeystrokes({}, strokes);
+    const stats = applyKeystrokes(STANDARD, {}, strokes);
     expect(stats[SHIFT_LEFT]?.howSamples).toBe(5);
     const v = akteView(profile({ ...begun, stats }), RULES, T0);
     expect(v.movementTexts).toEqual(['Beim Großschreiben hält meist die falsche Hand: linker kleiner Finger hält, die rechte Hand tippt.']);

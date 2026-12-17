@@ -61,7 +61,7 @@ export function recordExercise(p: Profile, input: ExerciseInput, rules: GameRule
   const stars = starsFor(result, averageApm(p), rewards.stars);
   const full = xpFor(result, stars, rewards.xp);
   const xp = kind === 'warmup' ? Math.round(full * rewards.warmupXpFactor) : full;
-  const { stats, latches } = recordStrokes(p, scored, rules.course);
+  const { stats, latches } = recordStrokes(rules.layout, p, scored, rules.course);
 
   const old = p.lessons[lessonId] ?? { exercises: 0, bestStars: 0, mastered: false, best: 0 };
   const counts = kind === 'exercise';
@@ -100,7 +100,7 @@ export function recordExam(p: Profile, input: ExamInput, rules: GameRules): Outc
   const stars = passed ? starsFor(result, averageApm(p), rewards.stars) : 1;
   const xp = passed ? rewards.examPassXp + xpFor(result, stars, rewards.xp) : rewards.examFailXp;
   const lessonId = lastLessonOf(findModule(rules.course, moduleId)).id;
-  const { stats, latches } = recordStrokes(p, scored, rules.course);
+  const { stats, latches } = recordStrokes(rules.layout, p, scored, rules.course);
   const next: Profile = {
     ...p,
     xp: p.xp + xp,

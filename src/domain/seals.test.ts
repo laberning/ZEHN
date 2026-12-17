@@ -6,7 +6,7 @@ import { lessonTodo, sealAdvice } from './format.ts';
 import { applyKeystrokes, updateKeyStat, type KeyStat } from './keyStats.ts';
 import { HEAT_MID, MEASURE_MIN, accuracyHeat, blockingLatch, heatScale, hitsToOpen, isMastered, sealOf, sealsFor, shakyKeys, slippedSeal, type MasteryCriteria } from './mastery.ts';
 import { liveSeals, missionReducer, missionStart, planRounds } from './mission.ts';
-import { SHIFT_LEFT, SHIFT_RIGHT } from './keyboard.ts';
+import { SHIFT_LEFT, SHIFT_RIGHT, STANDARD } from './keyboard.ts';
 import { lessonStatus, recordStrokes } from './progress.ts';
 import { recordExercise } from './record.ts';
 import { startTyping, typingResult } from './typing.ts';
@@ -94,31 +94,31 @@ describe('Hinweise', () => {
     const seals = [sealOf('l', stat(), C), sealOf('s', stat({ accuracy: 0.8 }), C)];
     expect(blockingLatch(seals[1]!)).toBe('precision');
     expect(blockingLatch(seals[0]!)).toBeNull();
-    expect(sealAdvice(seals)).toBe(`L sitzt! S (linker Ringfinger) noch etwas genauer (noch ${seals[1]!.hitsToOpen} Treffer).`);
-    expect(sealAdvice([sealOf('s', undefined, C)])).toBe('S (linker Ringfinger) braucht noch ein paar Anschläge.');
-    expect(sealAdvice([sealOf('s', stat({ avgMs: 1500 }), C)])).toBe('S (linker Ringfinger) noch etwas flüssiger.');
-    expect(sealAdvice([seals[0]!])).toMatch(/Alle Siegel sind offen/);
+    expect(sealAdvice(STANDARD, seals)).toBe(`L sitzt! S (linker Ringfinger) noch etwas genauer (noch ${seals[1]!.hitsToOpen} Treffer).`);
+    expect(sealAdvice(STANDARD, [sealOf('s', undefined, C)])).toBe('S (linker Ringfinger) braucht noch ein paar Anschläge.');
+    expect(sealAdvice(STANDARD, [sealOf('s', stat({ avgMs: 1500 }), C)])).toBe('S (linker Ringfinger) noch etwas flüssiger.');
+    expect(sealAdvice(STANDARD, [seals[0]!])).toMatch(/Alle Siegel sind offen/);
   });
 
   it('„Noch zu tun“ fürs HQ', () => {
     const p = profile({ stats: { f: stat(), j: stat({ accuracy: 0.5 }) } });
-    expect(lessonTodo(lessonStatus(p, TEST_COURSE, 'a1'))).toBe('J (rechter Zeigefinger): genauer tippen');
-    expect(lessonTodo(lessonStatus(profile(), TEST_COURSE, 'a1'))).toBe('F (linker Zeigefinger): mehr üben · J (rechter Zeigefinger): mehr üben');
+    expect(lessonTodo(STANDARD, lessonStatus(p, TEST_COURSE, 'a1'))).toBe('J (rechter Zeigefinger): genauer tippen');
+    expect(lessonTodo(STANDARD, lessonStatus(profile(), TEST_COURSE, 'a1'))).toBe('F (linker Zeigefinger): mehr üben · J (rechter Zeigefinger): mehr üben');
     const ready = profile({ stats: { f: stat(), j: stat() } });
-    expect(lessonTodo(lessonStatus(ready, TEST_COURSE, 'a1'))).toBe('Noch 2 Übungsrunden');
-    expect(lessonTodo(lessonStatus(profile({ lessons: { a1: { exercises: 2, bestStars: 1, mastered: true, best: 1 } } }), TEST_COURSE, 'a1'))).toBeNull();
+    expect(lessonTodo(STANDARD, lessonStatus(ready, TEST_COURSE, 'a1'))).toBe('Noch 2 Übungsrunden');
+    expect(lessonTodo(STANDARD, lessonStatus(profile({ lessons: { a1: { exercises: 2, bestStars: 1, mastered: true, best: 1 } } }), TEST_COURSE, 'a1'))).toBeNull();
   });
 });
 
 describe('Live-Siegel in der Runde', () => {
   const rounds = planRounds(TEST_COURSE, 'a1');
-  const base = applyKeystrokes({}, strokes('f', 12));
+  const base = applyKeystrokes(STANDARD, {}, strokes('f', 12));
   const type = (s: ReturnType<typeof missionStart>, text: string, from = 0) =>
     [...text].reduce((st, ch, i) => missionReducer(st, { type: 'key', ch, now: (from + i) * 400 }), s);
   const samplesOfF = (s: ReturnType<typeof missionStart>) => liveSeals(s, ['f'], C)[0]!.samples;
 
   it('Werte ändern sich nur am Wortende', () => {
-    let s = missionStart(rounds, startTyping('ff ff jj'), base);
+    let s = missionStart(STANDARD, rounds, startTyping('ff ff jj'), base);
     expect(samplesOfF(s)).toBe(12);
     s = type(s, 'ff');
     expect(samplesOfF(s)).toBe(12); // Wort noch nicht zu Ende
@@ -129,7 +129,7 @@ describe('Live-Siegel in der Runde', () => {
   });
 
   it('nach dem Speichern der Runde zählt nichts doppelt', () => {
-    let s = missionStart(rounds, startTyping('ff ff'), base);
+    let s = missionStart(STANDARD, rounds, startTyping('ff ff'), base);
     s = type(s, 'ff ff');
     expect(s.phase).toBe('saving');
     expect(samplesOfF(s)).toBe(16);
@@ -143,7 +143,7 @@ describe('Live-Siegel in der Runde', () => {
 
   it('ein gesichertes Siegel bleibt bei einem Fehler mitten in der Runde gesichert', () => {
     const sitting = { f: keyStat({ samples: 40, accuracy: 0.9, avgMs: 500 }) };
-    const fresh = () => type(missionStart(rounds, startTyping('f ff'), sitting), 'xf ');
+    const fresh = () => type(missionStart(STANDARD, rounds, startTyping('f ff'), sitting), 'xf ');
     expect(liveSeals(fresh(), ['f'], C)[0]).toMatchObject({ secured: false }); // ohne Merker: 0,9 -> 0,83 schließt
     const live = liveSeals(fresh(), ['f'], C, { f: ['training', 'precision', 'tempo'] })[0]!;
     expect(live.accuracy).toBeLessThan(0.9);
@@ -152,14 +152,14 @@ describe('Live-Siegel in der Runde', () => {
 
   it('ein Riegel, der mitten in der Runde aufgeht, bleibt beim nächsten Fehler offen', () => {
     const almost = { f: keyStat({ samples: 40, accuracy: 0.88, avgMs: 500 }) };
-    let s = type(missionStart(rounds, startTyping('fff f ff'), almost), 'fff ');
+    let s = type(missionStart(STANDARD, rounds, startTyping('fff f ff'), almost), 'fff ');
     expect(liveSeals(s, ['f'], C)[0]!.secured).toBe(true); // 3 Treffer: über 90 %
     s = type(s, 'xf ', 4);
     const live = liveSeals(s, ['f'], C)[0]!;
     expect(live.accuracy).toBeLessThan(0.9);
     expect(live.secured).toBe(true);
     // ohne die Merker wäre er bei diesem Wert zu: die Riegel folgen dem Verlauf, nicht nur dem Endwert
-    expect(sealsFor(applyKeystrokes(almost, s.typing.scored), ['f'], C)[0]!.secured).toBe(false);
+    expect(sealsFor(applyKeystrokes(STANDARD, almost, s.typing.scored), ['f'], C)[0]!.secured).toBe(false);
   });
 
   it('Live-Anzeige und gespeicherter Stand stimmen für dieselben Anschläge überein', () => {
@@ -180,7 +180,7 @@ describe('Live-Siegel in der Runde', () => {
     for (const start of starts) {
       for (const [text, typed] of runs) {
         const p = profile({ stats: start.stats, latches: start.latches });
-        const s = type(missionStart(rounds, startTyping(text), p.stats, p.latches), typed);
+        const s = type(missionStart(STANDARD, rounds, startTyping(text), p.stats, p.latches), typed);
         expect(s.phase).toBe('saving');
         const live = liveSeals(s, lesson.newKeys, mastery, p.latches);
         const saved = recordExercise(p, { lessonId: lesson.id, kind: 'exercise', result: typingResult(s.typing), scored: s.typing.scored, now: T0 }, TEST_RULES).profile;
@@ -192,13 +192,13 @@ describe('Live-Siegel in der Runde', () => {
   });
 
   it('merkt sich die Riegel beim Start des Durchgangs für „vorher“', () => {
-    const s = missionStart(rounds, startTyping('f'), {}, { f: ['training'] });
+    const s = missionStart(STANDARD, rounds, startTyping('f'), {}, { f: ['training'] });
     expect(s.runStartLatches).toEqual({ f: ['training'] });
-    expect(missionStart(rounds, startTyping('f')).runStartLatches).toEqual({});
+    expect(missionStart(STANDARD, rounds, startTyping('f')).runStartLatches).toEqual({});
   });
 
   it('missionStart braucht Runden', () => {
-    expect(() => missionStart([], startTyping('f'))).toThrow();
+    expect(() => missionStart(STANDARD, [], startTyping('f'))).toThrow();
   });
 });
 
@@ -272,7 +272,7 @@ describe('Siegel der Umschalttaste', () => {
   });
 
   it('der Auftrag zeigt ein Siegel, das aus Anschlägen auf beliebige Großbuchstaben der Hand wächst', () => {
-    const p = profile({ stats: applyKeystrokes({}, [...strokes('Q', 5), ...strokes('G', 5), ...strokes('B', 5)]) });
+    const p = profile({ stats: applyKeystrokes(STANDARD, {}, [...strokes('Q', 5), ...strokes('G', 5), ...strokes('B', 5)]) });
     const status = lessonStatus(p, SHIFT_COURSE, 's2a');
     expect(status.keys).toHaveLength(1);
     expect(status.keys[0]).toMatchObject({ key: SHIFT_RIGHT, samples: 15, secured: true });
@@ -281,7 +281,7 @@ describe('Siegel der Umschalttaste', () => {
   it('die Riegel bleiben mit Schließschwelle offen (Fehler schließt nicht) und werden mit der Hand fortgeschrieben', () => {
     let p = profile();
     const run = (scored: ReturnType<typeof strokes>) => {
-      p = { ...p, ...recordStrokes(p, scored, SHIFT_COURSE) };
+      p = { ...p, ...recordStrokes(STANDARD, p, scored, SHIFT_COURSE) };
     };
     run([...strokes('W', 30), ...strokes('T', 10)]);
     expect(p.latches[SHIFT_RIGHT]).toEqual(['training', 'precision', 'tempo']);
@@ -292,7 +292,7 @@ describe('Siegel der Umschalttaste', () => {
 
   it('Live-Siegel in der Runde: Anschläge auf Großbuchstaben füllen das Siegel der Umschalttaste', () => {
     const text = 'Wa Eb Qc Ad ';
-    let s = missionStart([{ kind: 'exercise', n: 1, of: 2, seconds: 30, focus: [...left] }], startTyping(text, 'strict'), {}, {});
+    let s = missionStart(STANDARD, [{ kind: 'exercise', n: 1, of: 2, seconds: 30, focus: [...left] }], startTyping(text, 'strict'), {}, {});
     let t = 0;
     for (const ch of text) s = missionReducer(s, { type: 'key', ch, now: (t += 400) });
     const [seal, ...more] = liveSeals(s, [...left], { minSamples: 4, minAccuracy: 0.9, maxAvgMs: 1000 });
@@ -303,7 +303,7 @@ describe('Siegel der Umschalttaste', () => {
 
   it('Auftrag geschafft, wenn das Siegel der Umschalttaste offen ist (plus Übungsrunden)', () => {
     const rules = { ...TEST_RULES, course: SHIFT_COURSE };
-    const stats = applyKeystrokes({}, strokes('Q', 40));
+    const stats = applyKeystrokes(STANDARD, {}, strokes('Q', 40));
     const p = profile({ stats, lessons: { s2a: { exercises: 1, bestStars: 1, mastered: false, best: 0 } } });
     const done = recordExercise(p, { lessonId: 's2a', kind: 'exercise', result: typingResult(startTyping('Q', 'strict')), scored: strokes('G', 2), now: T0 }, rules);
     expect(done.reward.lessonJustMastered).toBe(true);

@@ -5,6 +5,7 @@ import { NUMPAD_HINT } from '../../content/texts/mission.ts';
 import { describeKey, percent } from '../../domain/format.ts';
 import type { Seal } from '../../domain/mastery.ts';
 import { expectedChar, liveAccuracy, type KeyPress, type TypingState } from '../../domain/typing.ts';
+import { useKeyboardLayout } from '../hooks/useKeyboardLayout.ts';
 import { usePressSound } from '../hooks/usePressSound.ts';
 import { useTextScroll } from '../hooks/useTextScroll.ts';
 import { Keyboard } from './Keyboard.tsx';
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export function TypingPanel({ typing, learned, frame, press, layoutHint, capsLock, numpad, showKeyboard = true, notice, rings }: Props) {
+  const layout = useKeyboardLayout();
   usePressSound(press);
   const scroll = useTextScroll(typing.text, typing.position);
 
@@ -60,7 +62,7 @@ export function TypingPanel({ typing, learned, frame, press, layoutHint, capsLoc
             ))}
           </span>
         </p>
-        <p className="hint">{next !== undefined ? describeKey(next) : '\u00a0'}</p>
+        <p className="hint">{next !== undefined ? describeKey(layout, next) : '\u00a0'}</p>
       </div>
       {notice && (
         <p className="desk-notice" role="status">

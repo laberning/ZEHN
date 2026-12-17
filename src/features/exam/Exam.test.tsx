@@ -11,6 +11,7 @@ import { RULES, STORY } from '../../app/rules.ts';
 import { ALL_COURSE, ALL_STORY } from '../../test/content.ts';
 import { masteredModule, profile, REAL_BOOK, strokes } from '../../test/factories.ts';
 import { currentText, renderApp } from '../../test/renderApp.tsx';
+import { STANDARD } from '../../domain/keyboard.ts';
 
 const all = masteredModule(COURSE, 'm1');
 const COUNTDOWN_MS = COUNTDOWN_FROM * COUNTDOWN_STEP_MS;
@@ -76,7 +77,7 @@ describe('Einsatz', () => {
     // Alle Tasten sitzen sicher – außer G, H und Ä
     const weak = ['g', 'h', 'ä'];
     const strong = moduleKeys(findModule(COURSE, 'm1')).filter((k) => !weak.includes(k));
-    const stats = applyKeystrokes({}, strong.flatMap((k) => strokes(k, 40, { ms: 300 })));
+    const stats = applyKeystrokes(STANDARD, {}, strong.flatMap((k) => strokes(k, 40, { ms: 300 })));
     const app = await renderApp(undefined, { profiles: [profile({ lessons: all, stats })], select: 'p1', screen: exam });
     await app.press('{Enter}');
     await app.wait(COUNTDOWN_MS + 61_000);

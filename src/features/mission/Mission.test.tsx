@@ -5,7 +5,7 @@ import type { StoryScene } from '../../domain/scenes.ts';
 import type { StoryContent } from '../../domain/storyContent.ts';
 import { COURSE } from '../../content/course.ts';
 import { STORY } from '../../app/rules.ts';
-import { keystrokeFor } from '../../domain/keyboard.ts';
+import { STANDARD } from '../../domain/keyboard.ts';
 import { keyStat, mastered, masteredModule, REAL_BOOK, SHIFT_COURSE, TEST_RULES, profile, storyLog, T0 } from '../../test/factories.ts';
 import { currentText, renderApp } from '../../test/renderApp.tsx';
 
@@ -379,7 +379,7 @@ describe('Auftrag', () => {
     // jeden Großbuchstaben mit der Umschalttaste der falschen Hand: Buchstaben der linken Hand verlangen rechts, hier links
     const keys = Array.from(text, (ch) => {
       if (!/^[A-Z]$/.test(ch)) return ch === '[' || ch === '{' ? ch + ch : ch;
-      const need = keystrokeFor(ch)!.shift;
+      const need = STANDARD.keystrokeFor(ch)!.shift;
       const wrong = need === 'left' ? 'ShiftRight' : 'ShiftLeft';
       return `[${wrong}>]${ch}[/${wrong}]`;
     }).join('');

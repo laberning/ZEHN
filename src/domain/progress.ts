@@ -4,7 +4,7 @@
 import type { Medal } from './arcade/levels.ts';
 import { findLesson, findModule, keysUpTo, lastLessonOf, lessonOrder, moduleKeys, type Course, type Module } from './course.ts';
 import { NEW_EXAM, canUseBackdoor, type ExamState } from './exam.ts';
-import { isCapitalLetter, learnKeys } from './keyboard.ts';
+import { isCapitalLetter, learnKeys, type KeyboardLayout } from './keyboard.ts';
 import type { ScoredKeystroke } from './keyStats.ts';
 import { applyLatched, masteryScore, openedLatches, sealOf, sealsFor, slippedSeal, type LatchName, type Latches, type MasteryCriteria, type Seal } from './mastery.ts';
 import type { ArcadeGame, HistoryEntry, Profile } from './profile.ts';
@@ -166,9 +166,9 @@ function keyCriteria(course: Course): Map<string, MasteryCriteria> {
  * Anschläge eines gewerteten Durchgangs einrechnen; die Riegel werden nach jedem Anschlag fortgeschrieben (siehe `applyLatched`),
  * danach für alle Kurstasten mit den Werten abgeglichen (ändert nichts, wenn die Merker zum Stand passen).
  */
-export function recordStrokes(p: Pick<Profile, 'stats' | 'latches'>, scored: readonly ScoredKeystroke[], course: Course) {
+export function recordStrokes(layout: KeyboardLayout, p: Pick<Profile, 'stats' | 'latches'>, scored: readonly ScoredKeystroke[], course: Course) {
   const criteria = keyCriteria(course);
-  const run = applyLatched(p.stats, p.latches, scored, (k) => criteria.get(k));
+  const run = applyLatched(layout, p.stats, p.latches, scored, (k) => criteria.get(k));
   return { stats: run.stats, latches: updateLatches(run.latches, run.stats, course) };
 }
 

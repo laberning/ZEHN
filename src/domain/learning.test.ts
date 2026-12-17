@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSE } from '../content/course.ts';
 import { TEST_MASTERY as M, strokes } from '../test/factories.ts';
 import { allWords, keysUpTo } from './course.ts';
-import { SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, charsOf, isShiftKey, isTypeable, keystrokeFor, learnKey, learnKeys } from './keyboard.ts';
+import { SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, charsOf, isShiftKey, learnKey, learnKeys, STANDARD } from './keyboard.ts';
 import { describeKey, keyName } from './format.ts';
 import { applyKeystrokes, updateKeyStat, type KeyStats } from './keyStats.ts';
 import { blockingLatch, isMastered, masteryScore, sealOf, sealScore, weakness } from './mastery.ts';
@@ -13,19 +13,19 @@ import { charWeights, generateText, lengthForDuration, usableWords } from './tex
 
 describe('Tastatur (QWERTZ)', () => {
   it('ordnet Finger und Shift-Seite richtig zu', () => {
-    expect(keystrokeFor('f')?.key.finger).toBe('lIndex');
-    expect(keystrokeFor('j')?.key.bump).toBe(true);
-    expect(keystrokeFor('ö')?.key.finger).toBe('rPinky');
-    expect(keystrokeFor('z')?.key.code).toBe('KeyY');
-    expect(keystrokeFor('A')?.shift).toBe('right');
-    expect(keystrokeFor('L')?.shift).toBe('left');
-    expect(keystrokeFor('@')?.altGr).toBe(true);
-    expect(keystrokeFor(' ')?.key.finger).toBe('thumb');
+    expect(STANDARD.keystrokeFor('f')?.key.finger).toBe('lIndex');
+    expect(STANDARD.keystrokeFor('j')?.key.bump).toBe(true);
+    expect(STANDARD.keystrokeFor('ö')?.key.finger).toBe('rPinky');
+    expect(STANDARD.keystrokeFor('z')?.key.code).toBe('KeyY');
+    expect(STANDARD.keystrokeFor('A')?.shift).toBe('right');
+    expect(STANDARD.keystrokeFor('L')?.shift).toBe('left');
+    expect(STANDARD.keystrokeFor('@')?.altGr).toBe(true);
+    expect(STANDARD.keystrokeFor(' ')?.key.finger).toBe('thumb');
   });
 
   it('Tottasten sind nicht direkt tippbar', () => {
-    expect(isTypeable('^')).toBe(false);
-    expect(isTypeable('´')).toBe(false);
+    expect(STANDARD.isTypeable('^')).toBe(false);
+    expect(STANDARD.isTypeable('´')).toBe(false);
   });
 });
 
@@ -56,7 +56,7 @@ describe('Lerneinheiten', () => {
   });
 
   it('Anschläge auf Großbuchstaben zählen für das Profil ihrer Umschalttaste', () => {
-    const st = applyKeystrokes({}, [...strokes('Q', 3), ...strokes('T', 2, { correct: false }), ...strokes('Z', 1), ...strokes('Ä', 1), ...strokes('Ü', 2)]);
+    const st = applyKeystrokes(STANDARD, {}, [...strokes('Q', 3), ...strokes('T', 2, { correct: false }), ...strokes('Z', 1), ...strokes('Ä', 1), ...strokes('Ü', 2)]);
     expect(Object.keys(st).sort()).toEqual([SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS]);
     expect(st[UMLAUTE_GROSS]).toMatchObject({ samples: 3 });
     expect(st[SHIFT_RIGHT]).toMatchObject({ samples: 5 });
@@ -66,11 +66,11 @@ describe('Lerneinheiten', () => {
   it('Namen: „Umschalt rechts“ / „Umschalt links“; die Beschreibung nennt den kleinen Finger', () => {
     expect(keyName(SHIFT_RIGHT)).toBe('Umschalt rechts');
     expect(keyName(SHIFT_LEFT)).toBe('Umschalt links');
-    expect(describeKey(SHIFT_RIGHT)).toBe('Umschalt rechts – rechter kleiner Finger hält, die andere Hand tippt');
-    expect(describeKey(SHIFT_LEFT)).toBe('Umschalt links – linker kleiner Finger hält, die andere Hand tippt');
+    expect(describeKey(STANDARD, SHIFT_RIGHT)).toBe('Umschalt rechts – rechter kleiner Finger hält, die andere Hand tippt');
+    expect(describeKey(STANDARD, SHIFT_LEFT)).toBe('Umschalt links – linker kleiner Finger hält, die andere Hand tippt');
     expect(keyName(UMLAUTE_GROSS)).toBe('Große Umlaute');
-    expect(describeKey(UMLAUTE_GROSS)).toBe('Große Umlaute – rechter kleiner Finger + linke Shift-Taste');
-    expect(describeKey('J')).toBe('J – rechter Zeigefinger + linke Shift-Taste');
+    expect(describeKey(STANDARD, UMLAUTE_GROSS)).toBe('Große Umlaute – rechter kleiner Finger + linke Shift-Taste');
+    expect(describeKey(STANDARD, 'J')).toBe('J – rechter Zeigefinger + linke Shift-Taste');
   });
 });
 
@@ -84,8 +84,8 @@ describe('Tastenprofil und Mastery', () => {
   });
 
   it('Fehlzeiten ändern das Tempo nicht', () => {
-    const base = applyKeystrokes({}, [{ expected: 'f', correct: true, ms: 500 }]);
-    const after = applyKeystrokes(base, [{ expected: 'f', correct: false, ms: 120, typed: 'd' }]);
+    const base = applyKeystrokes(STANDARD, {}, [{ expected: 'f', correct: true, ms: 500 }]);
+    const after = applyKeystrokes(STANDARD, base, [{ expected: 'f', correct: false, ms: 120, typed: 'd' }]);
     expect(after.f!.avgMs).toBe(500);
     expect(after.f!.timedSamples).toBe(1);
   });
@@ -95,7 +95,7 @@ describe('Tastenprofil und Mastery', () => {
   });
 
   it('erkennt eine sichere Taste', () => {
-    const stats: KeyStats = applyKeystrokes({}, strokes('f', 50, { ms: 600 }));
+    const stats: KeyStats = applyKeystrokes(STANDARD, {}, strokes('f', 50, { ms: 600 }));
     expect(isMastered(stats.f, M)).toBe(true);
     expect(masteryScore(stats.f, M)).toBe(1);
     expect(isMastered(stats.j, M)).toBe(false);
@@ -103,27 +103,27 @@ describe('Tastenprofil und Mastery', () => {
   });
 
   it('bewertet fehlerhafte und langsame Tasten als schwach', () => {
-    expect(weakness(applyKeystrokes({}, strokes('k', 40, { correct: (i) => i % 3 !== 0 })).k, M)).toBeGreaterThan(0.5);
-    expect(weakness(applyKeystrokes({}, strokes('k', 40, { ms: 2500 })).k, M)).toBeGreaterThan(0.5);
-    expect(weakness(applyKeystrokes({}, strokes('k', 5, { correct: false })).k, M)).toBe(0); // zu wenig Daten
+    expect(weakness(applyKeystrokes(STANDARD, {}, strokes('k', 40, { correct: (i) => i % 3 !== 0 })).k, M)).toBeGreaterThan(0.5);
+    expect(weakness(applyKeystrokes(STANDARD, {}, strokes('k', 40, { ms: 2500 })).k, M)).toBeGreaterThan(0.5);
+    expect(weakness(applyKeystrokes(STANDARD, {}, strokes('k', 5, { correct: false })).k, M)).toBe(0); // zu wenig Daten
   });
 
   it('erklärt, was einer Taste noch fehlt', () => {
     const c = { minSamples: 20, minAccuracy: 0.9, maxAvgMs: 1000 };
     expect(blockingLatch(sealOf('f', undefined, c))).toBe('training');
-    const slow = sealOf('f', applyKeystrokes({}, strokes('f', 30, { ms: 2000 })).f, c);
+    const slow = sealOf('f', applyKeystrokes(STANDARD, {}, strokes('f', 30, { ms: 2000 })).f, c);
     expect(blockingLatch(slow)).toBe('tempo');
     expect(slow.training.value).toBe(1);
-    const sloppy = sealOf('f', applyKeystrokes({}, strokes('f', 30, { correct: (i) => i % 2 === 0 })).f, c);
+    const sloppy = sealOf('f', applyKeystrokes(STANDARD, {}, strokes('f', 30, { correct: (i) => i % 2 === 0 })).f, c);
     expect(blockingLatch(sloppy)).toBe('precision');
-    const good = sealOf('f', applyKeystrokes({}, strokes('f', 30)).f, c);
+    const good = sealOf('f', applyKeystrokes(STANDARD, {}, strokes('f', 30)).f, c);
     expect(good.secured).toBe(true);
     expect(blockingLatch(good)).toBeNull();
   });
 
   it('der Gesamtwert ist das Produkt der Riegelwerte', () => {
     const c = { minSamples: 20, minAccuracy: 0.9, maxAvgMs: 1000 };
-    const samples = [undefined, ...[strokes('f', 5), strokes('f', 30, { ms: 2000 }), strokes('f', 30, { correct: (i) => i % 2 === 0, ms: 1300 }), strokes('f', 30)].map((k) => applyKeystrokes({}, k).f)];
+    const samples = [undefined, ...[strokes('f', 5), strokes('f', 30, { ms: 2000 }), strokes('f', 30, { correct: (i) => i % 2 === 0, ms: 1300 }), strokes('f', 30)].map((k) => applyKeystrokes(STANDARD, {}, k).f)];
     for (const st of samples) expect(sealScore(sealOf('f', st, c))).toBeCloseTo(masteryScore(st, c), 12);
   });
 });
@@ -225,7 +225,7 @@ describe('Textgenerator', () => {
 
   it('übt schwache Tasten öfter, aber höchstens mit dem gedeckelten Anteil', () => {
     const keys = keysUpTo(COURSE, 'm1-l4');
-    const weakStats = applyKeystrokes({}, strokes('k', 40, { correct: (i) => i % 2 === 0, ms: 900 }));
+    const weakStats = applyKeystrokes(STANDARD, {}, strokes('k', 40, { correct: (i) => i % 2 === 0, ms: 900 }));
     const k0 = charWeights({ allowed: keys }).get('k') ?? 0;
     const weighted = charWeights({ allowed: keys, weak: { stats: weakStats, criteria: M, maxShare: 0.3 } });
     const k1 = weighted.get('k') ?? 0;

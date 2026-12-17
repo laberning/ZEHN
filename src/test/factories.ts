@@ -7,6 +7,7 @@ import { COURSE, WELCOME_AFTER_DAYS } from '../content/course.ts';
 import { REWARDS } from '../content/rewards.ts';
 import { defaultAvatar } from '../content/wardrobe.ts';
 import { findModule, type Course } from '../domain/course.ts';
+import { STANDARD } from '../domain/keyboard.ts';
 import type { KeyStat, ScoredKeystroke } from '../domain/keyStats.ts';
 import type { MasteryCriteria } from '../domain/mastery.ts';
 import type { LessonProgress, Profile, StoryState } from '../domain/profile.ts';
@@ -232,7 +233,7 @@ export const REAL_BOOK = { book: STORY.book, labels: STORY.labels, fallakten: ST
 /** Kleinste gültige Fallakte, wo ein Test nur wissen will, dass es eine gibt */
 export const TEST_FALLAKTE: Fallakte = { title: 'Akte', header: '', solved: [], firewall: { passed: '', backdoor: '' }, open: [], suspects: [], closing: '' };
 
-export const TEST_RULES: GameRules = { course: TEST_COURSE, badges: BADGES, rewards: REWARDS, arcade: ARCADE_MEDALS, welcomeAfterDays: WELCOME_AFTER_DAYS };
+export const TEST_RULES: GameRules = { course: TEST_COURSE, layout: STANDARD, badges: BADGES, rewards: REWARDS, arcade: ARCADE_MEDALS, welcomeAfterDays: WELCOME_AFTER_DAYS };
 
 /** Feste Umgebung: Zeit lässt sich vorspulen, Zufall und IDs sind vorhersehbar */
 export function fixedEnv(start = T0): Env & { advance(ms: number): void } {

@@ -5,6 +5,7 @@ import { parseBackup } from '../../app/backup.ts';
 import { DAY, T0, mastered, profile, strokes } from '../../test/factories.ts';
 import { applyKeystrokes } from '../../domain/keyStats.ts';
 import { renderApp } from '../../test/renderApp.tsx';
+import { STANDARD } from '../../domain/keyboard.ts';
 
 const history = [60, 70, 80].map((apm, i) => ({ t: i, lessonId: 'm1-l1', kind: 'exercise' as const, apm, accuracy: 0.95, chars: 40 }));
 
@@ -14,7 +15,7 @@ describe('Agentenakte', () => {
   const miss = (ch: string, n: number, wrong: number) => [...strokes(ch, n - wrong, { ms: 400 }), ...strokes(ch, wrong, { correct: false, ms: 400 })];
 
   it('Wärmekarte: Legende, „misst noch“ und Liste „Übe besonders“', async () => {
-    const app = await wärme(applyKeystrokes(applyKeystrokes({}, miss('f', 10, 1)), strokes('j', 5, { ms: 400 })));
+    const app = await wärme(applyKeystrokes(STANDARD, applyKeystrokes(STANDARD, {}, miss('f', 10, 1)), strokes('j', 5, { ms: 400 })));
     for (const t of ['80 %', '92 %', '98 %']) expect(screen.getByText(t)).toBeInTheDocument();
     expect(screen.getAllByText('misst noch').length).toBeGreaterThan(0);
     expect(app.container.querySelectorAll('.keyboard .kb-key.measuring')).toHaveLength(1); // J: nur 5 Anschläge
@@ -22,7 +23,7 @@ describe('Agentenakte', () => {
   });
 
   it('Wärmekarte: eine gedrückte Taste sinkt ein und leuchtet, bis sie losgelassen wird', async () => {
-    const app = await wärme(applyKeystrokes({}, strokes('f', 12, { ms: 400 })));
+    const app = await wärme(applyKeystrokes(STANDARD, {}, strokes('f', 12, { ms: 400 })));
     await app.user.keyboard('{f>}');
     expect(app.container.querySelector('.keyboard.heatmap .kb-key.down')).toHaveTextContent('F');
     await app.user.keyboard('{/f}');
@@ -30,20 +31,20 @@ describe('Agentenakte', () => {
   });
 
   it('Wärmekarte: ohne wacklige Tasten steht der Lob-Satz, ohne Messung kein Satz', async () => {
-    await wärme(applyKeystrokes({}, strokes('f', 12, { ms: 400 })));
+    await wärme(applyKeystrokes(STANDARD, {}, strokes('f', 12, { ms: 400 })));
     expect(screen.getByText('Alle gemessenen Tasten sitzen. Stark!')).toBeInTheDocument();
   });
 
   it('Wärmekarte: unter dem Wackeltasten-Satz steht je Taste mit klarem Muster ein Satz zur Bewegung, sonst nichts Neues', async () => {
     const slip = (typed: string) => ({ expected: 'f', correct: false, ms: null, typed });
-    const stats = applyKeystrokes({}, [...strokes('f', 20, { ms: 400 }), ...Array.from({ length: 5 }, () => slip('r'))]);
+    const stats = applyKeystrokes(STANDARD, {}, [...strokes('f', 20, { ms: 400 }), ...Array.from({ length: 5 }, () => slip('r'))]);
     await wärme(stats);
     expect(screen.getByText(/Übe besonders: F/)).toBeInTheDocument();
     expect(screen.getByText('Beim F greifst du meist eine Reihe zu hoch: linker Zeigefinger, bleib auf der Grundreihe.')).toHaveClass('shaky');
   });
 
   it('Wärmekarte: ohne klares Muster kein Satz zur Bewegung', async () => {
-    await wärme(applyKeystrokes(applyKeystrokes({}, miss('f', 10, 1)), strokes('j', 5, { ms: 400 })));
+    await wärme(applyKeystrokes(STANDARD, applyKeystrokes(STANDARD, {}, miss('f', 10, 1)), strokes('j', 5, { ms: 400 })));
     expect(screen.queryByText(/Reihe zu|andere Hand|zu früh vor|falsche Hand/)).toBeNull();
   });
 
@@ -53,7 +54,7 @@ describe('Agentenakte', () => {
   });
 
   it('zeigt Werte, Wärmekarte nur für geübte Tasten und Tempokurve', async () => {
-    const p = profile({ history, bestApm: 80, seen: ['briefing:m1-l1'], stats: applyKeystrokes({}, strokes('f', 40, { ms: 400 })) });
+    const p = profile({ history, bestApm: 80, seen: ['briefing:m1-l1'], stats: applyKeystrokes(STANDARD, {}, strokes('f', 40, { ms: 400 })) });
     const app = await renderApp(undefined, { profiles: [p], select: 'p1', screen: { name: 'akte' } });
     expect(screen.getByText('Tempo-Rekord').previousSibling).toHaveTextContent('80');
     expect(screen.getByText(/Ø Anschläge\/min/).previousSibling).toHaveTextContent('70');
@@ -144,7 +145,7 @@ describe('Agentenakte', () => {
     });
 
     it('wacklige Tasten: Hinweis in Elternsprache', async () => {
-      const app = await wärme(applyKeystrokes({}, miss('f', 10, 3)));
+      const app = await wärme(applyKeystrokes(STANDARD, {}, miss('f', 10, 3)));
       await app.user.click(screen.getByRole('tab', { name: 'Für Eltern' }));
       expect(screen.getByText('F (linker Zeigefinger) wird noch oft vertippt. Langsam und genau ist besser als schnell.')).toBeInTheDocument();
     });

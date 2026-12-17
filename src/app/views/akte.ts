@@ -72,7 +72,7 @@ export function akteView(p: Profile, rules: GameRules, now: number): AkteView {
   const shaky = shakyKeys(p.stats, heatKeys, module.mastery);
   const movementTexts = [...shaky.map((k) => k.key), ...SHIFT_UNITS].flatMap((unit) => {
     const how = dominantHow(p.stats[unit]);
-    const text = how ? movementText(unit, how) : null;
+    const text = how ? movementText(rules.layout, unit, how) : null;
     return text ? [text] : [];
   });
   return {
@@ -80,7 +80,7 @@ export function akteView(p: Profile, rules: GameRules, now: number): AkteView {
     heat,
     heatScale: heatScale(module.mastery),
     shakyKeys: shaky,
-    shakyText: shakyKeysText(shaky, Object.values(heat).some((v) => v !== null)),
+    shakyText: shakyKeysText(rules.layout, shaky, Object.values(heat).some((v) => v !== null)),
     movementTexts: movementTexts.slice(0, MOVEMENT_MAX),
     tempo: scoredHistory(p).slice(-TEMPO_POINTS).map((e) => e.apm),
     avgApm: averageApm(p),

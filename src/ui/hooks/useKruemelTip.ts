@@ -9,8 +9,10 @@ import { kruemelTip } from '../../domain/format.ts';
 import { learnKeys } from '../../domain/keyboard.ts';
 import { activeLessonId } from '../../domain/progress.ts';
 import { useGame } from '../app/game.ts';
+import { useKeyboardLayout } from './useKeyboardLayout.ts';
 
 export function useKruemelTip(lessonId?: string): string {
+  const layout = useKeyboardLayout();
   const exercises = useGame((s) => s.current?.history.length ?? 0);
   const course = useGame((s) => s.rules.course);
   const shown = useGame((s) => {
@@ -19,5 +21,5 @@ export function useKruemelTip(lessonId?: string): string {
     return activeLessonId(p, course) ?? lessonOrder(course).findLast((id) => p.lessons[id]?.mastered) ?? lessonOrder(course)[0];
   });
   const units = shown ? learnKeys(moduleKeys(findLesson(course, shown).module)) : [];
-  return kruemelTip(tipsFor(units), exercises);
+  return kruemelTip(tipsFor(layout, units), exercises);
 }

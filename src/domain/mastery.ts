@@ -1,6 +1,6 @@
 // Wann sitzt eine Taste? Und wie "schwach" ist sie im Vergleich?
 
-import { learnKey, learnKeys } from './keyboard.ts';
+import { learnKey, learnKeys, type KeyboardLayout } from './keyboard.ts';
 import { strokeHow } from './movement.ts';
 import { ALPHA, updateKeyStat, type KeyStat, type KeyStats, type ScoredKeystroke } from './keyStats.ts';
 
@@ -84,6 +84,7 @@ export function allMastered(stats: KeyStats, chars: readonly string[], c: Master
  * je Lerneinheit (`learnKey`); Tasten ohne Maßstab behalten ihre Riegel unverändert.
  */
 export function applyLatched(
+  layout: KeyboardLayout,
   stats: KeyStats,
   latches: Latches,
   strokes: readonly ScoredKeystroke[],
@@ -93,7 +94,7 @@ export function applyLatched(
   const la: Record<string, LatchName[]> = Object.fromEntries(Object.entries(latches).map(([k, v]) => [k, [...v]]));
   strokes.forEach((s, i) => {
     const key = learnKey(s.expected);
-    st[key] = updateKeyStat(st[key], s.correct, s.ms, strokeHow(strokes, i));
+    st[key] = updateKeyStat(st[key], s.correct, s.ms, strokeHow(layout, strokes, i));
     const c = criteriaOf(key);
     if (!c) return;
     const open = openedLatches(st[key], c, la[key]);

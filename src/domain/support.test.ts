@@ -6,6 +6,7 @@ import { keyLabel, describeKey, formatDate, formatResult, formatSeconds, keyList
 import type { LatchName, Seal } from './mastery.ts';
 import { hasSeen, markSeen, seenKey } from './seen.ts';
 import { isUnlocked, type WardrobeItem } from './wardrobe.ts';
+import { STANDARD } from './keyboard.ts';
 
 /** Siegel, das an `blocking` hängt (null = gesichert); `value` ist der Wert dieses Riegels */
 const seal = (key: string, blocking: LatchName | null, value = 0.5): Seal => {
@@ -34,8 +35,8 @@ describe('Formatierung', () => {
     expect(keyLabel('ö')).toBe('Ö');
     expect(keyLabel(' ')).toBe('Leertaste');
     expect(keyList(['?', '!', 'k'])).toBe('? ! K');
-    expect(lessonAdvice({ keys: [seal('?', 'training', 0.4)], exercises: 0, minExercises: 2, mastered: false })).toMatch(/^Fragezeichen \(rechter kleiner Finger \+ linke Shift-Taste\) braucht/);
-    expect(sealAdvice([seal('!', null), seal(';', 'precision', 0.2)])).toMatch(/^Ausrufezeichen sitzt! Semikolon /);
+    expect(lessonAdvice(STANDARD, { keys: [seal('?', 'training', 0.4)], exercises: 0, minExercises: 2, mastered: false })).toMatch(/^Fragezeichen \(rechter kleiner Finger \+ linke Shift-Taste\) braucht/);
+    expect(sealAdvice(STANDARD, [seal('!', null), seal(';', 'precision', 0.2)])).toMatch(/^Ausrufezeichen sitzt! Semikolon /);
   });
 
   it('Namen der neun Sonderzeichen in Sätzen (am Satzanfang groß), in Listen und Chips das Zeichen selbst', () => {
@@ -45,8 +46,8 @@ describe('Formatierung', () => {
       expect(keyLabel(c)).toBe(c);
     }
     expect(keyList(['@', '€'])).toBe('@ €');
-    expect(sealAdvice([seal('@', null), seal('€', 'precision', 0.2)])).toMatch(/^At-Zeichen sitzt! Euro-Zeichen /);
-    expect(describeKey('@')).toBe('@ – linker kleiner Finger + Alt Gr');
+    expect(sealAdvice(STANDARD, [seal('@', null), seal('€', 'precision', 0.2)])).toMatch(/^At-Zeichen sitzt! Euro-Zeichen /);
+    expect(describeKey(STANDARD, '@')).toBe('@ – linker kleiner Finger + Alt Gr');
   });
 
   it('Krümels Tipps kommen der Reihe nach dran, nach jeder Übung der nächste', () => {
@@ -65,26 +66,26 @@ describe('Formatierung', () => {
   });
 
   it('Fingerhinweis mit Shift und AltGr', () => {
-    expect(describeKey('j')).toBe('J – rechter Zeigefinger');
-    expect(describeKey('A')).toBe('A – linker kleiner Finger + rechte Shift-Taste');
-    expect(describeKey('@')).toBe('@ – linker kleiner Finger + Alt Gr');
-    expect(describeKey('^')).toBe('');
-    expect(describeKey('4')).toBe('4 – linker Zeigefinger');
-    expect(describeKey('1')).toBe('1 – linker kleiner Finger');
-    expect(describeKey('0')).toBe('0 – rechter kleiner Finger');
-    expect(describeKey('?')).toBe('Fragezeichen – rechter kleiner Finger + linke Shift-Taste');
-    expect(describeKey('!')).toBe('Ausrufezeichen – linker kleiner Finger + rechte Shift-Taste');
-    expect(describeKey(';')).toBe('Semikolon – rechter Mittelfinger + linke Shift-Taste');
-    expect(describeKey('"')).toBe('Anführungszeichen – linker Ringfinger + rechte Shift-Taste');
-    expect(describeKey("'")).toBe('Apostroph – rechter kleiner Finger + linke Shift-Taste');
+    expect(describeKey(STANDARD, 'j')).toBe('J – rechter Zeigefinger');
+    expect(describeKey(STANDARD, 'A')).toBe('A – linker kleiner Finger + rechte Shift-Taste');
+    expect(describeKey(STANDARD, '@')).toBe('@ – linker kleiner Finger + Alt Gr');
+    expect(describeKey(STANDARD, '^')).toBe('');
+    expect(describeKey(STANDARD, '4')).toBe('4 – linker Zeigefinger');
+    expect(describeKey(STANDARD, '1')).toBe('1 – linker kleiner Finger');
+    expect(describeKey(STANDARD, '0')).toBe('0 – rechter kleiner Finger');
+    expect(describeKey(STANDARD, '?')).toBe('Fragezeichen – rechter kleiner Finger + linke Shift-Taste');
+    expect(describeKey(STANDARD, '!')).toBe('Ausrufezeichen – linker kleiner Finger + rechte Shift-Taste');
+    expect(describeKey(STANDARD, ';')).toBe('Semikolon – rechter Mittelfinger + linke Shift-Taste');
+    expect(describeKey(STANDARD, '"')).toBe('Anführungszeichen – linker Ringfinger + rechte Shift-Taste');
+    expect(describeKey(STANDARD, "'")).toBe('Apostroph – rechter kleiner Finger + linke Shift-Taste');
   });
 
   it('Krümels Hinweis nennt die schwächste Taste und was fehlt', () => {
-    expect(lessonAdvice({ keys: [seal('f', null), seal('k', 'precision', 0.2)], exercises: 2, minExercises: 2, mastered: false })).toMatch(/^K .*vertippt/);
-    expect(lessonAdvice({ keys: [seal('f', 'training', 0.4)], exercises: 0, minExercises: 2, mastered: false })).toMatch(/^F \(linker Zeigefinger\) braucht/);
-    expect(lessonAdvice({ keys: [seal('f', null)], exercises: 1, minExercises: 2, mastered: false })).toMatch(/Noch eine Runde zur Bestätigung/);
-    expect(lessonAdvice({ keys: [seal('f', null)], exercises: 0, minExercises: 3, mastered: false })).toMatch(/Noch 3 Runden/);
-    expect(lessonAdvice({ keys: [], exercises: 2, minExercises: 2, mastered: true })).toMatch(/geschafft/);
+    expect(lessonAdvice(STANDARD, { keys: [seal('f', null), seal('k', 'precision', 0.2)], exercises: 2, minExercises: 2, mastered: false })).toMatch(/^K .*vertippt/);
+    expect(lessonAdvice(STANDARD, { keys: [seal('f', 'training', 0.4)], exercises: 0, minExercises: 2, mastered: false })).toMatch(/^F \(linker Zeigefinger\) braucht/);
+    expect(lessonAdvice(STANDARD, { keys: [seal('f', null)], exercises: 1, minExercises: 2, mastered: false })).toMatch(/Noch eine Runde zur Bestätigung/);
+    expect(lessonAdvice(STANDARD, { keys: [seal('f', null)], exercises: 0, minExercises: 3, mastered: false })).toMatch(/Noch 3 Runden/);
+    expect(lessonAdvice(STANDARD, { keys: [], exercises: 2, minExercises: 2, mastered: true })).toMatch(/geschafft/);
   });
 });
 

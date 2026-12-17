@@ -1,7 +1,7 @@
 // Mission: Krümels Tipps, Rundenüberschrift, Hinweise zu Szenen und Nebenszenen.
 
 import { keyList } from '../../domain/format.ts';
-import { UMLAUTE_GROSS, isShiftKey, keystrokeFor } from '../../domain/keyboard.ts';
+import { UMLAUTE_GROSS, isShiftKey, type KeyboardLayout } from '../../domain/keyboard.ts';
 import type { Round } from '../../domain/mission.ts';
 
 /** Krümels Satz nach einer Runde im Blindflug (ohne Zahl und ohne Vergleich); mit Blindflug-Brille in Story-Worten */
@@ -46,10 +46,10 @@ export type TipTopic = keyof typeof KRUEMEL_TIPS;
 export const ALL_KRUEMEL_TIPS: readonly string[] = Object.values(KRUEMEL_TIPS).flat();
 
 /** Welche Tipp-Liste passt zu diesen Lerneinheiten? Umschalt vor Zahlen vor Alt Gr, sonst allgemein */
-export function tipsFor(units: readonly string[]): readonly string[] {
+export function tipsFor(layout: KeyboardLayout, units: readonly string[]): readonly string[] {
   if (units.some((u) => isShiftKey(u) || u === UMLAUTE_GROSS)) return KRUEMEL_TIPS.shift;
   if (units.some((u) => /^\d$/.test(u))) return KRUEMEL_TIPS.digits;
-  if (units.some((u) => keystrokeFor(u)?.altGr)) return KRUEMEL_TIPS.altgr;
+  if (units.some((u) => layout.keystrokeFor(u)?.altGr)) return KRUEMEL_TIPS.altgr;
   return KRUEMEL_TIPS.allgemein;
 }
 

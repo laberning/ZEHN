@@ -2,7 +2,7 @@
 // Neuere Anschläge zählen stärker, damit Fortschritte schnell sichtbar werden.
 // „Zeichen“ heißt hier Lerneinheit (`learnKey`): Großbuchstaben A–Z zählen für das Profil ihrer Umschalttaste.
 
-import { learnKey } from './keyboard.ts';
+import { learnKey, type KeyboardLayout } from './keyboard.ts';
 import { nextShares, strokeHow, type HowSeen, type HowShares } from './movement.ts';
 
 export interface KeyStat {
@@ -65,11 +65,11 @@ export interface ScoredKeystroke {
   prev?: string;
 }
 
-export function applyKeystrokes(stats: KeyStats, strokes: readonly ScoredKeystroke[]): KeyStats {
+export function applyKeystrokes(layout: KeyboardLayout, stats: KeyStats, strokes: readonly ScoredKeystroke[]): KeyStats {
   const next: Record<string, KeyStat> = { ...stats };
   strokes.forEach((s, i) => {
     const unit = learnKey(s.expected);
-    next[unit] = updateKeyStat(next[unit], s.correct, s.ms, strokeHow(strokes, i));
+    next[unit] = updateKeyStat(next[unit], s.correct, s.ms, strokeHow(layout, strokes, i));
   });
   return next;
 }

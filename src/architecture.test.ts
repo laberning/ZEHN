@@ -224,6 +224,12 @@ describe('Architektur', () => {
     expect(violations).toEqual([]);
   });
 
+  it('die normale Tastatur (STANDARD, ihre Form und Belegung) nur in der Verdrahtung und in den Lerneinheiten (ADR-0009)', () => {
+    const allowed = ['domain/keyboard.ts', 'app/rules.ts', 'ui/hooks/useKeyboardLayout.ts'];
+    const violations = sources.filter((f) => !isTest(f) && !allowed.includes(relative(SRC, f)) && /\b(STANDARD|BOARD_STANDARD|GERMAN)\b/.test(readFileSync(f, 'utf8'))).map((f) => relative(SRC, f));
+    expect(violations).toEqual([]);
+  });
+
   it('keine unterstrichenen Textlinks mehr: Nebenaktionen sind Knöpfe der Klasse quiet', () => {
     const old = sources.filter((f) => /className="link\b/.test(readFileSync(f, 'utf8'))).map((f) => relative(SRC, f));
     expect(old).toEqual([]);

@@ -1,7 +1,7 @@
 // Agentenakte: Elternbericht, Wärmekarte, wacklige Tasten.
 
 import { fingerOf, keyName, keyWithFinger, percentDown, unitHow } from '../../domain/format.ts';
-import { UMLAUTE_GROSS, isCapitalUnit } from '../../domain/keyboard.ts';
+import { UMLAUTE_GROSS, isCapitalUnit, type KeyboardLayout } from '../../domain/keyboard.ts';
 import type { HowKind } from '../../domain/movement.ts';
 
 /** Taste mit zu wenig Anschlägen für eine Messung (Wärmekarte, Tastensiegel) */
@@ -15,7 +15,7 @@ export const HEAT_TEXTS = {
 } as const;
 
 /** Elternbericht in der Akte: einfache Sätze ohne Spielbegriffe, nur Zahlen, die stimmen */
-export function parentTexts(v: {
+export function parentTexts(layout: KeyboardLayout, v: {
   moduleTitle: string;
   lessonsDone: number;
   lessonsTotal: number;
@@ -44,14 +44,14 @@ export function parentTexts(v: {
     quality: v.accuracy === null || v.apm === null ? 'Noch keine gewertete Übung.' : `Genauigkeit zuletzt ${percentDown(v.accuracy)}, Tempo ${Math.round(v.apm)} Anschläge pro Minute.`,
     attention:
       v.shaky.length > 0
-        ? `${v.shaky.map((k) => keyWithFinger(k.key)).join(', ')} ${v.shaky.length === 1 ? 'wird' : 'werden'} noch oft vertippt. Langsam und genau ist besser als schnell.`
+        ? `${v.shaky.map((k) => keyWithFinger(layout, k.key)).join(', ')} ${v.shaky.length === 1 ? 'wird' : 'werden'} noch oft vertippt. Langsam und genau ist besser als schnell.`
         : 'Im Moment fällt keine Taste besonders auf.',
   };
 }
 
 /** „Übe besonders: K (84 %), Ö (88 %)“; ohne wacklige Tasten ein Lob, solange mindestens eine Taste gemessen ist */
-export function shakyKeysText(shaky: readonly { key: string; accuracy: number }[], anyMeasured: boolean): string | null {
-  if (shaky.length > 0) return `Übe besonders: ${shaky.map((k) => `${keyName(k.key)} (${[fingerOf(k.key), percentDown(k.accuracy)].filter(Boolean).join(', ')})`).join(', ')}`;
+export function shakyKeysText(layout: KeyboardLayout, shaky: readonly { key: string; accuracy: number }[], anyMeasured: boolean): string | null {
+  if (shaky.length > 0) return `Übe besonders: ${shaky.map((k) => `${keyName(k.key)} (${[fingerOf(layout, k.key), percentDown(k.accuracy)].filter(Boolean).join(', ')})`).join(', ')}`;
   return anyMeasured ? 'Alle gemessenen Tasten sitzen. Stark!' : null;
 }
 
@@ -63,7 +63,7 @@ export const MOVEMENT_TEXT_MAX = 100;
  * Nur der Finger und der Rückweg (Regel 13), keine Zahlen, kein Vergleich. Passt der Satz nicht in `MOVEMENT_TEXT_MAX`, steht nur der Finger, sonst nur die Bewegung.
  * Die falsche Umschalt-Hand zeigt der Satz an der Umschalttaste; null, wenn Art und Einheit nicht zusammenpassen.
  */
-export function movementText(unit: string, how: HowKind): string | null {
+export function movementText(layout: KeyboardLayout, unit: string, how: HowKind): string | null {
   if (isCapitalUnit(unit) !== (how === 'shift')) return null;
   const head = {
     up: `Beim ${keyName(unit)} greifst du meist eine Reihe zu hoch`,
@@ -72,8 +72,8 @@ export function movementText(unit: string, how: HowKind): string | null {
     ahead: `Beim ${keyName(unit)} greifst du meist zu früh vor`,
     shift: unit === UMLAUTE_GROSS ? 'Bei den großen Umlauten hält meist die falsche Hand' : 'Beim Großschreiben hält meist die falsche Hand',
   }[how];
-  const full = `${head}: ${unitHow(unit)}.`;
+  const full = `${head}: ${unitHow(layout, unit)}.`;
   if (full.length <= MOVEMENT_TEXT_MAX) return full;
-  const short = `${head}: ${fingerOf(unit)}.`;
+  const short = `${head}: ${fingerOf(layout, unit)}.`;
   return short.length <= MOVEMENT_TEXT_MAX ? short : `${head}.`;
 }

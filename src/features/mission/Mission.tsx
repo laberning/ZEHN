@@ -30,6 +30,7 @@ import { KruemelSays } from '../../ui/components/KruemelSays.tsx';
 import { TypingPanel } from '../../ui/components/TypingPanel.tsx';
 import { BackButton, RewardSummary, Stars } from '../../ui/components/common.tsx';
 import { useKey } from '../../ui/hooks/useKey.ts';
+import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { useKruemelTip } from '../../ui/hooks/useKruemelTip.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
 import { useTypingInput } from '../../ui/hooks/useTypingInput.ts';
@@ -43,6 +44,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
   // Wann die nächste Szene kommt – in der Nachbesprechung (beim Tippen lenkt es ab); Extra-Fälle und Training bringen keine Stufen
   const nextHint = training ? null : nextSceneHint(nextStageAt(story, lessonId, p.lessons[lessonId]?.best ?? 0, p.lessons[lessonId]?.mastered ?? false));
   const vars = useStoryVars();
+  const layout = useKeyboardLayout();
   const { go, beginTraining, recordRound, continueAfterMastery, toggleBlind, finishCase, seed } = useActions();
   // Beim Start festhalten: Länge des Story-Logs und ob der Auftrag noch offen war (die Auswertung hängt am letzten recordRound)
   const [run] = useState(() => runInfo(p, rules.course, lessonId, training));
@@ -52,7 +54,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
 
   const [s, dispatch] = useReducer(missionReducer, undefined, () => {
     const rounds = planRounds(rules.course, lessonId, training);
-    return missionStart(rounds, roundTyping(rules.course, lessonId, rounds[0]!, learnerOf(p), seed(), story), p.stats, p.latches);
+    return missionStart(layout, rounds, roundTyping(rules.course, lessonId, rounds[0]!, learnerOf(p), seed(), story), p.stats, p.latches);
   });
   // Blindflug gilt je Runde (`blind`). Der Umschalter wirkt sofort, solange in der Runde noch nichts getippt ist (dann springt
   // nichts, was das Kind schon liest); sonst ab der nächsten Runde, und eine Zeile sagt es. Zwischen zwei Runden zeigt der
@@ -188,7 +190,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
       )}
       <KeySeals seals={seals} />
       <KruemelSays size={40} className="kruemel-say kruemel-hint">
-        {sealAdvice(seals)}
+        {sealAdvice(layout, seals)}
       </KruemelSays>
     </div>
   );
@@ -214,7 +216,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
           <h2>{label(last.round)} geschafft</h2>
           <Stars n={last.reward.stars} />
           <p>{formatResult(last.result)}</p>
-          {last.review && <p>{roundAdvice(last.review)}</p>}
+          {last.review && <p>{roundAdvice(layout, last.review)}</p>}
           {blind && <p>{blindNote(hasBrille)}</p>}
           <button className="primary big" onClick={next}>
             Weiter ⏎

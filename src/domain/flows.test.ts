@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { NUMBER_COURSE, PUNCT_COURSE, SHIFT_COURSE, SPECIAL_COURSE, TEST_COURSE, profile } from '../test/factories.ts';
 import { ALL_COURSE } from '../test/content.ts';
 import { allWords, findModule, keysUpTo, moduleKeys } from './course.ts';
-import { SHIFT_LEFT, SHIFT_RIGHT, learnKey } from './keyboard.ts';
+import { SHIFT_LEFT, SHIFT_RIGHT, learnKey, STANDARD } from './keyboard.ts';
 import { examTextLength } from './exam.ts';
 import { createRng } from './rng.ts';
 import { charWeights, generateText } from './textGenerator.ts';
@@ -58,7 +58,7 @@ describe('Auftrag', () => {
 
   it('durchläuft typing → saving → between → typing → saving → debrief', () => {
     const rounds = planRounds(TEST_COURSE, 'a1');
-    let s = missionStart(rounds, startTyping('fj'));
+    let s = missionStart(STANDARD, rounds, startTyping('fj'));
     s = missionReducer(s, { type: 'key', ch: 'k', now: 0 });
     expect(s.press).toEqual({ ch: 'k', ok: false, n: 1 });
     s = typeAll(s);
@@ -72,11 +72,11 @@ describe('Auftrag', () => {
     s = missionReducer(typeAll(s), { type: 'recorded', reward: reward({ lessonJustMastered: true }) });
     expect(s.phase).toBe('debrief');
     expect(missionReducer(s, { type: 'next', typing: startTyping('f') })).toBe(s);
-    expect(() => missionStart([], startTyping('f'))).toThrow();
+    expect(() => missionStart(STANDARD, [], startTyping('f'))).toThrow();
   });
 
   it('merkt ein englisches Tastaturlayout', () => {
-    const s = missionReducer(missionStart(planRounds(TEST_COURSE, 'a1'), startTyping('z')), { type: 'key', ch: 'y', now: 0 });
+    const s = missionReducer(missionStart(STANDARD, planRounds(TEST_COURSE, 'a1'), startTyping('z')), { type: 'key', ch: 'y', now: 0 });
     expect(s.layoutHint).toBe(true);
   });
 

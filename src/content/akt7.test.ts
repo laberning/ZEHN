@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { findModule } from '../domain/course.ts';
 import type { Choice, Line } from '../domain/dialog.ts';
 import { examStory, fallakte, moduleLabel } from '../domain/book.ts';
-import { isTypeable, keystrokeFor, learnKey } from '../domain/keyboard.ts';
+import { learnKey, STANDARD } from '../domain/keyboard.ts';
 import { isSpecial } from '../domain/textGenerator.ts';
 import { logScenes } from '../domain/scenes.ts';
 import { nextSideScene } from '../domain/story.ts';
@@ -53,8 +53,8 @@ describe('Akt 7: Gerüst', () => {
     for (const k of keys) {
       expect(isSpecial(k), k).toBe(true);
       expect(learnKey(k), k).toBe(k);
-      expect(isTypeable(k), k).toBe(true);
-      expect(keystrokeFor(k)?.altGr, k).toBe(true);
+      expect(STANDARD.isTypeable(k), k).toBe(true);
+      expect(STANDARD.keystrokeFor(k)?.altGr, k).toBe(true);
     }
   });
 

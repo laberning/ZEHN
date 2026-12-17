@@ -1,6 +1,6 @@
 // Texte und Zahlen für die Anzeige – an einer Stelle, damit alle Bildschirme gleich formulieren.
 
-import { FINGER_LABELS, SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, homeKeyOf, isCapitalUnit, isShiftKey, keystrokeFor } from './keyboard.ts';
+import { FINGER_LABELS, SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, isCapitalUnit, isShiftKey, type KeyboardLayout } from './keyboard.ts';
 import { blockingLatch, sealScore, type LatchName, type Seal } from './mastery.ts';
 import type { LessonStatus } from './progress.ts';
 import type { RoundReview } from './roundReview.ts';
@@ -70,10 +70,10 @@ export const keyList = (keys: readonly string[]): string => keys.map(keyLabel).j
  * Mit welchem Finger geht diese Lerneinheit? „rechter Zeigefinger“, „linker kleiner Finger + rechte Shift-Taste“,
  * „rechter kleiner Finger + Alt Gr“; die Umschalttaste selbst: „rechter kleiner Finger hält, die andere Hand tippt“
  */
-export function fingerOf(unit: string): string {
+export function fingerOf(layout: KeyboardLayout, unit: string): string {
   if (unit === UMLAUTE_GROSS) return `${FINGER_LABELS.rPinky} + linke Shift-Taste`;
   if (isShiftKey(unit)) return `${FINGER_LABELS[unit === SHIFT_RIGHT ? 'rPinky' : 'lPinky']} hält, die andere Hand tippt`;
-  const s = keystrokeFor(unit);
+  const s = layout.keystrokeFor(unit);
   if (!s) return '';
   let t: string = FINGER_LABELS[s.key.finger];
   if (s.shift) t += ` + ${s.shift === 'left' ? 'linke' : 'rechte'} Shift-Taste`;
@@ -82,14 +82,14 @@ export function fingerOf(unit: string): string {
 }
 
 /** „J – rechter Zeigefinger + linke Shift-Taste“, „Fragezeichen – rechter kleiner Finger + linke Shift-Taste“; die Umschalttaste selbst: „Umschalt rechts – rechter kleiner Finger hält, die andere Hand tippt“; die großen Umlaute: „Große Umlaute – rechter kleiner Finger + linke Shift-Taste“; die Zeichen der Alt-Gr-Ebene bleiben beim Zeichen: „@ – linker kleiner Finger + Alt Gr“ */
-export function describeKey(char: string): string {
-  const finger = fingerOf(char);
+export function describeKey(layout: KeyboardLayout, char: string): string {
+  const finger = fingerOf(layout, char);
   return finger ? `${isSpecial(char) ? char : keyName(char)} – ${finger}` : '';
 }
 
 /** Taste mit Finger in Klammern für Ratgeber-Sätze: „K (rechter Mittelfinger)“ */
-export const keyWithFinger = (unit: string): string => {
-  const finger = fingerOf(unit);
+export const keyWithFinger = (layout: KeyboardLayout, unit: string): string => {
+  const finger = fingerOf(layout, unit);
   return finger ? `${keyName(unit)} (${finger})` : keyName(unit);
 };
 
@@ -97,10 +97,10 @@ const TIMES = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal'];
 const times = (n: number): string => TIMES[n] || `${n}-mal`;
 
 /** Was der Finger nach dem Griff tut: „hoch und zurück auf F“, „Griff nach oben und zurück auf F“ … */
-function backTo(unit: string): string {
-  const s = keystrokeFor(unit);
+function backTo(layout: KeyboardLayout, unit: string): string {
+  const s = layout.keystrokeFor(unit);
   if (!s) return '';
-  const home = keyName(homeKeyOf(s.key.finger));
+  const home = keyName(layout.homeKeyOf(s.key.finger));
   if (s.altGr) return `dann zurück auf ${home}`;
   switch (s.key.row) {
     case 0:
@@ -125,14 +125,14 @@ function unitSubject(unit: string): string {
 }
 
 /** Wie die Lerneinheit geht, für Krümels Sätze: „linker Zeigefinger, hoch und zurück auf F“; Umschalttaste und große Umlaute mit eigenem Halbsatz */
-export function unitHow(unit: string): string {
+export function unitHow(layout: KeyboardLayout, unit: string): string {
   if (unit === SHIFT_LEFT || unit === SHIFT_RIGHT) {
     const [hold, typing] = unit === SHIFT_LEFT ? ['linker', 'rechte'] : ['rechter', 'linke'];
     return `${hold} kleiner Finger hält, die ${typing} Hand tippt`;
   }
   if (unit === UMLAUTE_GROSS) return `${FINGER_LABELS.rPinky} auf Ä Ö Ü, linke Hand hält`;
-  const back = backTo(unit);
-  return `${fingerOf(unit)}${back ? `, ${back}` : ''}`;
+  const back = backTo(layout, unit);
+  return `${fingerOf(layout, unit)}${back ? `, ${back}` : ''}`;
 }
 
 const upperFirst = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
@@ -144,15 +144,15 @@ function theKey(k: string): string {
 }
 
 /** Krümels Rundenhinweis: „Die 4 ging dreimal daneben: linker Zeigefinger, hoch und zurück auf F.“ – null ohne Hinweis */
-export function roundAdvice(review: RoundReview | null): string | null {
+export function roundAdvice(layout: KeyboardLayout, review: RoundReview | null): string | null {
   if (!review) return null;
   if (review.kind === 'spread') return 'Viele kleine Ausrutscher: Finger zurück auf F und J, Hubbel fühlen, dann weiter.';
   if (review.kind === 'word-start') return 'Die Fehler kamen meist am Wortanfang: nach der Leertaste kurz atmen, Finger auf F und J, dann los.';
   if (review.kind === 'haste') return 'Die Fehler kamen meist zu schnell: einen Tick langsamer, dann sitzt jeder Anschlag.';
   if (review.kind === 'same-finger') return 'Zweimal derselbe Finger hintereinander, da rutscht er: kurz absetzen, dann weiter.';
   if (review.kind === 'shift-hand') {
-    const unit = keystrokeFor(review.letter)?.shift === 'left' ? SHIFT_LEFT : SHIFT_RIGHT;
-    return `Das große ${keyName(review.letter)}: die Umschalttaste hielt die falsche Hand. ${upperFirst(unitHow(unit))}.`;
+    const unit = layout.keystrokeFor(review.letter)?.shift === 'left' ? SHIFT_LEFT : SHIFT_RIGHT;
+    return `Das große ${keyName(review.letter)}: die Umschalttaste hielt die falsche Hand. ${upperFirst(unitHow(layout, unit))}.`;
   }
   const { unit, misses, how, next } = review;
   if (how && !isCapitalUnit(unit)) {
@@ -163,25 +163,25 @@ export function roundAdvice(review: RoundReview | null): string | null {
       ahead: `meist vorgegriffen: erst ${theKey(unit)}, dann ${theKey(next ?? '')}`,
     }[how];
     const rest = `${unitSubject(unit)} ging ${times(misses)} daneben, ${kind}`;
-    return how === 'ahead' ? `${rest}. ${upperFirst(unitHow(unit))}.` : `${rest}: ${unitHow(unit)}.`;
+    return how === 'ahead' ? `${rest}. ${upperFirst(unitHow(layout, unit))}.` : `${rest}: ${unitHow(layout, unit)}.`;
   }
-  if (isShiftKey(unit)) return `${unitSubject(unit)} hielt nicht: ${unitHow(unit)}.`;
+  if (isShiftKey(unit)) return `${unitSubject(unit)} hielt nicht: ${unitHow(layout, unit)}.`;
   const verb = unit === UMLAUTE_GROSS ? 'gingen' : 'ging';
-  return `${unitSubject(unit)} ${verb} ${times(misses)} daneben: ${unitHow(unit)}.`;
+  return `${unitSubject(unit)} ${verb} ${times(misses)} daneben: ${unitHow(layout, unit)}.`;
 }
 
 /**
  * Krümels Satz in der Nachbesprechung zu einer alten Taste, die wieder wackelt: „Die Taste K ist abgerutscht: rechter
  * Mittelfinger, bleib auf der Grundreihe. Nächste Runde langsam und genau, dann sitzt sie wieder.“ Ohne Prozentzahlen.
  */
-export function slippedAdvice({ before }: { before: Pick<Seal, 'key'> }): string {
+export function slippedAdvice(layout: KeyboardLayout, { before }: { before: Pick<Seal, 'key'> }): string {
   const unit = before.key;
   const verb = unit === UMLAUTE_GROSS ? 'sind' : 'ist';
-  return `${unitSubject(unit)} ${verb} abgerutscht: ${unitHow(unit)}. Nächste Runde langsam und genau, dann sitzt sie wieder.`;
+  return `${unitSubject(unit)} ${verb} abgerutscht: ${unitHow(layout, unit)}. Nächste Runde langsam und genau, dann sitzt sie wieder.`;
 }
 
 /** Die Finger-Regel der neuen Tasten: „D – linker Mittelfinger · K – rechter Mittelfinger“ */
-export const keyRuleText = (units: readonly string[]): string => units.map(describeKey).filter(Boolean).join(' · ');
+export const keyRuleText = (layout: KeyboardLayout, units: readonly string[]): string => units.map((u) => describeKey(layout, u)).filter(Boolean).join(' · ');
 
 const HINTS: Record<LatchName, string> = {
   training: 'braucht einfach noch ein paar Anschläge',
@@ -190,7 +190,7 @@ const HINTS: Record<LatchName, string> = {
 };
 
 /** Krümels Satz nach einer Runde: Was ist als Nächstes zu tun? */
-export function lessonAdvice(status: LessonStatus): string {
+export function lessonAdvice(layout: KeyboardLayout, status: LessonStatus): string {
   if (status.mastered) return 'Auftrag geschafft! Die Tasten sitzen.';
   const open = status.keys.filter((k) => !k.secured).sort((a, b) => sealScore(a) - sealScore(b));
   if (open.length === 0) {
@@ -198,7 +198,7 @@ export function lessonAdvice(status: LessonStatus): string {
     return `Die Tasten sitzen schon! Noch ${n === 1 ? 'eine Runde' : `${n} Runden`} zur Bestätigung, dann ist der Auftrag geschafft.`;
   }
   const k = open[0]!;
-  return `${keyWithFinger(k.key)} ${HINTS[blockingLatch(k) ?? 'training']}. Noch eine Runde!`;
+  return `${keyWithFinger(layout, k.key)} ${HINTS[blockingLatch(k) ?? 'training']}. Noch eine Runde!`;
 }
 
 /** Die Regel unter den Siegeln: „Geschafft, wenn alle Siegel offen sind und 3 Übungsrunden gespielt sind: 1 / 3.“ */
@@ -223,7 +223,7 @@ const SEAL_HINTS: Record<LatchName, string> = {
 };
 
 /** Krümels Hinweis beim Tippen: „L sitzt! S noch etwas genauer.“ */
-export function sealAdvice(seals: readonly Seal[]): string {
+export function sealAdvice(layout: KeyboardLayout, seals: readonly Seal[]): string {
   const open = seals.filter((s) => !s.secured).sort((a, b) => sealScore(a) - sealScore(b));
   const done = seals.filter((s) => s.secured).map((s) => `${keyName(s.key)} sitzt!`);
   if (open.length === 0) return 'Alle Siegel sind offen! Das sitzt.';
@@ -231,7 +231,7 @@ export function sealAdvice(seals: readonly Seal[]): string {
   const blocking = blockingLatch(weak) ?? 'training';
   const hits = blocking === 'precision' ? weak.hitsToOpen : null;
   const hint = hits ? `${SEAL_HINTS.precision} (${hitsText(hits)})` : SEAL_HINTS[blocking];
-  return [...done, `${keyWithFinger(weak.key)} ${hint}.`].join(' ');
+  return [...done, `${keyWithFinger(layout, weak.key)} ${hint}.`].join(' ');
 }
 
 const TODO: Record<LatchName, string> = {
@@ -241,12 +241,12 @@ const TODO: Record<LatchName, string> = {
 };
 
 /** Ein Satz „Noch zu tun“ für das HQ: „S: genauer tippen · L: mehr üben“ */
-export function lessonTodo(status: LessonStatus): string | null {
+export function lessonTodo(layout: KeyboardLayout, status: LessonStatus): string | null {
   if (status.mastered) return null;
   const open = status.keys.filter((k) => !k.secured);
   if (open.length === 0) {
     const n = Math.max(1, status.minExercises - status.exercises);
     return n === 1 ? 'Noch eine Übungsrunde' : `Noch ${n} Übungsrunden`;
   }
-  return open.map((k) => `${keyWithFinger(k.key)}: ${TODO[blockingLatch(k) ?? 'training']}`).join(' · ');
+  return open.map((k) => `${keyWithFinger(layout, k.key)}: ${TODO[blockingLatch(k) ?? 'training']}`).join(' · ');
 }

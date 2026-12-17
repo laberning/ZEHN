@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { keyStat } from '../test/factories.ts';
-import { SHIFT_LEFT, SHIFT_RIGHT } from './keyboard.ts';
+import { SHIFT_LEFT, SHIFT_RIGHT, STANDARD } from './keyboard.ts';
 import { ALPHA, applyKeystrokes, updateKeyStat, type ScoredKeystroke } from './keyStats.ts';
 import { applyLatched } from './mastery.ts';
 import { HOW_KINDS, dominantHow, missKind, strokeHow, type HowShares } from './movement.ts';
@@ -13,25 +13,25 @@ const shares = (over: Partial<HowShares> = {}): HowShares => ({ up: 0, down: 0, 
 
 describe('strokeHow', () => {
   it('Fehlerart über missKind, mit dem folgenden Zeichen für „vorgegriffen“', () => {
-    expect(strokeHow([slip('k', 'i')], 0)).toBe('up');
-    expect(strokeHow([slip('k', ',')], 0)).toBe('down');
-    expect(strokeHow([slip('k', 'd')], 0)).toBe('hand');
-    expect(strokeHow([slip('k', 'i'), hit('i')], 0)).toBe('ahead');
-    expect(missKind(slip('k', 'i'), 'i')).toBe('ahead');
+    expect(strokeHow(STANDARD, [slip('k', 'i')], 0)).toBe('up');
+    expect(strokeHow(STANDARD, [slip('k', ',')], 0)).toBe('down');
+    expect(strokeHow(STANDARD, [slip('k', 'd')], 0)).toBe('hand');
+    expect(strokeHow(STANDARD, [slip('k', 'i'), hit('i')], 0)).toBe('ahead');
+    expect(missKind(STANDARD, slip('k', 'i'), 'i')).toBe('ahead');
   });
 
   it('richtige Anschläge, unerkannte Fehler und fehlende Anschläge: keine Art', () => {
-    expect(strokeHow([hit('k')], 0)).toBeNull();
-    expect(strokeHow([slip('k', 'e')], 0)).toBeNull();
-    expect(strokeHow([slip('k', 'i')], 3)).toBeNull();
+    expect(strokeHow(STANDARD, [hit('k')], 0)).toBeNull();
+    expect(strokeHow(STANDARD, [slip('k', 'e')], 0)).toBeNull();
+    expect(strokeHow(STANDARD, [slip('k', 'i')], 3)).toBeNull();
   });
 
   it('Großbuchstaben: jeder mit bekannter Umschalt-Hand zählt (falsche Hand: shift, richtige: fine), auch bei falschem Anschlag; nie eine Fingerart', () => {
-    expect(strokeHow([hit('K', { shift: 'right' })], 0)).toBe('shift'); // K verlangt links
-    expect(strokeHow([hit('K', { shift: 'left' })], 0)).toBe('fine');
-    expect(strokeHow([hit('K')], 0)).toBeNull(); // Hand unbekannt
-    expect(strokeHow([slip('K', 'I', { shift: 'left' })], 0)).toBe('fine');
-    expect(strokeHow([hit('Ä', { shift: 'right' })], 0)).toBe('shift'); // Ä verlangt die linke Umschalttaste
+    expect(strokeHow(STANDARD, [hit('K', { shift: 'right' })], 0)).toBe('shift'); // K verlangt links
+    expect(strokeHow(STANDARD, [hit('K', { shift: 'left' })], 0)).toBe('fine');
+    expect(strokeHow(STANDARD, [hit('K')], 0)).toBeNull(); // Hand unbekannt
+    expect(strokeHow(STANDARD, [slip('K', 'I', { shift: 'left' })], 0)).toBe('fine');
+    expect(strokeHow(STANDARD, [hit('Ä', { shift: 'right' })], 0)).toBe('shift'); // Ä verlangt die linke Umschalttaste
   });
 });
 
@@ -69,7 +69,7 @@ describe('updateKeyStat mit Fehlerart', () => {
   });
 
   it('applyKeystrokes zählt die Art an der Lerneinheit (Umschalttaste statt Großbuchstabe)', () => {
-    const stats = applyKeystrokes({}, [slip('k', 'i'), slip('k', 'i'), hit('K', { shift: 'right' }), hit('K', { shift: 'left' })]);
+    const stats = applyKeystrokes(STANDARD, {}, [slip('k', 'i'), slip('k', 'i'), hit('K', { shift: 'right' }), hit('K', { shift: 'left' })]);
     expect(stats.k?.how?.up).toBe(1);
     expect(stats.k?.howSamples).toBe(2);
     expect(stats[SHIFT_LEFT]?.howSamples).toBe(2); // beide Großbuchstaben mit bekannter Hand
@@ -78,7 +78,7 @@ describe('updateKeyStat mit Fehlerart', () => {
   });
 
   it('applyLatched (Einsatz) zählt dieselben Arten mit', () => {
-    const { stats } = applyLatched({}, {}, [slip('k', 'i'), hit('K', { shift: 'right' })], () => undefined);
+    const { stats } = applyLatched(STANDARD, {}, {}, [slip('k', 'i'), hit('K', { shift: 'right' })], () => undefined);
     expect(stats.k?.how?.up).toBe(1);
     expect(stats[SHIFT_LEFT]?.how?.shift).toBe(1);
     expect(stats[SHIFT_RIGHT]).toBeUndefined();
@@ -105,9 +105,9 @@ describe('dominantHow', () => {
   });
 
   it('aus echten Anschlägen: vier Griffe zu hoch, ein Griff zur anderen Hand', () => {
-    const s = applyKeystrokes({}, [...Array(4).fill(slip('k', 'i')), slip('k', 'd')]);
+    const s = applyKeystrokes(STANDARD, {}, [...Array(4).fill(slip('k', 'i')), slip('k', 'd')]);
     expect(dominantHow(s.k)).toBe('up');
-    expect(dominantHow(applyKeystrokes({}, [slip('k', 'i'), slip('k', 'i'), slip('k', 'i')]).k)).toBeNull();
+    expect(dominantHow(applyKeystrokes(STANDARD, {}, [slip('k', 'i'), slip('k', 'i'), slip('k', 'i')]).k)).toBeNull();
   });
 });
 
@@ -115,12 +115,12 @@ describe('Umschalt-Muster verblasst', () => {
   const capitals = (n: number, shift: 'left' | 'right'): ScoredKeystroke[] => Array.from({ length: n }, () => hit('K', { shift }));
 
   it('ohne bekannte Hand zählt nichts; ein Satz, der erschien, verschwindet nach genug richtigen Großbuchstaben wieder', () => {
-    expect(applyKeystrokes({}, Array.from({ length: 5 }, () => hit('K')))[SHIFT_LEFT]?.howSamples).toBeUndefined();
-    let stats = applyKeystrokes({}, capitals(5, 'right')); // K verlangt die linke Hand
+    expect(applyKeystrokes(STANDARD, {}, Array.from({ length: 5 }, () => hit('K')))[SHIFT_LEFT]?.howSamples).toBeUndefined();
+    let stats = applyKeystrokes(STANDARD, {}, capitals(5, 'right')); // K verlangt die linke Hand
     expect(dominantHow(stats[SHIFT_LEFT])).toBe('shift');
-    stats = applyKeystrokes(stats, capitals(5, 'left'));
+    stats = applyKeystrokes(STANDARD, stats, capitals(5, 'left'));
     expect(dominantHow(stats[SHIFT_LEFT])).toBe('shift'); // 5 von 10: noch die Hälfte
-    stats = applyKeystrokes(stats, capitals(5, 'left'));
+    stats = applyKeystrokes(STANDARD, stats, capitals(5, 'left'));
     expect(dominantHow(stats[SHIFT_LEFT])).toBeNull(); // 5 von 15: verblasst
     expect(stats[SHIFT_LEFT]?.howSamples).toBe(15);
   });

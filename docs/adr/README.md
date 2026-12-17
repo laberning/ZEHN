@@ -22,6 +22,7 @@ Jede Entscheidung, die das Projekt prägt, steht hier als kurzes ADR (Architectu
 | [ADR-0006](0006-emoji-nur-im-agentenfunk.md) | Emoji nur im Agentenfunk, aus einer Positivliste je Figur | accepted | 2026-11-06 |
 | [ADR-0007](0007-veroeffentlichung-github-pages.md) | Veröffentlichung über GitHub Pages, gebaut von GitHub Actions | accepted | 2026-11-08 |
 | [ADR-0008](0008-commit-nachrichten-deutsch.md) | Commit-Nachrichten auf Deutsch | accepted | 2026-11-22 |
+| [ADR-0009](0009-tastaturen-als-daten.md) | Tastaturen als Daten, Form und Belegung getrennt | accepted | 2026-12-17 |
 
 ## Vorlage
 

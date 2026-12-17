@@ -5,10 +5,11 @@ import { BADGES } from '../content/badges.ts';
 import { COURSE, WELCOME_AFTER_DAYS } from '../content/course.ts';
 import { REWARDS } from '../content/rewards.ts';
 import { ACTS, storyOf } from '../content/story/acts.ts';
+import { STANDARD } from '../domain/keyboard.ts';
 import type { GameRules } from '../domain/rules.ts';
 import type { StoryContent } from '../domain/storyContent.ts';
 
-export const RULES: GameRules = { course: COURSE, badges: BADGES, rewards: REWARDS, arcade: ARCADE_MEDALS, welcomeAfterDays: WELCOME_AFTER_DAYS };
+export const RULES: GameRules = { course: COURSE, layout: STANDARD, badges: BADGES, rewards: REWARDS, arcade: ARCADE_MEDALS, welcomeAfterDays: WELCOME_AFTER_DAYS };
 /** Garderobe: Farben, Teile und Start-Avatar */
 export { WARDROBE } from '../content/wardrobe.ts';
 

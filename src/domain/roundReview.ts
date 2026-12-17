@@ -1,6 +1,6 @@
 // Rundenhinweis: Aus den Anschlägen einer Runde ableiten, woran Krümel erinnert (nur melden, nichts werten, nichts speichern).
 
-import { SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, handOf, isCapitalUnit, keystrokeFor, learnKey, type Hand } from './keyboard.ts';
+import { SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, handOf, isCapitalUnit, learnKey, type Hand, type KeyboardLayout } from './keyboard.ts';
 import { isTimed, type ScoredKeystroke } from './keyStats.ts';
 import { missKind, wrongShiftHand, type MissHow } from './movement.ts';
 
@@ -27,16 +27,16 @@ export type RoundReview =
   | { kind: 'spread'; misses: number };
 
 /** Hand, die die Lerneinheit „besitzt“: bei Umschalt-Einheiten die haltende; Leertaste und Unbekanntes: keine */
-function unitHand(unit: string): Hand | null {
+function unitHand(layout: KeyboardLayout, unit: string): Hand | null {
   if (unit === SHIFT_LEFT || unit === UMLAUTE_GROSS) return 'left';
   if (unit === SHIFT_RIGHT) return 'right';
-  const key = keystrokeFor(unit)?.key;
+  const key = layout.keystrokeFor(unit)?.key;
   const hand = key ? handOf(key.finger) : 'both';
   return hand === 'both' ? null : hand;
 }
 
 /** Muster hinter den Fehlanschlägen der Runde: Wortanfang, Hast, derselbe Finger (ein Fehler kann in mehreren zählen) */
-function patternReview(scored: readonly ScoredKeystroke[]): RoundReview | null {
+function patternReview(layout: KeyboardLayout, scored: readonly ScoredKeystroke[]): RoundReview | null {
   const wrong = scored.filter((x) => !x.correct);
   const times = scored.flatMap((x) => (x.correct && isTimed(x.ms) ? [x.ms] : []));
   const mean = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null;
@@ -45,8 +45,8 @@ function patternReview(scored: readonly ScoredKeystroke[]): RoundReview | null {
     haste: mean === null ? 0 : wrong.filter((x) => isTimed(x.ms) && x.ms < HASTE_RATIO * mean).length,
     // derselbe Finger auf einer anderen physischen Taste (f nach F ist dieselbe Taste und zählt nicht)
     'same-finger': wrong.filter((x) => {
-      const before = x.prev === undefined ? undefined : keystrokeFor(x.prev)?.key;
-      const want = keystrokeFor(x.expected)?.key;
+      const before = x.prev === undefined ? undefined : layout.keystrokeFor(x.prev)?.key;
+      const want = layout.keystrokeFor(x.expected)?.key;
       return before !== undefined && want !== undefined && before !== want && before.finger === want.finger;
     }).length,
   } as const;
@@ -63,9 +63,9 @@ function patternReview(scored: readonly ScoredKeystroke[]): RoundReview | null {
  * zwei ihrer Fehler dieselbe Art haben), dann ein Muster (Wortanfang, Hast, derselbe Finger; je ab drei Fehlern, die
  * mindestens die Hälfte der Fehler ausmachen), sonst, ab drei Fehlern über beide Hände, die Streuung. Sonst nichts (kein Füllsatz).
  */
-export function roundReview(scored: readonly ScoredKeystroke[]): RoundReview | null {
+export function roundReview(layout: KeyboardLayout, scored: readonly ScoredKeystroke[]): RoundReview | null {
   const wrong = new Map<string, number>();
-  for (const x of scored) if (wrongShiftHand(x)) wrong.set(x.expected, (wrong.get(x.expected) ?? 0) + 1);
+  for (const x of scored) if (wrongShiftHand(layout, x)) wrong.set(x.expected, (wrong.get(x.expected) ?? 0) + 1);
   const wrongTotal = [...wrong.values()].reduce((a, b) => a + b, 0);
   if (wrongTotal >= SHIFT_HAND_MIN) {
     let letter = '';
@@ -80,7 +80,7 @@ export function roundReview(scored: readonly ScoredKeystroke[]): RoundReview | n
     const unit = learnKey(x.expected);
     misses.set(unit, (misses.get(unit) ?? 0) + 1);
     const next = scored[i + 1]?.expected;
-    const how = isCapitalUnit(unit) ? null : missKind(x, next);
+    const how = isCapitalUnit(unit) ? null : missKind(layout, x, next);
     if (!how) return;
     const byHow = hows.get(unit) ?? new Map<MissHow, { n: number; next?: string }>();
     const entry = byHow.get(how) ?? { n: 0, next: how === 'ahead' ? next : undefined };
@@ -102,10 +102,10 @@ export function roundReview(scored: readonly ScoredKeystroke[]): RoundReview | n
     }
     return how ? { kind: 'key', ...best, how, ...(next === undefined ? {} : { next }) } : { kind: 'key', ...best };
   }
-  const pattern = patternReview(scored);
+  const pattern = patternReview(layout, scored);
   if (pattern) return pattern;
   const total = [...misses.values()].reduce((a, b) => a + b, 0);
-  const hands = new Set([...misses.keys()].map(unitHand));
+  const hands = new Set([...misses.keys()].map((u) => unitHand(layout, u)));
   if (total >= SPREAD_MISS_MIN && hands.has('left') && hands.has('right')) return { kind: 'spread', misses: total };
   return null;
 }

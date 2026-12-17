@@ -1,7 +1,7 @@
 // Bewegung hinter einem Fehlanschlag: wie eine Taste danebenging (zu hoch, zu tief, andere Hand, vorgegriffen, falsche Umschalt-Hand).
 // Liegt eigenständig, weil das Tastenprofil (`keyStats.ts`) und der Rundenhinweis (`roundReview.ts`) sie beide brauchen.
 
-import { isCapitalLetter, isCapitalUmlaut, isCapitalUnit, keystrokeFor, learnKey, mirrorFinger } from './keyboard.ts';
+import { isCapitalLetter, isCapitalUmlaut, isCapitalUnit, learnKey, mirrorFinger, type KeyboardLayout } from './keyboard.ts';
 
 /** Wie ein Fehler danebenging: eine Reihe zu hoch / zu tief (gleicher Finger), mit der anderen Hand (gespiegelter Finger), vorgegriffen (das nächste Zeichen getippt) */
 export type MissHow = 'up' | 'down' | 'hand' | 'ahead';
@@ -35,12 +35,12 @@ export interface HowStroke {
  * Vorgegriffen wird zuerst geprüft; „zu hoch/zu tief“ nur bei der Nachbarreihe (Krümel sagt „eine Reihe“).
  * null, wenn keine Art passt (oder der Anschlag richtig war).
  */
-export function missKind(stroke: Pick<HowStroke, 'expected' | 'correct' | 'typed'>, next?: string): MissHow | null {
+export function missKind(layout: KeyboardLayout, stroke: Pick<HowStroke, 'expected' | 'correct' | 'typed'>, next?: string): MissHow | null {
   const { expected, typed } = stroke;
   if (stroke.correct || typed === undefined || typed === expected) return null;
   if (next !== undefined && typed === next) return 'ahead';
-  const want = keystrokeFor(expected)?.key;
-  const got = keystrokeFor(typed)?.key;
+  const want = layout.keystrokeFor(expected)?.key;
+  const got = layout.keystrokeFor(typed)?.key;
   if (!want || !got) return null;
   if (got.finger === want.finger && Math.abs(got.row - want.row) === 1) return got.row < want.row ? 'up' : 'down';
   if (got.finger === mirrorFinger(want.finger) && got.row === want.row) return 'hand';
@@ -48,20 +48,20 @@ export function missKind(stroke: Pick<HowStroke, 'expected' | 'correct' | 'typed
 }
 
 /** Großbuchstabe, dessen Umschalttaste die falsche Hand hielt (nur wenn die gehaltene Hand bekannt ist); auch bei richtigem Anschlag */
-export const wrongShiftHand = (x: HowStroke): boolean =>
-  x.shift !== undefined && (isCapitalLetter(x.expected) || isCapitalUmlaut(x.expected)) && keystrokeFor(x.expected)?.shift !== x.shift;
+export const wrongShiftHand = (layout: KeyboardLayout, x: HowStroke): boolean =>
+  x.shift !== undefined && (isCapitalLetter(x.expected) || isCapitalUmlaut(x.expected)) && layout.keystrokeFor(x.expected)?.shift !== x.shift;
 
 /**
  * Was der Anschlag `i` für das Profil seiner Lerneinheit (`learnKey`) zeigt. An den Umschalt-Einheiten zählt jeder Großbuchstabe mit
  * bekannter Umschalt-Hand: `shift`, wenn die falsche Hand hielt, sonst `fine` (so verblasst ein Muster wieder). Sonst die Art des
  * Fehlers (`missKind` mit dem folgenden Zeichen); richtige Anschläge und unerkannte Fehler: null.
  */
-export function strokeHow(strokes: readonly HowStroke[], i: number): HowSeen | null {
+export function strokeHow(layout: KeyboardLayout, strokes: readonly HowStroke[], i: number): HowSeen | null {
   const x = strokes[i];
   if (!x) return null;
   const unit = learnKey(x.expected);
-  if (isCapitalUnit(unit)) return x.shift === undefined ? null : wrongShiftHand(x) ? 'shift' : 'fine';
-  return missKind(x, strokes[i + 1]?.expected);
+  if (isCapitalUnit(unit)) return x.shift === undefined ? null : wrongShiftHand(layout, x) ? 'shift' : 'fine';
+  return missKind(layout, x, strokes[i + 1]?.expected);
 }
 
 /** Anteile nach einem weiteren Anschlag mit Art (`fine` zieht alle Anteile Richtung 0): am Anfang echter Mittelwert, danach gleitend mit `alpha` */

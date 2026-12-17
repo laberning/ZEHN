@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { findModule, keysUpTo } from '../domain/course.ts';
 import { examStory, fallakte, moduleLabel } from '../domain/book.ts';
-import { learnKey, isTypeable } from '../domain/keyboard.ts';
+import { learnKey, STANDARD } from '../domain/keyboard.ts';
 import { createRng } from '../domain/rng.ts';
 import { generateText, isPunctuation } from '../domain/textGenerator.ts';
 import { objectOf, stageAt } from '../domain/storyObject.ts';
@@ -50,7 +50,7 @@ describe('Akt 5: Gerüst', () => {
   it('jedes der sechs Zeichen ist seine eigene Lerneinheit (eigenes Siegel) und tippbar', () => {
     for (const k of m5.lessons.flatMap((l) => l.newKeys)) {
       expect(learnKey(k), k).toBe(k);
-      expect(isTypeable(k), k).toBe(true);
+      expect(STANDARD.isTypeable(k), k).toBe(true);
     }
   });
 

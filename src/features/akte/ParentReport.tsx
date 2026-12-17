@@ -2,10 +2,12 @@
 
 import { parentTexts } from '../../content/texts/akte.ts';
 import type { AkteView } from '../../app/views/akte.ts';
+import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { TempoChart } from '../../ui/components/TempoChart.tsx';
 
 export function ParentReport({ view }: { view: AkteView }) {
-  const t = parentTexts({ ...view.parent, apm: view.avgApm, shaky: view.shakyKeys });
+  const layout = useKeyboardLayout();
+  const t = parentTexts(layout, { ...view.parent, apm: view.avgApm, shaky: view.shakyKeys });
   return (
     <div className="parent-report">
       <p className="muted">Der Stand Ihres Kindes in einfachen Worten. Hier gibt es nichts einzustellen.</p>

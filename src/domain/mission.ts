@@ -2,7 +2,7 @@
 // danach Nachbesprechung. Rundenzahl und -längen stehen im Kurs (course.practice). Speichern übernimmt die Anwendung (Phase 'saving').
 
 import { findLesson, keysUpTo, allWords, type Course } from './course.ts';
-import { learnKeys } from './keyboard.ts';
+import { learnKeys, type KeyboardLayout } from './keyboard.ts';
 import { applyKeystrokes, type KeyStats } from './keyStats.ts';
 import { applyLatched, sealsFor, type Latches, type MasteryCriteria, type Seal } from './mastery.ts';
 import { NO_STORY, type RunStart, type StoryResult } from './story.ts';
@@ -110,6 +110,8 @@ export interface RoundDone {
 }
 
 export interface MissionState {
+  /** Die Tastatur des Durchgangs: Rundenhinweis und Tastenwerte hängen an ihrer Form und Belegung */
+  layout: KeyboardLayout;
   rounds: Round[];
   index: number;
   phase: MissionPhase;
@@ -132,9 +134,9 @@ export type MissionAction =
   | { type: 'recorded'; reward: Reward; story?: StoryResult }
   | { type: 'next'; typing: TypingState };
 
-export function missionStart(rounds: Round[], first: TypingState, stats: KeyStats = {}, latches: Latches = {}): MissionState {
+export function missionStart(layout: KeyboardLayout, rounds: Round[], first: TypingState, stats: KeyStats = {}, latches: Latches = {}): MissionState {
   if (rounds.length === 0) throw new Error('missionStart: keine Runden');
-  return { rounds, index: 0, phase: 'typing', typing: first, done: [], press: null, layoutHint: false, baseStats: stats, runStartStats: stats, runStartLatches: latches, story: NO_STORY };
+  return { layout, rounds, index: 0, phase: 'typing', typing: first, done: [], press: null, layoutHint: false, baseStats: stats, runStartStats: stats, runStartLatches: latches, story: NO_STORY };
 }
 
 export const currentRound = (s: MissionState): Round => s.rounds[s.index]!;
@@ -156,8 +158,8 @@ export function missionReducer(s: MissionState, a: MissionAction): MissionState 
     }
     case 'recorded': {
       if (s.phase !== 'saving') return s;
-      const done = [...s.done, { round: currentRound(s), result: typingResult(s.typing), reward: a.reward, review: roundReview(s.typing.scored) }];
-      return { ...s, done, baseStats: applyKeystrokes(s.baseStats, s.typing.scored), story: a.story ?? s.story, phase: isLastRound(s) ? 'debrief' : 'between' };
+      const done = [...s.done, { round: currentRound(s), result: typingResult(s.typing), reward: a.reward, review: roundReview(s.layout, s.typing.scored) }];
+      return { ...s, done, baseStats: applyKeystrokes(s.layout, s.baseStats, s.typing.scored), story: a.story ?? s.story, phase: isLastRound(s) ? 'debrief' : 'between' };
     }
     case 'next':
       if (s.phase !== 'between') return s;
@@ -229,7 +231,7 @@ export function liveSeals(s: MissionState, keys: readonly string[], criteria: Ma
   if (s.phase !== 'typing' && s.phase !== 'saving') return sealsFor(s.baseStats, keys, criteria, latches);
   // Riegel wie beim Speichern Anschlag für Anschlag fortschreiben: Was in dieser Runde aufging, bleibt offen
   const units = learnKeys(keys);
-  const live = applyLatched(s.baseStats, latches, scoredToWordEnd(s.typing), (k) => (units.includes(k) ? criteria : undefined));
+  const live = applyLatched(s.layout, s.baseStats, latches, scoredToWordEnd(s.typing), (k) => (units.includes(k) ? criteria : undefined));
   return sealsFor(live.stats, keys, criteria, live.latches);
 }
 
