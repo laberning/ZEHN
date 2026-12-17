@@ -148,10 +148,15 @@
   font-size: 0.8rem;
   margin-right: 8px;
 }
+/* Rahmen um Textbox und Mini-Tastatur: Die Tastatur steht neben der Box, nicht darin (der Rand der Box beschneidet Inhalte außerhalb) */
+.dialog-dock {
+  position: relative;
+  z-index: 1;
+}
 .dialog-keys {
-  /* über der Textbox, außerhalb des Flusses: die Figuren bleiben auf dem Boden */
+  /* über der Textbox, außerhalb des Flusses: die Figuren bleiben auf dem Boden. Den Abstand nach unten (`bottom`) setzt Dialog.tsx:
+     direkt über der Box oder, wenn Platz ist, über den Köpfen der Figuren (keysLift, ui/pixel/stage.ts) */
   position: absolute;
-  bottom: calc(100% + 10px);
   left: 50%;
   translate: -50% 0;
   width: min(560px, 100%);

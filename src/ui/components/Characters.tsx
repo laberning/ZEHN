@@ -5,13 +5,10 @@ import type { Speaker } from '../../domain/dialog.ts';
 import type { Avatar } from '../../domain/profile.ts';
 import { useGame } from '../app/game.ts';
 import { ADA, BARON, BENNO, HUBBEL, JUNA, avatarSpec } from '../lpc/characters.ts';
-import { CROP_ADA, CROP_BARON, CROP_FULL, CROP_LEGS, CROP_PORTRAIT, type Crop } from '../lpc/crops.ts';
+import { CROP_ADA, CROP_BARON, CROP_FULL, CROP_FULL_ADULT, CROP_LEGS, CROP_PORTRAIT } from '../lpc/crops.ts';
 import type { Facing } from '../lpc/compose.ts';
 import { LpcSprite } from '../lpc/LpcSprite.tsx';
 import { KruemelPic } from '../pixel/Pixel.tsx';
-
-/** Ganzkörper für Erwachsene: etwas mehr Platz nach oben (Zylinder, Dutt) */
-const CROP_FULL_ADULT: Crop = { x: 12, y: 4, w: 40, h: 60 };
 
 interface Props {
   size?: number;

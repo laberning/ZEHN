@@ -24,11 +24,12 @@ import { useKey } from '../hooks/useKey.ts';
 import { useOnRise } from '../hooks/useOnRise.ts';
 import { useInterval } from '../hooks/useTimer.ts';
 import { AdaPic, AvatarPic, BaronPic, BennoPic, JunaPic } from './Characters.tsx';
+import { CAST_ROWS } from '../lpc/crops.ts';
 import { Keyboard } from './Keyboard.tsx';
 import { KruemelPic } from '../pixel/Pixel.tsx';
 import { Scene } from './Scene.tsx';
 import { currentPixelScale } from '../hooks/usePixelScale.ts';
-import { sceneLift } from '../pixel/stage.ts';
+import { KEYS_GAP, keysLift, sceneLift } from '../pixel/stage.ts';
 
 /** Schreibmaschinen-Effekt: so viele Zeichen pro Schritt */
 export const CHARS_PER_TICK = 2;
@@ -87,6 +88,27 @@ function useStageMetrics(box: RefObject<HTMLElement | null>): { lift: number; px
   return m;
 }
 
+/**
+ * Wie hoch die kleine Tastatur über der Gesprächsbox steht (`keysLift`, stage.ts): gemessen, sobald sie erscheint, und wenn sich das Fenster ändert.
+ * Gemessen wird am Rahmen um Box und Tastatur (`dock`), nicht an der Box: Die Box gleitet beim Erscheinen herein, der Rahmen steht still.
+ */
+function useKeysLift(dock: RefObject<HTMLElement | null>, keys: RefObject<HTMLElement | null>, shown: boolean, castHeight: number): number {
+  const [lift, setLift] = useState(0);
+  useLayoutEffect(() => {
+    const d = dock.current;
+    const k = keys.current;
+    if (!shown || !d || !k) return;
+    const measure = () => {
+      const next = keysLift(d.getBoundingClientRect().top, k.offsetHeight, castHeight);
+      setLift((old) => (old === next ? old : next));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [dock, keys, shown, castHeight]);
+  return lift;
+}
+
 interface Props {
   lines: readonly Line[];
   vars: Record<string, string | number>;
@@ -116,6 +138,10 @@ export function Dialog({ lines, vars, avatar, onDone, context }: Props) {
   useOnRise(s.done, onDone);
   const box = useRef<HTMLDivElement>(null);
   const { lift, px } = useStageMetrics(box);
+  const dock = useRef<HTMLDivElement>(null);
+  const keys = useRef<HTMLDivElement>(null);
+  const showKeys = !!line?.keys && complete;
+  const keysUp = useKeysLift(dock, keys, showKeys, CAST_ROWS * px);
 
   if (!line || s.done) return null;
   const speaker = line.speaker;
@@ -139,36 +165,38 @@ export function Dialog({ lines, vars, avatar, onDone, context }: Props) {
         </div>
       </div>
 
-      <div ref={box} className={`dialog-box speaker-${speaker}`} onClick={() => !choices && dispatch({ type: 'advance' })}>
-        {/* über der Textbox, ohne die Figuren hochzuschieben */}
-        {line.keys && complete && (
-          <div className="dialog-keys" onClick={(e) => e.stopPropagation()}>
+      <div ref={dock} className="dialog-dock">
+        {/* über der Textbox (oder den Figuren), ohne die Figuren hochzuschieben; neben der Box, denn deren Rand beschneidet Inhalte außerhalb */}
+        {showKeys && line.keys && (
+          <div ref={keys} className={`dialog-keys${keysUp ? ' above-cast' : ''}`} style={{ bottom: `calc(100% + ${KEYS_GAP + keysUp}px)` }}>
             <Keyboard highlightCodes={line.keys} small />
           </div>
         )}
-        {name && <div className="who">{name}</div>}
-        <p className={speaker === 'erzaehler' ? 'narration' : ''}>{visibleText(s)}</p>
-        {choices ? (
-          <div className="choices">
-            {choices.map((c, n) => (
-              <button
-                key={c.id}
-                className={`choice ${n === s.pick ? 'picked' : ''}`}
-                onMouseEnter={() => dispatch({ type: 'pick', delta: n - s.pick })}
-                onClick={(e) => (e.stopPropagation(), dispatch({ type: 'choose', index: n }))}
-              >
-                <span className="num">{n + 1}</span> {c.label}
+        <div ref={box} className={`dialog-box speaker-${speaker}`} onClick={() => !choices && dispatch({ type: 'advance' })}>
+          {name && <div className="who">{name}</div>}
+          <p className={speaker === 'erzaehler' ? 'narration' : ''}>{visibleText(s)}</p>
+          {choices ? (
+            <div className="choices">
+              {choices.map((c, n) => (
+                <button
+                  key={c.id}
+                  className={`choice ${n === s.pick ? 'picked' : ''}`}
+                  onMouseEnter={() => dispatch({ type: 'pick', delta: n - s.pick })}
+                  onClick={(e) => (e.stopPropagation(), dispatch({ type: 'choose', index: n }))}
+                >
+                  <span className="num">{n + 1}</span> {c.label}
+                </button>
+              ))}
+              <p className="choice-hint">{CHOICE_HINT}</p>
+            </div>
+          ) : (
+            <div className="dialog-foot">
+              <button className="primary" onClick={(e) => (e.stopPropagation(), dispatch({ type: 'advance' }))}>
+                Weiter ⏎
               </button>
-            ))}
-            <p className="choice-hint">{CHOICE_HINT}</p>
-          </div>
-        ) : (
-          <div className="dialog-foot">
-            <button className="primary" onClick={(e) => (e.stopPropagation(), dispatch({ type: 'advance' }))}>
-              Weiter ⏎
-            </button>
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

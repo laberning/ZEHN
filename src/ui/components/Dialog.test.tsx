@@ -20,10 +20,13 @@ const lines: Line[] = [
 const open = (onDone = vi.fn()) => renderApp(<Dialog lines={lines} vars={{}} avatar={defaultAvatar('w')} onDone={onDone} />);
 
 describe('Bilderbuch-Dialog', () => {
-  it('ein Klick auf die eingeblendete Tastatur blättert nicht weiter', async () => {
+  it('die eingeblendete Tastatur steht neben der Box; ein Klick auf sie blättert nicht weiter', async () => {
     const withKeys: Line[] = [{ speaker: 'ada', text: 'F und J.', keys: ['KeyF', 'KeyJ'] }, { speaker: 'ada', text: 'Weiter so.' }];
     const app = await renderApp(<Dialog lines={withKeys} vars={{}} avatar={defaultAvatar('w')} onDone={vi.fn()} />);
     await app.wait(500); // Zeile ganz geschrieben, Tastatur sichtbar
+    // die Tastatur steht neben der Box, nicht darin: Die Box rollt innen (overflow) und beschnitte alles über ihrem Rand
+    expect(app.container.querySelector('.dialog-dock > .dialog-keys .keyboard')).not.toBeNull();
+    expect(app.container.querySelector('.dialog-box .dialog-keys')).toBeNull();
     fireEvent.click(app.container.querySelector('.dialog-keys')!);
     expect(screen.getByText('F und J.')).toBeInTheDocument();
     fireEvent.click(app.container.querySelector('.dialog-box')!);

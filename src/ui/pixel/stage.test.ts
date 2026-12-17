@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pixelScale, sceneLift } from './stage.ts';
+import { KEYS_GAP, keysLift, pixelScale, sceneLift } from './stage.ts';
 
 describe('Pixelmaßstab', () => {
   it('ganzzahlig in Gerätepixeln und so groß, dass die Kulisse (320×180) das Fenster deckt', () => {
@@ -51,5 +51,22 @@ describe('Bilderbuch-Bühne', () => {
 
   it('senkt ihn nie ab: steht die Textbox tiefer als der Boden, bleibt er, wo er ist', () => {
     expect(sceneLift(6, 100)).toBe(0);
+  });
+});
+
+describe('kleine Tastatur im Bilderbuch', () => {
+  it('steht über den Köpfen der Figuren, wenn sie dort samt Abständen ins Fenster passt, sonst direkt über der Box (Maße der Zielgrößen)', () => {
+    // Oberkante der Box, Höhe der Tastatur, größte Figur (60 Grafikpixel)
+    expect(keysLift(566, 201, 60 * 5)).toBe(300 + KEYS_GAP); // iPad hochkant 768×950: sonst verdeckte sie Adas Gesicht
+    expect(keysLift(548, 201, 60 * 5)).toBe(300 + KEYS_GAP); // Monitor 1280×900
+    expect(keysLift(298, 196, 60 * 3)).toBe(0); // iPad quer 1024×650: darüber kein Platz, sie steht zwischen den Figuren
+    expect(keysLift(208, 180, 60 * 2)).toBe(0); // 1024×560
+  });
+
+  it('genau passend steht sie oben am Fensterrand; ein Pixel weniger, und sie bleibt unten', () => {
+    const cast = 300;
+    const fits = 2 * KEYS_GAP + cast + 200;
+    expect(keysLift(fits, 200, cast)).toBe(cast + KEYS_GAP);
+    expect(keysLift(fits - 1, 200, cast)).toBe(0);
   });
 });

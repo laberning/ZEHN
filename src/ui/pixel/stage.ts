@@ -39,3 +39,16 @@ export function pixelScale(width: number, height: number, dpr: number, boxHeight
 export function sceneLift(px: number, standY: number): number {
   return Math.max(0, Math.round(standY - (SCENE_H - FEET_Y) * px));
 }
+
+/** Abstand der kleinen Tastatur im Bilderbuch zur Gesprächsbox und zu den Köpfen der Figuren, in CSS-Pixeln */
+export const KEYS_GAP = 10;
+
+/**
+ * Um so viele CSS-Pixel steht die kleine Tastatur im Bilderbuch höher als direkt über der Gesprächsbox (`boxTop`: Oberkante der Box im Fenster):
+ * über den Köpfen der Figuren (`castHeight`: die größte Figur in CSS-Pixeln), wenn sie dort samt Abständen ganz ins Fenster passt – hochkant
+ * und auf großen Fenstern verdeckt sie so keine Gesichter. Sonst 0: Quer und niedrig ist über den Figuren kein Platz, dort steht sie zwischen ihnen.
+ */
+export function keysLift(boxTop: number, keysHeight: number, castHeight: number): number {
+  const lift = castHeight + KEYS_GAP;
+  return boxTop - KEYS_GAP - lift - keysHeight >= 0 ? lift : 0;
+}

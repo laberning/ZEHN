@@ -125,8 +125,30 @@ async function measureStory(page: Page, strict: boolean) {
     const foot = page.locator('.dialog-foot button');
     if (await foot.isVisible()) await expectInWindow(page, foot, '„Weiter“');
     for (const choice of await page.locator('.choice').all()) await expectInWindow(page, choice, 'Antwort');
+    await expectKeysShown(page);
   }
   await expectNoScroll(page, 'Bilderbuch', strict);
+}
+
+/**
+ * Die kleine Tastatur einer Bilderbuch-Zeile (wenn die Zeile eine zeigt): ganz im Fenster und wirklich zu sehen, nicht vom Rand der
+ * Gesprächsbox beschnitten (das Bild an drei Stellen ist die Tastatur selbst); steht sie über den Figuren, verdeckt sie keine.
+ */
+async function expectKeysShown(page: Page) {
+  const keys = page.locator('.dialog-keys .keyboard');
+  if (!(await keys.isVisible())) return;
+  await expectInWindow(page, keys, 'Mini-Tastatur');
+  const seen = await keys.evaluate((kb) => {
+    const b = kb.getBoundingClientRect();
+    return [[0.5, 0.5], [0.2, 0.3], [0.8, 0.7]].every(([fx, fy]) => kb.contains(document.elementFromPoint(b.x + b.width * fx!, b.y + b.height * fy!)));
+  });
+  expect(seen, 'Mini-Tastatur: verdeckt oder beschnitten').toBe(true);
+  if (!(await page.locator('.dialog-keys.above-cast').count())) return;
+  const kb = (await keys.boundingBox())!;
+  for (const actor of await page.locator('.actor canvas, .actor svg').all()) {
+    const a = (await actor.boundingBox())!;
+    expect(a.y >= kb.y + kb.height - TOL || a.y + a.height <= kb.y + TOL || a.x >= kb.x + kb.width - TOL || a.x + a.width <= kb.x + TOL, 'Mini-Tastatur über den Figuren verdeckt eine').toBe(true);
+  }
 }
 
 for (const size of [...TARGETS, ...PHONES]) {
