@@ -10,6 +10,8 @@ export const MEASURING_TEXT = 'misst noch';
 /** Wärmekarte der Agentenakte */
 export const HEAT_TEXTS = {
   intro: 'Wie genau sitzt jede Taste? Gezählt wird der erste Anschlag.',
+  /** Die Karte wechselt mit der gehaltenen Umschalt- oder Alt-Gr-Taste */
+  levels: 'Hältst du Umschalt oder Alt Gr, zeigt die Karte die Farben der Zeichen, die die Tasten dann tippen.',
   measuring: MEASURING_TEXT,
   unlearned: 'noch nicht gelernt',
 } as const;

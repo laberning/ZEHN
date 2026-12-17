@@ -183,6 +183,20 @@ for (const size of [...TARGETS, ...PHONES]) {
       const fontPx = await page.locator('.kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(fontPx).toBeGreaterThanOrEqual(11);
 
+      // Umschalt gehalten: die Beschriftung wechselt, die Tastatur springt nicht (gleiche Maße, nichts ragt hinaus)
+      const keyRects = () =>
+        page.locator('.desk-keyboard .kb-key').evaluateAll((els) => els.map((el) => {
+          const r = el.getBoundingClientRect(); // Breite, Höhe und Platz in der Reihe; die gedrückte Taste sinkt 2 px (Absicht), das zählt nicht
+          return [r.x, r.width, r.height].map((v) => v.toFixed(1)).join(); // auf Zehntel gerundet: die pulsierende Zieltaste schwankt im Bruchteil
+        }));
+      const restRects = await keyRects();
+      await page.keyboard.down('Shift');
+      await expect(page.locator('.desk-keyboard .kb-key', { hasText: /^A$/ })).toBeVisible();
+      expect(await keyRects(), 'Tastatur mit gehaltener Umschalttaste').toEqual(restRects);
+      await expectInWindow(page, keyboard, 'Tastatur mit gehaltener Umschalttaste');
+      await page.keyboard.up('Shift');
+      await expect(page.locator('.desk-keyboard .kb-key', { hasText: /^a$/ })).toBeVisible();
+
       // Anordnung: quer und niedrig steht die Leiste links neben dem Text, sonst darüber
       const bar = (await page.locator('.seal-bar').boundingBox())!;
       const box = (await page.locator('.text').boundingBox())!;

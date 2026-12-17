@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
+import { Profiler } from 'react';
 import { describe, expect, it } from 'vitest';
 import { keyStat } from '../../test/factories.ts';
 import { UMLAUTE_GROSS } from '../../domain/keyboard.ts';
@@ -44,7 +45,7 @@ describe('Keyboard: Umschalttasten', () => {
   it('Ä Ö Ü haben ein gemeinsames Siegel: der Ring liegt auf allen drei Tasten (ä, ö, ü), nicht auf einer Umschalttaste', () => {
     const { container } = render(<Keyboard learned={new Set([...'äöüÄÖÜ'])} rings={{ [UMLAUTE_GROSS]: sealOf(UMLAUTE_GROSS, sitting, C, ['training', 'precision', 'tempo']) }} />);
     const ringed = [...container.querySelectorAll('.kb-key.ringed')];
-    expect(ringed.map((r) => r.textContent?.replace('✓', ''))).toEqual(['Ü', 'Ö', 'Ä']);
+    expect(ringed.map((r) => r.textContent?.replace('✓', ''))).toEqual(['ü', 'ö', 'ä']);
     expect(ringed.every((r) => r.querySelector('.kb-check'))).toBe(true);
     expect(shiftCells(container).left).not.toHaveClass('ringed');
     expect(shiftCells(container).right).not.toHaveClass('ringed');
@@ -123,7 +124,7 @@ describe('Keyboard: Alt-Gr-Zeichen', () => {
 
   it('das @ gilt als gelernt: Q leuchtet auch ohne q, mit klein eingeblendetem @; ungelernt ist es nicht zu sehen', () => {
     const only = render(<Keyboard learned={new Set(['@'])} />).container;
-    expect(keyWith(only, 'Q@')).toHaveClass('learned');
+    expect(keyWith(only, 'q@')).toHaveClass('learned');
     expect(only.querySelector('.kb-altgr')?.textContent).toBe('@');
     const none = render(<Keyboard learned={new Set(['q'])} />).container;
     expect(none.querySelector('.kb-altgr')).toBeNull();
@@ -132,21 +133,146 @@ describe('Keyboard: Alt-Gr-Zeichen', () => {
 
   it('Ring: das offene Siegel zuerst, auch das des @ auf dem gesicherten Q; gesichert mit Haken', () => {
     const ring = render(<Keyboard learned={learned} rings={{ q: secured('q'), '@': open('@') }} />).container;
-    const key = keyWith(ring, 'Q@');
+    const key = keyWith(ring, 'q@');
     expect(key).toHaveClass('ringed', 'ring-1');
     expect(key.querySelector('.kb-check')).toBeNull();
     const done = render(<Keyboard learned={learned} rings={{ q: secured('q'), '@': secured('@') }} />).container;
-    expect(keyWith(done, 'Q@').querySelector('.kb-check')).not.toBeNull();
-    expect(keyWith(done, 'W')).not.toHaveClass('ringed');
+    expect(keyWith(done, 'q@').querySelector('.kb-check')).not.toBeNull();
+    expect(keyWith(done, 'w')).not.toHaveClass('ringed');
   });
 
   it('Wärme: das Q färbt sich aus @, wenn das q fehlt; das q hat Vorrang', () => {
     const fromAt = render(<Keyboard learned={learned} heat={{ '@': 1 }} />).container;
-    expect(keyWith(fromAt, 'Q@')).toHaveClass('heat');
-    expect(keyWith(fromAt, 'W')).toHaveClass('off');
+    expect(keyWith(fromAt, 'q@')).toHaveClass('heat');
+    expect(keyWith(fromAt, 'w')).toHaveClass('off');
     const heat = render(<Keyboard learned={learned} heat={{ '@': 1, q: 0 }} />).container;
-    expect(keyWith(heat, 'Q@')).toHaveClass('heat');
+    expect(keyWith(heat, 'q@')).toHaveClass('heat');
     const measuring = render(<Keyboard learned={learned} heat={{ '@': null }} />).container;
-    expect(keyWith(measuring, 'Q@')).toHaveClass('measuring');
+    expect(keyWith(measuring, 'q@')).toHaveClass('measuring');
+  });
+});
+
+describe('Keyboard: Ebenen (Umschalt, Alt Gr)', () => {
+  const press = (code: string) => act(() => void fireEvent.keyDown(window, { code }));
+  const release = (code: string) => act(() => void fireEvent.keyUp(window, { code }));
+  /** Text aller Zeichen-Tasten der Reihe, in Reihenfolge */
+  const texts = (container: HTMLElement) => [...container.querySelectorAll('.kb-key:not(.deco)')].map((k) => k.textContent);
+  const keyWith = (container: HTMLElement, text: string) => [...container.querySelectorAll('.kb-key')].find((k) => k.textContent?.replace('✓', '') === text)!;
+
+  it('in Ruhe stehen Buchstaben klein da', () => {
+    const { container } = render(<Keyboard />);
+    expect(keyWith(container, 'a')).toBeDefined();
+    expect(texts(container).join('')).not.toMatch(/[A-ZÄÖÜ]/);
+  });
+
+  it('Umschalt gehalten: jede Taste zeigt groß ihr Umschaltzeichen, losgelassen wieder das Grundzeichen', () => {
+    const { container } = render(<Keyboard />);
+    press('ShiftLeft');
+    expect(keyWith(container, 'A')).toBeDefined();
+    expect(keyWith(container, 'Ä')).toBeDefined();
+    expect(keyWith(container, '!')).toBeDefined();
+    expect(keyWith(container, '?')).toBeDefined();
+    expect(container.querySelector('.kb-shift')).toBeNull();
+    expect(container.textContent).not.toContain('@');
+    release('ShiftLeft');
+    expect(keyWith(container, 'a')).toBeDefined();
+    expect(keyWith(container, '!1')).toBeDefined();
+  });
+
+  it('auch die Anzeige bleibt auf der Grundebene klein: Alt-Gr-Zeichen nur, wenn gelernt', () => {
+    const { container } = render(<Keyboard learned={new Set(['q', '@'])} />);
+    expect(container.querySelector('.kb-altgr')?.textContent).toBe('@');
+    press('AltRight');
+    expect(container.querySelector('.kb-altgr')).toBeNull();
+    expect(keyWith(container, '€')).toBeDefined(); // auf der Ebene zeigt jede Taste ihr Zeichen, gelernt oder nicht
+  });
+
+  it('die rechte Umschalttaste wirkt genauso', () => {
+    const { container } = render(<Keyboard />);
+    press('ShiftRight');
+    expect(keyWith(container, 'Q')).toBeDefined();
+    release('ShiftRight');
+    expect(keyWith(container, 'q')).toBeDefined();
+  });
+
+  it('Alt Gr gehalten: Tasten mit Alt-Gr-Zeichen zeigen es groß, alle anderen sind leer; Windows meldet dazu Strg links', () => {
+    const { container } = render(<Keyboard />);
+    press('ControlLeft');
+    press('AltRight');
+    expect(keyWith(container, '@')).toBeDefined();
+    expect(keyWith(container, '€')).toBeDefined();
+    expect(keyWith(container, '{')).toBeDefined();
+    expect(texts(container).filter((t) => t)).toEqual(['²', '³', '{', '[', ']', '}', '\\', '@', '€', '~', '|', 'µ']);
+    release('AltRight');
+    release('ControlLeft');
+    expect(keyWith(container, 'q')).toBeDefined();
+  });
+
+  it('Alt Gr und Umschalt zugleich: Alt Gr geht vor', () => {
+    const { container } = render(<Keyboard />);
+    press('ShiftLeft');
+    press('AltRight');
+    expect(keyWith(container, '@')).toBeDefined();
+    release('AltRight');
+    expect(keyWith(container, 'Q')).toBeDefined();
+  });
+
+  it('verlässt man das Fenster mit gehaltener Taste (Fokusverlust), bleibt nichts hängen', () => {
+    const { container } = render(<Keyboard />);
+    press('ShiftLeft');
+    expect(keyWith(container, 'A')).toBeDefined();
+    act(() => void fireEvent.blur(window));
+    expect(keyWith(container, 'a')).toBeDefined();
+    expect(container.querySelector('.kb-key.down')).toBeNull();
+  });
+
+  it('Siegelring, Ziel und Fingerfarbe bleiben bei gehaltener Umschalttaste stehen', () => {
+    const seal = sealOf('q', keyStat({ samples: 12, accuracy: 0.5, avgMs: 3000 }), C);
+    const { container } = render(<Keyboard target="q" rings={{ q: seal }} />);
+    const before = [...container.querySelectorAll('.kb-key')].map((k) => [k.className.replace(' down', ''), (k as HTMLElement).style.cssText]);
+    press('ShiftRight');
+    const after = [...container.querySelectorAll('.kb-key')].map((k) => [k.className.replace(' down', ''), (k as HTMLElement).style.cssText]);
+    expect(after).toEqual(before);
+    expect(keyWith(container, 'Q')).toHaveClass('ringed', 'ring-1', 'target');
+  });
+
+  it('eine hervorgehobene Haltetaste im Dialog zeigt die Ebene von selbst (Briefing: @ und €)', () => {
+    const { container } = render(<Keyboard highlightCodes={['AltRight', 'KeyQ', 'KeyE']} small />);
+    expect(keyWith(container, '@')).toHaveClass('target');
+    expect(keyWith(container, '€')).toHaveClass('target');
+    const shifted = render(<Keyboard highlightCodes={['ShiftRight', 'Digit1']} small />);
+    expect(keyWith(shifted.container, '!')).toHaveClass('target');
+    expect(keyWith(shifted.container, 'A')).toBeDefined();
+  });
+
+  it('Wärme: bei Umschalt die Farbe des Umschaltzeichens, bei Alt Gr die des Alt-Gr-Zeichens; Großbuchstaben ohne Farbe', () => {
+    const { container } = render(<Keyboard heat={{ '1': 1, '!': 0, q: 1, '@': 0.2, '€': null }} />);
+    expect(keyWith(container, '!1')).toHaveClass('heat'); // in Ruhe: Farbe des Grundzeichens 1
+    press('ShiftLeft');
+    expect(keyWith(container, '!')).toHaveClass('heat');
+    expect(keyWith(container, 'Q')).toHaveClass('off'); // Großbuchstaben bleiben ohne Farbe
+    release('ShiftLeft');
+    press('AltRight');
+    expect(keyWith(container, '@')).toHaveClass('heat');
+    expect(keyWith(container, '€')).toHaveClass('measuring');
+    expect(keyWith(container, '')).toBeDefined();
+    release('AltRight');
+    expect(keyWith(container, 'q')).toHaveClass('heat');
+  });
+
+  it('eine lange gehaltene Taste (Wiederholung) löst kein Neuzeichnen aus', () => {
+    let commits = 0;
+    render(
+      <Profiler id="kb" onRender={() => commits++}>
+        <Keyboard />
+      </Profiler>,
+    );
+    press('ShiftLeft');
+    press('ShiftLeft'); // React darf einmal mehr prüfen, ob sich etwas ändert; danach nichts mehr
+    const after = commits;
+    for (let i = 0; i < 20; i++) press('ShiftLeft');
+    expect(commits).toBe(after);
+    release('KeyX'); // Loslassen einer nicht gehaltenen Taste zeichnet ebenfalls nichts neu
+    expect(commits).toBe(after);
   });
 });

@@ -17,7 +17,7 @@ describe('Auftrag', () => {
     const text = currentText(app.container);
     expect(text).toMatch(/^[fj ]+$/);
     await app.type('q');
-    expect(app.container.querySelector('.kb-key.miss')).toHaveTextContent('Q');
+    expect(app.container.querySelector('.kb-key.miss')).toHaveTextContent('q');
     expect(app.sound.played).toContain('error');
     await app.type(text);
     expect(await screen.findByText(/Kalibrierung 1\/2 geschafft/)).toBeInTheDocument();

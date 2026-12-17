@@ -25,9 +25,22 @@ describe('Agentenakte', () => {
   it('Wärmekarte: eine gedrückte Taste sinkt ein und leuchtet, bis sie losgelassen wird', async () => {
     const app = await wärme(applyKeystrokes(STANDARD, {}, strokes('f', 12, { ms: 400 })));
     await app.user.keyboard('{f>}');
-    expect(app.container.querySelector('.keyboard.heatmap .kb-key.down')).toHaveTextContent('F');
+    expect(app.container.querySelector('.keyboard.heatmap .kb-key.down')).toHaveTextContent('f');
     await app.user.keyboard('{/f}');
     expect(app.container.querySelector('.keyboard.heatmap .kb-key.down')).toBeNull();
+  });
+
+  it('Wärmekarte: bei gehaltener Umschalttaste zeigen die Tasten ihre großen Zeichen ohne Farbe; der Hinweissatz steht da', async () => {
+    const app = await wärme(applyKeystrokes(STANDARD, {}, strokes('f', 12, { ms: 400 })));
+    expect(screen.getByText(/Hältst du Umschalt oder Alt Gr/)).toBeInTheDocument();
+    const f = () => [...app.container.querySelectorAll('.keyboard.heatmap .kb-key')].find((k) => /^[fF]$/.test(k.textContent ?? ''))!;
+    expect(f()).toHaveClass('heat');
+    expect(f()).toHaveTextContent('f');
+    await app.user.keyboard('{Shift>}');
+    expect(f()).toHaveTextContent('F');
+    expect(f()).not.toHaveClass('heat'); // Großbuchstaben zählen für die Umschalttaste
+    await app.user.keyboard('{/Shift}');
+    expect(f()).toHaveClass('heat');
   });
 
   it('Wärmekarte: ohne wacklige Tasten steht der Lob-Satz, ohne Messung kein Satz', async () => {

@@ -5,6 +5,7 @@ import { ben, hub, kr, tip } from '../../content/story/builders.ts';
 import type { PlayItem } from '../../domain/chat.ts';
 import * as dialog from '../../domain/dialog.ts';
 import type { Line } from '../../domain/dialog.ts';
+import { ALL_ACTS } from '../../test/content.ts';
 import { profile } from '../../test/factories.ts';
 import { renderApp } from '../../test/renderApp.tsx';
 import { Chat, HISTORY_PAGE } from './Chat.tsx';
@@ -22,6 +23,16 @@ const show = (lines: Line[]) =>
   });
 
 describe('Chat', () => {
+  it('das Briefing aus Akt 7 zeigt auf der kleinen Tastatur gleich die Alt-Gr-Zeichen: @ und € groß, die Ziele markiert', async () => {
+    const brief = ALL_ACTS.flatMap((a) => a.chat).find((sc) => sc.id === 'a7-l1-brief')!;
+    const line = brief.lines.find((l) => l.keys?.includes('AltRight'))!;
+    const app = await show([line]);
+    const key = (text: string) => [...app.container.querySelectorAll('.chat-keys .kb-key')].find((k) => k.textContent === text);
+    expect(key('@')).toHaveClass('target');
+    expect(key('€')).toHaveClass('target');
+    expect(key('q')).toBeUndefined();
+  });
+
   it('Post des Diebs als Goldrand-Papier ohne Titel, andere Karten mit Titel', async () => {
     const app = await show([
       kr('Neue Karte!', { card: { title: 'Goldrand-Karte', text: 'Ein kleiner Gruß.', look: 'goldcard' } }),

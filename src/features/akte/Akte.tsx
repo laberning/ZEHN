@@ -81,7 +81,7 @@ export function Akte() {
 
             <section>
               <h2>Tastatur-Wärmekarte</h2>
-              <p className="muted">{HEAT_TEXTS.intro}</p>
+              <p className="muted">{HEAT_TEXTS.intro} {HEAT_TEXTS.levels}</p>
               <Keyboard learned={new Set(keys)} heat={heat} small />
               <HeatLegend scale={heatScale} />
               {shaky && <p className="shaky">{shaky}</p>}

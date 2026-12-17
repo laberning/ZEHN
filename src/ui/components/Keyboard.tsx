@@ -1,5 +1,5 @@
 // Bildschirmtastatur: Fingerfarben, gelernte Tasten leuchten, ungelernte sind "gelöscht",
-// die nächste Taste pulsiert, Anschläge werden animiert.
+// die nächste Taste pulsiert, Anschläge werden animiert. Buchstaben stehen klein da; wer Umschalt oder Alt Gr hält, sieht deren Zeichen.
 
 import { useEffect, useMemo, useState } from 'react';
 import { learnKeys, type KeyboardLayout, type PhysicalKey } from '../../domain/keyboard.ts';
@@ -8,6 +8,7 @@ import type { KeyPress } from '../../domain/typing.ts';
 import { useKeyboardLayout } from '../hooks/useKeyboardLayout.ts';
 import { KeyCap } from './KeyCap.tsx';
 import type { Cell } from './keyCells.ts';
+import { shownLevel, withKey, withoutKey } from './keyLevel.ts';
 
 /** Die Reihen der normalen Form: Zeichen-Tasten aus der Tastatur, dazu Tab, Umschalt, Strg … */
 function rowsOf(layout: KeyboardLayout): { cells: Cell[] }[] {
@@ -54,16 +55,12 @@ export function Keyboard({ learned, target, press, heat, small, rings, highlight
   const rows = useMemo(() => rowsOf(layout), [layout]);
   const [down, setDown] = useState<ReadonlySet<string>>(new Set());
 
-  // Gedrückte Tasten (echte Tastatur) sinken ein – auch auf der Wärmekarte, dort leuchten sie zusätzlich auf
+  // Gedrückte Tasten (echte Tastatur) sinken ein – auch auf der Wärmekarte, dort leuchten sie zusätzlich auf. Eine Wiederholung beim
+  // Halten und ein Loslassen ohne Druck ändern die Menge nicht (dieselbe Menge: kein Neuzeichnen). Verliert das Fenster den Fokus, bleibt nichts hängen.
   useEffect(() => {
-    const on = (e: KeyboardEvent) => setDown((s) => new Set(s).add(e.code));
-    const off = (e: KeyboardEvent) =>
-      setDown((s) => {
-        const n = new Set(s);
-        n.delete(e.code);
-        return n;
-      });
-    const clear = () => setDown(new Set());
+    const on = (e: KeyboardEvent) => setDown((s) => withKey(s, e.code));
+    const off = (e: KeyboardEvent) => setDown((s) => withoutKey(s, e.code));
+    const clear = () => setDown((s) => (s.size === 0 ? s : new Set()));
     window.addEventListener('keydown', on);
     window.addEventListener('keyup', off);
     window.addEventListener('blur', clear);
@@ -74,6 +71,8 @@ export function Keyboard({ learned, target, press, heat, small, rings, highlight
     };
   }, []);
 
+  // Gehaltene Umschalt- oder Alt-Gr-Taste (in Dialogen auch die hervorgehobene): die Tasten zeigen deren Zeichen
+  const level = shownLevel(down, highlightCodes);
   const learnedUnits = learned && new Set(learnKeys([...learned]));
   const stroke = target !== undefined ? layout.keystrokeFor(target) : undefined;
   const pressCode = press ? layout.keystrokeFor(press.ch)?.key.code : undefined;
@@ -104,6 +103,7 @@ export function Keyboard({ learned, target, press, heat, small, rings, highlight
                 rings={rings}
                 target={highlight.has(c.code)}
                 down={down.has(c.code)}
+                level={level}
                 hit={pressHere ? press.ok : null}
               />
             );
