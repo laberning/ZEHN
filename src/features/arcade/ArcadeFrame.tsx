@@ -1,6 +1,7 @@
 // Gemeinsamer Rahmen für die Spielhalle: Start, Ergebnis, Bestwert, Tasten. Speichert das Ergebnis einmal.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ESC_AGAIN } from '../../content/texts/mission.ts';
 import { arcadeGame, medalLabel, goalText, roundDoneText } from '../../content/arcadeGames.ts';
 import { medalFor, nextGoal, startLevels, type Medal } from '../../domain/arcade/levels.ts';
 import type { ArcadeGame } from '../../domain/profile.ts';
@@ -10,7 +11,8 @@ import { useActions, useGame, useProfile } from '../../ui/app/game.ts';
 import type { KeyPress } from '../../domain/typing.ts';
 import { Keyboard } from '../../ui/components/Keyboard.tsx';
 import { KruemelPic } from '../../ui/pixel/Pixel.tsx';
-import { BackButton, RewardSummary } from '../../ui/components/common.tsx';
+import { BackButton, EscapeAgain, RewardSummary } from '../../ui/components/common.tsx';
+import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
 import { useKey } from '../../ui/hooks/useKey.ts';
 import { useLatest } from '../../ui/hooks/useLatest.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
@@ -78,7 +80,7 @@ export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, h
     onStart(startLevel);
   };
   useKey('Enter', phase === 'play' ? null : start);
-  useKey('Escape', () => go({ name: 'hq' }));
+  const escAgain = useGuardedEscape(phase === 'play', () => go({ name: 'hq' }));
 
   return (
     <div className={`screen arcade arcade-${game}`}>
@@ -149,6 +151,7 @@ export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, h
           </div>
         )}
       </div>
+      {escAgain && <EscapeAgain text={ESC_AGAIN.game} bottom />}
       <div className="arcade-keys">
         <Keyboard learned={keys.learned} target={phase === 'play' ? keys.next : undefined} press={keys.press} small />
       </div>

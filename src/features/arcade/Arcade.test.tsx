@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { codeLength } from '../../domain/arcade/tresor.ts';
 import { REGEN_LIVES } from '../../domain/arcade/regen.ts';
@@ -145,5 +145,48 @@ describe('Spielhalle', () => {
       cheered = !!screen.queryByText(/Welle 2 geschafft! \+20/);
     }
     expect(cheered).toBe(true);
+  });
+
+  describe('Esc im laufenden Spiel', () => {
+    const ROW = /Nochmal Esc: zurück ins Hauptquartier\. Das Spiel geht dann verloren\./;
+    const arcade = { name: 'arcade', game: 'tresor' } as const;
+
+    it('auf dem Startbild führt Esc sofort zurück', async () => {
+      const app = await renderApp(undefined, { profiles: [player()], select: 'p1', screen: arcade });
+      await app.press('{Escape}');
+      expect(app.store.getState().screen).toEqual({ name: 'hq' });
+    });
+
+    it('im Spiel fragt das erste Esc nach, das zweite führt zurück', async () => {
+      const app = await renderApp(undefined, { profiles: [player()], select: 'p1', screen: arcade });
+      await app.press('{Enter}');
+      await app.press('{Escape}');
+      expect(screen.getByRole('status')).toHaveTextContent(ROW);
+      expect(app.store.getState().screen).toEqual(arcade);
+      await app.user.keyboard('{Escape}');
+      expect(app.store.getState().screen).toEqual({ name: 'hq' });
+    });
+
+    it('Taste, Ablauf der Zeit und gehaltenes Esc', async () => {
+      const app = await renderApp(undefined, { profiles: [player()], select: 'p1', screen: arcade });
+      await app.press('{Enter}');
+      await app.press('{Escape}');
+      await app.type('f');
+      expect(screen.queryByText(ROW)).toBeNull();
+      await app.user.keyboard('{Escape}');
+      fireEvent.keyDown(window, { key: 'Escape', repeat: true });
+      expect(app.store.getState().screen).toEqual(arcade);
+      await app.wait(4100);
+      expect(screen.queryByText(ROW)).toBeNull();
+    });
+
+    it('nach dem Spiel, auf dem Ergebnisbild, führt Esc sofort zurück', async () => {
+      const app = await renderApp(undefined, { profiles: [player()], select: 'p1', screen: arcade });
+      await app.press('{Enter}');
+      await app.wait(61_000);
+      await screen.findByRole('button', { name: /Nochmal/ });
+      await app.press('{Escape}');
+      expect(app.store.getState().screen).toEqual({ name: 'hq' });
+    });
   });
 });

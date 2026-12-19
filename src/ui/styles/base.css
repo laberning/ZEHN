@@ -400,3 +400,30 @@ kbd.go {
 .tabs {
   gap: 8px;
 }
+
+/* Esc-Rückfrage in einer laufenden Runde (EscapeAgain): schwebt oben über dem Fenster, schiebt weder Text noch Tastatur
+   und fängt keine Klicks ab */
+.esc-again {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 6px 12px;
+  background: #11141d;
+  border: 2px solid var(--yellow);
+  border-radius: 8px;
+  color: var(--yellow);
+  text-align: center;
+  pointer-events: none;
+}
+/* Spielhalle: unten, über der untersten Tastenreihe (Strg, Alt, Leertaste; in der Spielhalle nie gefragt) – oben fallen die
+   Tropfen ein, in niedrigen Fenstern ist die Seite dort bis zum Spielfeld gerollt */
+.esc-again.bottom {
+  top: auto;
+  bottom: 6px;
+}

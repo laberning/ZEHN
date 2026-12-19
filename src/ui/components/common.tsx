@@ -70,6 +70,18 @@ export function BackButton({ to = { name: 'hq' }, label = 'Zurück ins Hauptquar
   );
 }
 
+/**
+ * Rückfrage-Zeile für Esc in einer laufenden Runde (`useGuardedEscape`): schwebt über dem Bildschirm, nichts darunter rückt.
+ * `bottom`: am unteren Rand statt oben (Spielhalle: oben fallen die Tropfen ein, unten liegt nur die Reihe mit der Leertaste).
+ */
+export function EscapeAgain({ text, bottom = false }: { text: string; bottom?: boolean }) {
+  return (
+    <p className={`esc-again ${bottom ? 'bottom' : ''}`} role="status">
+      {text}
+    </p>
+  );
+}
+
 /** Belohnungen einer Runde, eines Einsatzes oder eines Spiels: Rang, Rekord, Abzeichen, neue Garderobe-Teile */
 export function RewardSummary({ reward }: { reward: Pick<RoundsSummary, 'newBadges' | 'rankUp' | 'newRecord'> & { received?: readonly string[] } }) {
   const all = useGame((s) => s.rules.badges);

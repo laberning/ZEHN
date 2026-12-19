@@ -409,10 +409,71 @@ describe('Auftrag', () => {
     expect(screen.queryByText(/Ziffernblock zählt nicht/)).toBeNull();
   });
 
-  it('Esc bricht ab und führt ins HQ', async () => {
+  it('Esc bricht ab und führt ins HQ, solange noch nichts getippt ist', async () => {
     const app = await renderApp(undefined, { profiles: [profile()], select: 'p1', screen: mission });
     await app.press('{Escape}');
     expect(screen.getByText(/Akt 1 · Grundreihe/)).toBeInTheDocument();
+  });
+
+  describe('Esc in der laufenden Runde', () => {
+    const ROW = /Nochmal Esc: zurück ins Hauptquartier\. Die Runde geht dann verloren\./;
+    const started = async () => {
+      const app = await renderApp(undefined, { profiles: [profile()], select: 'p1', screen: mission });
+      await app.type(currentText(app.container)[0]!);
+      return app;
+    };
+
+    it('das erste Esc fragt nach, das zweite führt ins HQ', async () => {
+      const app = await started();
+      await app.press('{Escape}');
+      expect(screen.getByRole('status')).toHaveTextContent(ROW);
+      expect(app.store.getState().screen).toEqual(mission);
+      await app.user.keyboard('{Escape}');
+      expect(app.store.getState().screen).toEqual({ name: 'hq' });
+    });
+
+    it('eine getippte Taste nimmt die Zeile weg; dann fragt das nächste Esc wieder nach', async () => {
+      const app = await started();
+      await app.press('{Escape}');
+      await app.type(currentText(app.container)[1]!);
+      expect(screen.queryByText(ROW)).toBeNull();
+      await app.user.keyboard('{Escape}');
+      expect(app.store.getState().screen).toEqual(mission);
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+    });
+
+    it('Umschalttaste allein nimmt die Zeile nicht weg', async () => {
+      const app = await started();
+      await app.press('{Escape}');
+      await app.user.keyboard('{Shift}');
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+    });
+
+    it('nach vier Sekunden verschwindet die Zeile, ein Esc fragt wieder nach', async () => {
+      const app = await started();
+      await app.press('{Escape}');
+      await app.wait(3900);
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+      await app.wait(200);
+      expect(screen.queryByText(ROW)).toBeNull();
+      await app.user.keyboard('{Escape}');
+      expect(app.store.getState().screen).toEqual(mission);
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+    });
+
+    it('gehaltenes Esc zählt nicht als zweiter Druck', async () => {
+      const app = await started();
+      await app.press('{Escape}');
+      fireEvent.keyDown(window, { key: 'Escape', repeat: true });
+      expect(app.store.getState().screen).toEqual(mission);
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+    });
+
+    it('der Knopf führt mit einem Klick zurück', async () => {
+      const app = await started();
+      await app.user.click(screen.getByRole('button', { name: /Zurück ins Hauptquartier/ }));
+      expect(app.store.getState().screen).toEqual({ name: 'hq' });
+    });
   });
 });
 

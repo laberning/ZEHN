@@ -20,7 +20,7 @@ Willkommen bei der ZEHN, Rekrutin oder Rekrut! Hier steht alles, was du für dei
 | Taste | Was sie macht |
 | --- | --- |
 | **Enter ⏎** (die große Taste rechts) | Weiter: in Dialogen, nach einer Runde, beim Start eines Auftrags |
-| **Esc** (ganz oben links) | Zurück ins Hauptquartier |
+| **Esc** (ganz oben links) | Zurück ins Hauptquartier. Mitten in einer Übungsrunde oder in einem Spiel der Spielhalle fragt das Spiel nach: Esc ein zweites Mal innerhalb von vier Sekunden bringt dich zurück, die Runde geht dann verloren. Jede andere Taste führt weiter. Der Knopf „Zurück ins Hauptquartier“ fragt nicht nach. |
 | **1, 2, 3** | Antwort in einem Dialog oder im Funk auswählen (oder einfach anklicken) |
 | **Leertaste** | Mit dem Daumen, beim Tippen für die Lücken zwischen den Wörtern |
 

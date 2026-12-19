@@ -7,7 +7,7 @@
 | Rückmeldung | Umsetzung |
 | --- | --- |
 | Krümel sieht aus wie ein Keks oder eine Kartoffel | Neu gezeichnet als Drohne: zwei drehende Rotoren, großes Kamera-Auge, Blinklichter, Landekufen, schwebt |
-| Zurück-Knopf zum HQ wird nicht gefunden | Großer Knopf „◀ Zurück ins HQ Esc“ auf allen Seiten; Esc funktioniert überall |
+| Zurück-Knopf zum HQ wird nicht gefunden | Großer Knopf „◀ Zurück ins HQ Esc“ auf allen Seiten; Esc funktioniert überall (mitten in einer Übungsrunde oder einem Spiel der Spielhalle erst nach einer Rückfrage: ein zweites Esc binnen vier Sekunden) |
 | Hintergründe langweilig | Pixel-Szenen: Keller-HQ (Server, Mehlsäcke, Neon-Schild, Treppe), Backstube, Schreibtisch mit Monitor und Tastatur beim Tippen, Firewall beim Einsatz |
 | Ausgegraute Tasten bewegen sich | Glitch- und Wackel-Animationen entfernt; Fehler leuchten nur noch rot auf |
 | Belohnungen kommen zu schnell | Weniger EP (ca. 500 für Akt 1), sechs Ränge statt vier; Garderobe-Teile an schwierigere Abzeichen geknüpft (Serie, 12 Sterne, 25 Übungen, Einsatz); einzelne Abzeichen schwerer |

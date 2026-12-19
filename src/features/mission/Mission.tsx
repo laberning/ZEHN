@@ -5,7 +5,7 @@ import { useReducer, useState } from 'react';
 import { sideHint } from '../../content/texts/funk.ts';
 import { BLIND_GADGET, BLIND_HINT, FLOW_HINT, blindLabel } from '../../content/texts/hq.ts';
 import { TRAINING_CARD } from '../../content/texts/ende.ts';
-import { FLOW_BADGE, blindNote, blindPending, nextSceneHint, roundLabel } from '../../content/texts/mission.ts';
+import { ESC_AGAIN, FLOW_BADGE, blindNote, blindPending, nextSceneHint, roundLabel } from '../../content/texts/mission.ts';
 import { funkScreen, type Screen } from '../../app/navigation.ts';
 import { nextStageAt } from '../../domain/story.ts';
 import { findScene } from '../../domain/scenes.ts';
@@ -28,8 +28,9 @@ import { ProgressSince } from '../../ui/components/ProgressSince.tsx';
 import { KeySeals } from '../../ui/components/KeySeals.tsx';
 import { KruemelSays } from '../../ui/components/KruemelSays.tsx';
 import { TypingPanel } from '../../ui/components/TypingPanel.tsx';
-import { BackButton, RewardSummary, Stars } from '../../ui/components/common.tsx';
+import { BackButton, EscapeAgain, RewardSummary, Stars } from '../../ui/components/common.tsx';
 import { useKey } from '../../ui/hooks/useKey.ts';
+import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
 import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { useKruemelTip } from '../../ui/hooks/useKruemelTip.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
@@ -116,7 +117,8 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
   // Ist der Auftrag gerade geschafft, führen beide weiter zur Story – sonst ginge sie verloren.
   const mastered = debrief?.kind === 'story';
   useKey('Enter', s.phase === 'between' ? next : debriefAction);
-  useKey('Escape', mastered ? debriefAction : () => go({ name: 'hq' }));
+  // Läuft die Runde und ist schon etwas getippt, fragt Esc nach: die Runde ginge verloren
+  const escAgain = useGuardedEscape(s.phase === 'typing' && s.typing.scored.length > 0, mastered ? debriefAction : () => go({ name: 'hq' }));
 
   if (caseDone) return <div className="screen center muted">Fall abgeschlossen …</div>;
 
@@ -225,6 +227,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
       ) : (
         <TypingPanel typing={s.typing} learned={learned} frame={label(round)} press={s.press} layoutHint={s.layoutHint} capsLock={capsLock} numpad={numpad} rings={seals ?? undefined} showKeyboard={!blind} notice={p.settings.blind !== blind ? blindPending(p.settings.blind) : undefined} />
       )}
+      {escAgain && <EscapeAgain text={ESC_AGAIN.round} />}
     </div>
   );
 }

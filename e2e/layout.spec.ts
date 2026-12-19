@@ -258,6 +258,17 @@ for (const size of [...TARGETS, ...PHONES]) {
       await expectInWindow(page, page.locator('.desk-notice'), 'Zeile „ab der nächsten Runde“');
       await expectTypingFits(page, 'mit Hinweiszeile zum Umschalter', '.mission-top');
 
+      // Esc mitten in der Runde: die Rückfrage schwebt im Fenster und schiebt weder Text noch Tastatur
+      const boxes = () => Promise.all(['.mission-top', '.text', '.desk-keyboard .keyboard'].map((sel) => page.locator(sel).first().boundingBox()));
+      const before = await boxes();
+      await page.keyboard.press('Escape');
+      const again = page.locator('.esc-again');
+      await expect(again).toBeVisible();
+      await expectInWindow(page, again, 'Esc-Rückfrage');
+      expect(await boxes(), 'Esc-Rückfrage verschiebt nichts').toEqual(before);
+      await page.keyboard.type('x'); // irgendeine Taste nimmt die Zeile weg
+      await expect(again).toHaveCount(0);
+
       // Drehung: das Fenster wird hochkant und wieder quer; die Schreibmarke bleibt sichtbar
       if (size.width === 1024 && size.height === 560) {
         await page.setViewportSize({ width: 768, height: 950 });
