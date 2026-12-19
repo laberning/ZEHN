@@ -10,7 +10,7 @@ Vor dem Hinzufügen von Code kurz nachsehen, ob es das schon gibt. Wer Code vers
 | Übungstext rollt mit der Schreibmarke (Roll-Regel, Hook) | `nextScrollTop`, `lineTopOf`, `cutBelow` (`ui/components/textScroll.ts`), `useTextScroll` (`ui/hooks/useTextScroll.ts`), `.text-scroll` in `TypingPanel`; Anordnungen in `ui/styles/typing.css` (Klassen `typing-phase`, `with-side`, `.screen-side`) |
 | Profil-Sicherungen für die Browser-Tests (Akt 7, nach dem Finale) | `buildFixtures` (`src/test/finalFixtures.ts`), `npm run e2e:fixture` (`scripts/e2e/fixtures.ts`), Dateien in `e2e/fixtures/`, `loadBackup` (`e2e/helpers.ts`) |
 | Enter/Esc auf einem Bildschirm | `ui/hooks/useKey` (mit Doppel-Enter-Schutz; `rearm`, wenn Enter auf derselben Seite plötzlich etwas Neues tut) |
-| Esc mit Rückfrage in einer laufenden Runde (zweiter Druck binnen 4 s) | `ui/hooks/useGuardedEscape`, Zeile `EscapeAgain` (`ui/components/common.tsx`), Text `ESC_AGAIN` (`content/texts/mission.ts`) |
+| Esc mit Rückfrage in einer laufenden Runde und im ausgefüllten Rekrutierungsbogen (zweiter Druck binnen 4 s) | `ui/hooks/useGuardedEscape`, Zeile `EscapeAgain` (`ui/components/common.tsx`), Text `ESC_AGAIN` (`content/texts/mission.ts`) |
 | Takt/Animation, einmaliges Warten | `ui/hooks/useTimer` (`useInterval`, `useAnimationFrame`, `useTimeout`) |
 | Einmal handeln, sobald ein Zustand eintritt (Speichern bei Rundenende, `onDone`) | `ui/hooks/useOnRise` – statt `useEffect` mit `eslint-disable` |
 | Antworten per Ziffern/Pfeilen wählen | `ui/hooks/useChoiceKeys` (mit `repeat`- und Doppeldruck-Schutz) |
@@ -98,7 +98,7 @@ Vor dem Hinzufügen von Code kurz nachsehen, ob es das schon gibt. Wer Code vers
 
 | Bedarf | Schon vorhanden |
 | --- | --- |
-| Zurück-Knopf | `BackButton` (Esc verdrahtet jeder Bildschirm selbst mit `useKey`, laufende Runden mit `useGuardedEscape`) |
+| Zurück-Knopf | `BackButton` (Esc verdrahtet jeder Bildschirm selbst mit `useKey`, laufende Runden und der Rekrutierungsbogen mit `useGuardedEscape`) |
 | „Krümel sagt …“-Kasten | `KruemelSays` (`ui/components/`) |
 | Tempokurve | `TempoChart` (`ui/components/`) |
 | Datei zum Herunterladen anbieten, Akte als Sicherung herunterladen | `downloadFile`, `downloadBackup` (`ui/download.ts`) |

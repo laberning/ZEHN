@@ -71,7 +71,7 @@ export function BackButton({ to = { name: 'hq' }, label = 'Zurück ins Hauptquar
 }
 
 /**
- * Rückfrage-Zeile für Esc in einer laufenden Runde (`useGuardedEscape`): schwebt über dem Bildschirm, nichts darunter rückt.
+ * Rückfrage-Zeile für Esc in einer laufenden Runde oder im ausgefüllten Rekrutierungsbogen (`useGuardedEscape`): schwebt über dem Bildschirm, nichts darunter rückt.
  * `bottom`: am unteren Rand statt oben (Spielhalle: oben fallen die Tropfen ein, unten liegt nur die Reihe mit der Leertaste).
  */
 export function EscapeAgain({ text, bottom = false }: { text: string; bottom?: boolean }) {

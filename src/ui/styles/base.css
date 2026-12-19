@@ -401,7 +401,7 @@ kbd.go {
   gap: 8px;
 }
 
-/* Esc-Rückfrage in einer laufenden Runde (EscapeAgain): schwebt oben über dem Fenster, schiebt weder Text noch Tastatur
+/* Esc-Rückfrage in einer laufenden Runde oder im ausgefüllten Rekrutierungsbogen (EscapeAgain): schwebt oben über dem Fenster, schiebt weder Text noch Tastatur
    und fängt keine Klicks ab */
 .esc-again {
   position: fixed;

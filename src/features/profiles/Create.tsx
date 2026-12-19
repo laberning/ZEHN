@@ -2,15 +2,18 @@
 
 import { useState } from 'react';
 import { CODENAMES } from '../../content/codenames.ts';
+import { ESC_AGAIN } from '../../content/texts/mission.ts';
 import { agentTitle, rollCodename, type Avatar } from '../../domain/profile.ts';
 import { rankFor, rankName } from '../../domain/rewards.ts';
 import { createRng } from '../../domain/rng.ts';
 import { wearable } from '../../domain/wardrobe.ts';
 import { useActions, useGame } from '../../ui/app/game.ts';
 import { AvatarEditor } from '../../ui/components/AvatarEditor.tsx';
+import { EscapeAgain } from '../../ui/components/common.tsx';
 import { AvatarPic } from '../../ui/components/Characters.tsx';
 import { DressingRoom } from '../../ui/components/DressingRoom.tsx';
 import { TurnButtons } from '../../ui/components/TurnButtons.tsx';
+import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
 import { useKey } from '../../ui/hooks/useKey.ts';
 import type { Facing } from '../../ui/lpc/compose.ts';
 
@@ -25,6 +28,13 @@ export function Create() {
   const [firstName, setFirstName] = useState('');
   const [codename, setCodename] = useState(roll);
   const [avatar, setAvatar] = useState<Avatar>(() => defaultAvatar('w'));
+  // Anfangszustand des Bogens: Was davon abweicht, ginge bei Esc verloren (der gewürfelte Codename allein zählt nicht)
+  const [initial] = useState({ codename, avatar });
+  const [rolled, setRolled] = useState(false);
+  const reroll = () => {
+    setCodename(roll());
+    setRolled(true);
+  };
   const [facing, setFacing] = useState<Facing>('down');
   const valid = firstName.trim().length > 0 && codename.trim().length > 0;
 
@@ -37,10 +47,16 @@ export function Create() {
   };
   useKey('Enter', valid && !sent ? finish : null);
   const cancel = () => go({ name: 'profiles' });
-  useKey('Escape', cancel);
+  const dirty =
+    firstName.trim().length > 0 ||
+    rolled ||
+    codename !== initial.codename ||
+    (Object.keys(avatar) as (keyof Avatar)[]).some((k) => avatar[k] !== initial.avatar[k]);
+  const escAgain = useGuardedEscape(dirty, cancel);
 
   return (
     <div className="screen">
+      {escAgain && <EscapeAgain text={ESC_AGAIN.create} />}
       <h1>Rekrutierungsbogen</h1>
       <p className="muted">Streng geheim. Nur für zukünftige Agentinnen und Agenten der ZEHN.</p>
       <DressingRoom
@@ -73,7 +89,7 @@ export function Create() {
           <span className="field-label">Codename</span>
           <div className="row">
             <input value={codename} maxLength={24} onChange={(e) => setCodename(e.target.value)} />
-            <button onClick={() => setCodename(roll())} title="Neuen Codenamen würfeln">
+            <button onClick={reroll} title="Neuen Codenamen würfeln">
               Würfeln
             </button>
           </div>

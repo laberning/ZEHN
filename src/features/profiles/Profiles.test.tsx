@@ -139,6 +139,74 @@ describe('Profile', () => {
     await withProfile.press('{Escape}');
     expect(withProfile.store.getState().screen).toEqual({ name: 'profiles' });
   });
+
+  describe('Rekrutierung: Esc im ausgefüllten Bogen', () => {
+    const ROW = /Nochmal Esc: abbrechen\. Dein Agent geht dann verloren\./;
+    const create = { name: 'create' } as const;
+    const open = () => renderApp(undefined, { screen: create });
+
+    it('Vorname eingegeben: das erste Esc fragt nach, das zweite bricht ab', async () => {
+      const app = await open();
+      await app.user.type(screen.getByPlaceholderText('Wie heißt du?'), 'Lena');
+      await app.press('{Escape}');
+      expect(screen.getByRole('status')).toHaveTextContent(ROW);
+      expect(app.store.getState().screen).toEqual(create);
+      await app.user.keyboard('{Escape}');
+      expect(app.store.getState().screen).toEqual({ name: 'profiles' });
+    });
+
+    it('nur Leerzeichen im Vornamen zählen nicht als Eingabe', async () => {
+      const app = await open();
+      await app.user.type(screen.getByPlaceholderText('Wie heißt du?'), '  ');
+      await app.press('{Escape}');
+      expect(app.store.getState().screen).toEqual({ name: 'profiles' });
+    });
+
+    it('Würfeln, Codename tippen oder anderes Aussehen fragen ebenfalls nach', async () => {
+      const rolled = await open();
+      await rolled.user.click(screen.getByRole('button', { name: 'Würfeln' }));
+      await rolled.press('{Escape}');
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+      expect(rolled.store.getState().screen).toEqual(create);
+      rolled.unmount();
+
+      const typed = await open();
+      await typed.user.type(screen.getByDisplayValue(/-\d\d$/), 'x');
+      await typed.press('{Escape}');
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+      typed.unmount();
+
+      const look = await open();
+      await look.user.click(screen.getByRole('tab', { name: 'Haare' }));
+      await look.user.click(screen.getByRole('button', { name: 'Afro' }));
+      await look.press('{Escape}');
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+      expect(look.store.getState().screen).toEqual(create);
+    });
+
+    it('eine andere Taste nimmt die Zeile weg und tippt ins Feld; nach vier Sekunden verschwindet sie ebenfalls', async () => {
+      const app = await open();
+      const input = screen.getByPlaceholderText('Wie heißt du?') as HTMLInputElement;
+      await app.user.type(input, 'Le');
+      await app.press('{Escape}');
+      await app.user.keyboard('na');
+      expect(screen.queryByText(ROW)).toBeNull();
+      expect(input.value).toBe('Lena');
+      await app.press('{Escape}');
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+      await app.wait(4100);
+      expect(screen.queryByText(ROW)).toBeNull();
+      await app.user.keyboard('{Escape}');
+      expect(app.store.getState().screen).toEqual(create);
+    });
+
+    it('die Knöpfe brechen mit einem Klick ab, auch im ausgefüllten Bogen', async () => {
+      const app = await open();
+      await app.user.type(screen.getByPlaceholderText('Wie heißt du?'), 'Lena');
+      await app.user.click(screen.getByRole('button', { name: /Zurück zur Startseite/ }));
+      expect(app.store.getState().screen).toEqual({ name: 'profiles' });
+    });
+  });
 });
 
 describe('Profile – Nebenaktionen und Verwaltung', () => {

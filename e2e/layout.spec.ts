@@ -166,6 +166,32 @@ for (const size of [...TARGETS, ...PHONES]) {
       expect(box!.x + box!.width, `Startseite ${sel}: rechts hinaus`).toBeLessThanOrEqual(size.width + TOL);
     }
 
+    // Rekrutierungsbogen: Esc mit Eingabe fragt nach; die Zeile schwebt im Fenster und verdeckt kein Feld und keinen Knopf
+    await page.getByRole('button', { name: /Agentin oder Agent werden/ }).click();
+    await page.getByPlaceholder('Wie heißt du?').fill('Lena');
+    await page.locator('h1').click(); // Fokus aus dem Feld: Esc gilt überall
+    const formBoxes = () =>
+      page.locator('input:visible, button:visible').evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height })),
+      );
+    const formBefore = await formBoxes();
+    // Esc zählt erst nach der Sperrzeit von useKey: so lange erneut drücken, bis die Zeile da ist
+    const create = page.locator('.esc-again');
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(create).toBeVisible({ timeout: 300 });
+    }).toPass();
+    await expect(page.getByRole('heading', { name: 'Rekrutierungsbogen' }), 'erstes Esc bricht den ausgefüllten Bogen nicht ab').toBeVisible();
+    await expectInWindow(page, create, 'Esc-Rückfrage im Rekrutierungsbogen');
+    expect(await formBoxes(), 'Esc-Rückfrage verschiebt im Bogen nichts').toEqual(formBefore);
+    const row = (await create.boundingBox())!;
+    for (const box of formBefore) {
+      const apart = box.y >= row.y + row.height - TOL || box.y + box.height <= row.y + TOL || box.x >= row.x + row.width - TOL || box.x + box.width <= row.x + TOL;
+      expect(apart, 'Esc-Rückfrage verdeckt im Bogen ein Feld oder einen Knopf').toBe(true);
+    }
+    await page.keyboard.press('Shift+A');
+    await expect(create).toHaveCount(0);
+
     await createProfile(page);
 
     // Prolog: bei jedem Schritt (Text, Antworten, andere Figuren) messen, nachdem die Box hereingeglitten ist

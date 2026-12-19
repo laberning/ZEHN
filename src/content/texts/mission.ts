@@ -14,10 +14,11 @@ export function blindPending(on: boolean): string {
   return on ? 'Die Tastatur verschwindet ab der nächsten Runde.' : 'Die Tastatur kommt ab der nächsten Runde zurück.';
 }
 
-/** Zeile, wenn Esc in einer laufenden Runde oder einem laufenden Spiel zum ersten Mal gedrückt wird (ein zweites Esc verlässt sie) */
+/** Zeile, wenn Esc in einer laufenden Runde, einem laufenden Spiel oder im ausgefüllten Rekrutierungsbogen zum ersten Mal gedrückt wird (ein zweites Esc verlässt sie) */
 export const ESC_AGAIN = {
   round: 'Nochmal Esc: zurück ins Hauptquartier. Die Runde geht dann verloren.',
   game: 'Nochmal Esc: zurück ins Hauptquartier. Das Spiel geht dann verloren.',
+  create: 'Nochmal Esc: abbrechen. Dein Agent geht dann verloren.',
 } as const;
 
 /** Krümels Tipps im HQ und in der Mission, nach Thema; gewählt wird die Liste nach den Lerneinheiten des Moduls (`tipsFor`) */

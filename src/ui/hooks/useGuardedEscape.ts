@@ -9,7 +9,7 @@ export const ESC_CONFIRM_MS = 4000;
 const MODIFIERS = new Set(['Shift', 'Alt', 'AltGraph', 'Control', 'Meta', 'CapsLock']);
 
 /**
- * Esc mit Rückfrage für eine laufende Runde, die verloren ginge.
+ * Esc mit Rückfrage für etwas, das verloren ginge (eine laufende Runde, ein ausgefüllter Rekrutierungsbogen).
  * Nicht `armed`: Esc ruft sofort `onLeave`. `armed`: Das erste Esc setzt nur die Rückfrage (Rückgabe `true`, die Uhr der Runde
  * läuft weiter), ein zweites Esc innerhalb von `ESC_CONFIRM_MS` ruft `onLeave`. Jede andere Taste (außer Umschalttasten)
  * und der Ablauf der Zeit nehmen die Rückfrage weg; gehaltenes Esc zählt nie (`useKey`). Die Zeit kommt von der Uhr der App.
