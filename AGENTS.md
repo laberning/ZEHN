@@ -22,7 +22,7 @@ npm test             # alle Unit- und Komponententests (~3 s)
 npm run test:watch   # Tests im Beobachtungsmodus
 npm run check        # Typprüfung + ESLint (0 Warnungen) + Tests mit Coverage-Schwellen (~10 s) – vor jedem Commit
 npm run test:coverage
-npm run e2e          # Playwright-Browser-Tests (Smoke und Layout, Chromium, ~2,5 min) – nur vor Meilensteinen
+npm run e2e          # Playwright-Browser-Tests (Smoke und Layout, Chromium, nebeneinander, ~1 min) – nur vor Meilensteinen
 npm run build
 npm run assets:lpc   # LPC-Grafiken neu erzeugen (nach Änderungen an scripts/lpc/parts.ts); danach Dev-Server neu starten
 npm run ids          # neue gespeicherte IDs (Szenen, Antworten, Dinge …) in src/content/knownIds.ts eintragen; entfernt nie etwas

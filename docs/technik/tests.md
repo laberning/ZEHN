@@ -10,10 +10,11 @@ Stand 26.10.2026
 | `npm run test:watch` | dasselbe im Beobachtungsmodus | – |
 | `npm run check` | Typprüfung + ESLint (0 Warnungen) + Tests mit Coverage-Schwellen – **vor jedem Commit** | ca. 10 s |
 | `npm run test:coverage` | nur Tests mit Abdeckung und Schwellen | ca. 5 s |
-| `npm run e2e` | Playwright-Browser-Tests in Chromium (Smoke, Layout und Funk) – vor Meilensteinen | ca. 2,5 min |
+| `npm run e2e` | Playwright-Browser-Tests in Chromium (Smoke, Layout und Funk), sechs Tests nebeneinander – vor Meilensteinen | ca. 1 min |
 | `npm run e2e:fixture` | Profil-Sicherungen für die Browser-Tests neu erzeugen (`e2e/fixtures/`), wenn `src/test/e2eFixtures.test.ts` es verlangt | ca. 1 s |
-| `npm run e2e:firefox` | dieselben Browser-Tests in Firefox | ca. 2,5 min |
-| `PW_PORT=5180 npm run e2e` | dieselben Tests auf einem anderen Port, wenn 5174 belegt ist (unter WSL vergibt Windows den Port gelegentlich als Quellport einer Chrome-Verbindung; Fehlerbild „Port 5174 is already in use“) | ca. 2,5 min |
+| `npm run e2e:firefox` | dieselben Browser-Tests in Firefox | ca. 1,5 min |
+| `PW_WORKERS=1 npm run e2e` | dieselben Tests der Reihe nach, zum Eingrenzen eines Fehlers (jede andere Zahl stellt die Zahl der Arbeiter ein) | mehrere Minuten |
+| `PW_PORT=5180 npm run e2e` | dieselben Tests auf einem anderen Port, wenn 5174 belegt ist (unter WSL vergibt Windows den Port gelegentlich als Quellport einer Chrome-Verbindung; Fehlerbild „Port 5174 is already in use“) | ca. 1 min |
 
 ## Test-Pyramide
 
@@ -130,6 +131,7 @@ await app.press('{Enter}');             // … dann Enter (Doppel-Enter-Schutz)
 - **Doppel-Enter-Schutz:** `useKey` ignoriert Tasten 400 ms (`KEY_GRACE_MS`) nach dem Aktivwerden, `useChoiceKeys` ebenso die Zifferntasten nach dem Erscheinen neuer Antworten (Pfeile wirken sofort, gehaltene Tasten nie). `app.press()` wartet deshalb kurz; nach dem Tippen erst auf das Ergebnis warten (`findByText`), dann drücken.
 - **Schreibmaschinen-Effekt:** Dialogtexte erscheinen nach und nach – `app.dialogText()` wartet, bis alles sichtbar ist.
 - **Fake-Timer und Testing Library:** Testing Library erkennt Fake-Timer nur über ein globales `jest`. `src/test/setup-dom.tsx` stellt dafür einen kleinen Shim bereit; ohne ihn hängen `findBy…` und `user.click`.
+- **Browsertests laufen nebeneinander:** Jeder Test hat seinen eigenen Browser-Kontext und damit seinen eigenen Spielstand; kein Test darf sich auf einen anderen verlassen (`fullyParallel` in `playwright.config.ts`). Vor dem ersten Test lädt `e2e/warmup.ts` die App einmal, damit der Dev-Server die Module übersetzt hat und kein Test den Kaltstart aus seiner Zeitgrenze zahlt.
 - **Hängende Läufe:** Läuft ein Komponententest in den Timeout, würde sein `findBy…`/`waitFor` weiterlaufen und ab dem nächsten Test dessen Fake-Uhr weiterschalten – endlos, mit 100 % CPU, und der Lauf wird nie fertig. `src/test/waitForGuard.ts` (eingebunden in `setup-dom.tsx`) bricht ein solches `waitFor` beim nächsten Schritt mit einer klaren Meldung ab. Damit Last allein keinen Timeout auslöst, haben die happy-dom-Tests 20 s statt 5 s. Muss man einen hängenden Lauf doch abbrechen, die ganze Prozessgruppe beenden (z. B. `timeout -k 10 900 npm run check`), sonst bleiben Vitest-Worker übrig.
 - **Canvas:** happy-dom kann kein Canvas. `LpcSprite` ist im DOM-Setup gemockt; die Umfärbe-Logik ist rein und wird in node getestet.
 - `window.confirm` gibt es in happy-dom nicht – per `vi.stubGlobal('confirm', vi.fn())` ersetzen.
