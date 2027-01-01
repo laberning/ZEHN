@@ -336,10 +336,9 @@ describe('Abzeichen und Garderobe', () => {
     }
   });
 
-  it('Abzeichen: eindeutige IDs, Symbole ohne Emoji', () => {
+  it('Abzeichen: eindeutige IDs', () => {
     const ids = BADGES.map((b) => b.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const b of BADGES) expect(hasEmoji(b.icon), `${b.id}: ${b.icon}`).toBe(false);
   });
 
   it('LPC-Grafiken enthalten alle vier Blickrichtungen (Figur drehen in der Garderobe)', () => {

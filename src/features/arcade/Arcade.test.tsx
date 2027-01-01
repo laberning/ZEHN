@@ -91,7 +91,9 @@ describe('Spielhalle', () => {
     expect(app.container.querySelectorAll('.vault .lamp.on').length).toBe(1); // 5 Codes = Tresor 1 offen, dann 1 Lampe
     await app.wait(61_000);
     expect(screen.getByRole('heading', { name: 'Runde geschafft: Tresor 1!' })).toBeInTheDocument();
-    expect(screen.getAllByText('★ Bronze')).toHaveLength(2); // Ergebnis und Bestwert-Leiste oben
+    expect(screen.getAllByText('Bronze')).toHaveLength(2); // Ergebnis und Bestwert-Leiste oben
+    // Pixelmedaille neben dem Namen: in der Bestwert-Zeile 16 px, im Ergebnis 48 px
+    expect([...app.container.querySelectorAll('.medal svg')].map((s) => s.getAttribute('width'))).toEqual(['16', '48']);
     expect(screen.getByText('Silber ab Tresor 2')).toBeInTheDocument();
     expect(screen.getByText(/6 Codes geknackt, 1 Tresore offen/)).toBeInTheDocument();
     expect(app.store.getState().current?.arcade.tresor).toMatchObject({ bestLevel: 1, medal: 'bronze' });
@@ -181,7 +183,7 @@ describe('Spielhalle', () => {
     await app.press('{Enter}');
     expect(app.container.querySelector('.code')?.getAttribute('data-code')).toHaveLength(codeLength(1));
     expect(screen.getByText('Tresor', { selector: 'span' })).toHaveTextContent('Tresor 2');
-    expect(app.container).toHaveTextContent('★ Gold'); // beste Medaille oben im Spiel
+    expect(app.container.querySelector('.arcade-best .medal')).toHaveTextContent('Gold'); // beste Medaille oben im Spiel
     // nichts geöffnet: Tresor 1 bleibt geschafft, die Runde endet trotzdem mit Bronze
     await app.wait(61_000);
     expect(screen.getByRole('heading', { name: 'Runde geschafft: Tresor 1!' })).toBeInTheDocument();

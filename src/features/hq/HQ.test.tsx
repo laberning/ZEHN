@@ -10,6 +10,8 @@ import { REPO_URL } from '../../content/texts/shell.ts';
 import { TRAINING_CARD } from '../../content/texts/ende.ts';
 import { KRUEMEL_TIPS } from '../../content/texts/mission.ts';
 import { renderApp } from '../../test/renderApp.tsx';
+import { MEDAL_PICTURES } from '../../ui/pictures/badgePictures.ts';
+import { pixelImageUrl } from '../../ui/pixel/pixelImage.ts';
 
 describe('Hauptquartier: Spielende', () => {
   const last = COURSE.modules.at(-1)!.id;
@@ -80,7 +82,11 @@ describe('Hauptquartier', () => {
   it('Spielhallen-Karte zeigt die beste Medaille je Spiel', async () => {
     const p = profile({ ...rewarded('spielhalle'), lessons: mastered('m1-l1'), arcade: { regen: { best: 120, plays: 3, bestLevel: 6, medal: 'silber' }, tresor: { best: 20, plays: 1, bestLevel: 0, medal: null } } });
     await renderApp(undefined, { profiles: [p], select: 'p1' });
-    expect(screen.getByRole('button', { name: /Buchstabenregen/ })).toHaveTextContent('Bestwert: 120 · ★ Silber');
+    const card = screen.getByRole('button', { name: /Buchstabenregen/ });
+    expect(card).toHaveTextContent('Bestwert: 120 · Silber');
+    const medal = card.querySelector('.medal image');
+    expect(medal).toHaveAttribute('href', pixelImageUrl(MEDAL_PICTURES.silber, 16, 16));
+    expect(medal?.closest('svg')).toHaveAttribute('width', '16');
     expect(screen.getByRole('button', { name: /Tresorknacker/ })).toHaveTextContent(/^Tresorknacker.*Bestwert: 20$/);
   });
 

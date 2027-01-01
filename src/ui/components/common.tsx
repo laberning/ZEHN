@@ -9,24 +9,29 @@ import type { RoundsSummary } from '../../domain/mission.ts';
 import { rankName, rankProgress } from '../../domain/rewards.ts';
 import { receivedItems } from '../../domain/items.ts';
 import { useActions, useGame, useProfile } from '../app/game.ts';
+import { BADGE_PICTURES, HIDDEN_BADGE_PICTURE, STAR_PICTURES } from '../pictures/badgePictures.ts';
+import { Grid } from '../pixel/Pixel.tsx';
 
-export function Stars({ n, max = 3 }: { n: number; max?: number }) {
+/** Pixelsterne: 48 px, `small` 16 px (Hauptquartier) */
+export function Stars({ n, max = 3, small }: { n: number; max?: number; small?: boolean }) {
   return (
-    <span className="stars" aria-label={`${n} von ${max} Sternen`}>
-      {Array.from({ length: max }, (_, i) => (
-        <span key={i} className={i < n ? 'on' : 'off'}>
-          ★
-        </span>
-      ))}
+    <span className={`stars ${small ? 'small' : ''}`} role="img" aria-label={`${n} von ${max} Sternen`}>
+      {Array.from({ length: max }, (_, i) => {
+        const state = i < n ? 'on' : 'off';
+        return <Grid key={i} px={STAR_PICTURES[state]} kind="gadget" size={small ? 16 : 48} className={state} />;
+      })}
     </span>
   );
 }
 
+/** Ein Abzeichen mit seiner Münze; verdeckte geheime zeigen die graue mit Fragezeichen, fehlende ihre in Grau (badges.css) */
 export function BadgePlate({ badge, earned, big }: { badge: BadgeRule; earned: boolean; big?: boolean }) {
   const hidden = isBadgeHidden(badge, earned);
+  // für jedes Abzeichen verlangt ein Test das Bild (badgePictures.test.ts)
+  const px = hidden ? HIDDEN_BADGE_PICTURE : BADGE_PICTURES[badge.id]!;
   return (
-    <div className={`badge ${earned ? 'earned' : 'locked'} cat-${badge.category} ${big ? 'big' : ''}`}>
-      <div className="plate">{hidden ? '?' : badge.icon}</div>
+    <div className={`badge ${earned ? 'earned' : 'locked'} ${big ? 'big' : ''}`}>
+      <Grid px={px} kind="badge" />
       <div className="badge-text">
         <b>{badgeTitleFor(badge, earned)}</b>
         <small>{hidden ? 'Wird verraten, wenn du es hast.' : badge.description}</small>

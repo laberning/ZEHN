@@ -10,7 +10,6 @@
   margin: 0 0 10px;
 }
 .arcade-best {
-  font-family: var(--pixel);
   color: var(--muted);
 }
 .arcade-best b {
@@ -184,7 +183,10 @@
   gap: 12px;
 }
 .medal {
-  font-family: var(--pixel);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
   font-size: 0.8rem;
 }
 .medal.none {

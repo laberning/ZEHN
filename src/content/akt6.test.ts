@@ -434,7 +434,7 @@ describe('Akt 6: Belohnungen', () => {
 
   it('Abzeichen „Zahlen gesichert“ (Fortschritt) mit Paket von Kringel und dem Zettel für die Hohen Socken', () => {
     const b = BADGES.find((x) => x.id === 'zahlen')!;
-    expect([b.title, b.category, b.icon, b.description]).toEqual(['Zahlen gesichert', 'fortschritt', '1-0', 'Den sechsten Einsatz bestanden.']);
+    expect([b.title, b.category, b.description]).toEqual(['Zahlen gesichert', 'fortschritt', 'Den sechsten Einsatz bestanden.']);
     const texts = scene('a6-badge-zahlen').lines.map((l) => l.text);
     expect(texts).toEqual([
       'Zahlen gesichert! Alle zehn, von 1 bis 0. Beide Hände, einmal hoch. ⚡',

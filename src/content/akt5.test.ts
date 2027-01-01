@@ -466,7 +466,7 @@ describe('Akt 5: Belohnungen', () => {
 
   it('Abzeichen „Satzzeichen gesichert“ (Fortschritt) mit Paket von Kringel und dem Zettel für Bob', () => {
     const b = BADGES.find((x) => x.id === 'satzzeichen')!;
-    expect([b.title, b.category, b.icon]).toEqual(['Satzzeichen gesichert', 'fortschritt', '?!']);
+    expect([b.title, b.category]).toEqual(['Satzzeichen gesichert', 'fortschritt']);
     const texts = scene('a5-badge-satzzeichen').lines.map((l) => l.text);
     expect(texts.slice(0, 2)).toEqual(['Satzzeichen gesichert!', 'Fragezeichen, Ausrufezeichen, Doppelpunkt, Semikolon, Anführungszeichen, Apostroph. ⚡']);
     expect(texts[2]).toBe('Postbote Kringel: „Paket für {vorname}. Von der Backstube. Agent Kringel trug es. Mit Mantel.“');

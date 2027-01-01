@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ESC_AGAIN } from '../../content/texts/mission.ts';
-import { arcadeGame, medalLabel, goalText, roundDoneText } from '../../content/arcadeGames.ts';
-import { medalFor, nextGoal, startLevels, type Medal } from '../../domain/arcade/levels.ts';
+import { arcadeGame, goalText, roundDoneText } from '../../content/arcadeGames.ts';
+import { medalFor, nextGoal, startLevels } from '../../domain/arcade/levels.ts';
 import type { ArcadeGame } from '../../domain/profile.ts';
 import { arcadeBest, arcadeBestLevel, arcadeMedal } from '../../domain/progress.ts';
 import type { Reward } from '../../domain/record.ts';
@@ -11,6 +11,7 @@ import { useActions, useGame, useProfile } from '../../ui/app/game.ts';
 import type { KeyPress } from '../../domain/typing.ts';
 import { Keyboard } from '../../ui/components/Keyboard.tsx';
 import { KeyboardLink } from '../../ui/components/KeyboardLink.tsx';
+import { MedalTag } from '../../ui/components/MedalTag.tsx';
 import { KruemelPic } from '../../ui/pixel/Pixel.tsx';
 import { BackButton, EscapeAgain, RewardSummary } from '../../ui/components/common.tsx';
 import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
@@ -36,12 +37,6 @@ interface Props {
   /** Bildschirmtastatur unter dem Spielfeld: sichere Tasten, nächstes Zeichen, letzter Anschlag */
   keys: { learned: ReadonlySet<string>; next: string | undefined; press: KeyPress | null };
   children: ReactNode;
-}
-
-/** Medaille als Sterne und Wort */
-function MedalTag({ medal }: { medal: Medal | null }) {
-  if (!medal) return <span className="medal none">noch keine Medaille</span>;
-  return <span className={`medal ${medal}`}>{medalLabel(medal)}</span>;
 }
 
 export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, hud, keys, children }: Props) {
@@ -91,7 +86,7 @@ export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, h
         <BackButton />
         <h1>{info.title}</h1>
         <div className="arcade-best">
-          Bestwert <b>{arcadeBest(p, game)}</b> <MedalTag medal={arcadeMedal(p, game)} />
+          Bestwert <b>{arcadeBest(p, game)}</b> <MedalTag medal={arcadeMedal(p, game)} small />
         </div>
       </div>
       {hud && <div className="arcade-hud panel">{hud}</div>}

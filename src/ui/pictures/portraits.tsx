@@ -253,7 +253,7 @@ export const PORTRAITS: Record<PortraitPictureId, Portrait> = {
         '..KKKKKKKKKKKK..',
         '....KK....KK....',
       ],
-      { D: 'metal-dark', I: 'ink', K: 'outline', M: 'metal', g: 'glass-light', m: 'metal-light', n: 'green-light', r: 'red-light' },
+      { D: 'metal-dark', I: 'ink', K: 'outline', M: 'metal', g: 'magenta-light', m: 'metal-light', n: 'green-light', r: 'red-light' },
     ),
   },
   'portraet-benno': {

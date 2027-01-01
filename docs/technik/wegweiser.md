@@ -110,6 +110,7 @@ Vor dem Hinzufügen von Code kurz nachsehen, ob es das schon gibt. Wer Code vers
 
 | Bedarf | Schon vorhanden |
 | --- | --- |
+| Sterne, Münze eines Abzeichens, Medaille anzeigen | `Stars` (`small` 16 px) und `BadgePlate` (`ui/components/common.tsx`), `MedalTag` (`ui/components/MedalTag.tsx`, Name aus `medalLabel`); Karten in `ui/pictures/badgePictures.ts` |
 | Zurück-Knopf | `BackButton` (Esc verdrahtet jeder Bildschirm selbst mit `useKey`, laufende Runden und der Rekrutierungsbogen mit `useGuardedEscape`) |
 | „Krümel sagt …“-Kasten | `KruemelSays` (`ui/components/`) |
 | Tempokurve | `TempoChart` (`ui/components/`) |

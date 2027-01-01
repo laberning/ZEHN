@@ -1,5 +1,5 @@
 // Gemeinsame Palette der eigenen Pixelbilder (Story-Bilder, Gadget-Symbole, Krümel): Farbfamilien aus je drei Tönen einer
-// LPC-Rampe (Schatten, Grundton, Licht) plus Tinte und Kontur. Höchstens 24 Farben; freie Hexwerte prüft ui/pixel/pictures.test.ts.
+// LPC-Rampe (Schatten, Grundton, Licht) plus Tinte und Kontur. Höchstens 26 Farben; freie Hexwerte prüft ui/pixel/pictures.test.ts.
 //
 // Herkunft: die Paletten in content/lpc.generated.json. Je Material (`body`, `hair`, `cloth`, `eye`) gibt es Rampen aus sechs
 // Tönen (Auge drei), dunkel nach hell; `from` nennt Material, Variante und Stufe (0 = dunkelste). Wo eine Kachel aus
@@ -31,6 +31,8 @@ export const FAMILIES = {
   red: { dark: tone('#82171c', 'cloth', 'red', 3), base: tone('#ab1e1e', 'cloth', 'red', 4), light: tone('#cd2429', 'cloth', 'red', 5) },
   /** Grün: Stoff, Platine, Leuchte (body/green 3–5; die cloth-Rampe „green“ ist nicht gleichmäßig hell nach dunkel) */
   green: { dark: tone('#228236', 'body', 'green', 3), base: tone('#39aa4e', 'body', 'green', 4), light: tone('#53bf71', 'body', 'green', 5) },
+  /** Magenta: geheime Abzeichen, Blasenwerfer, Tippis Gesicht (hair/pink 1–3) */
+  magenta: { dark: tone('#71043a', 'hair', 'pink', 1), base: tone('#b60a68', 'hair', 'pink', 2), light: tone('#e941aa', 'hair', 'pink', 3) },
 } as const satisfies Record<string, Record<'dark' | 'base' | 'light', Tone>>;
 
 export type Family = keyof typeof FAMILIES;

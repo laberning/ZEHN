@@ -6,12 +6,13 @@ import { inlineImages } from './pixelImage.ts';
 import { kindOfSize, type PictureKind } from './pictureKinds.ts';
 
 /** Gruppe eines registrierten Bildes (ui/pictures/registry.ts) */
-export type PictureGroup = 'story' | 'gadget' | 'kruemel' | 'symbol';
+export type PictureGroup = 'story' | 'gadget' | 'badge' | 'kruemel' | 'symbol';
 
-/** Was ein Bild sein darf: Story-Bilder sind Beweisstück, Story-Objekt, Fallbild oder ein Porträt in Gadget-Größe, Gadgets Gadget-Symbole, die Symbole der Oberfläche (Lautsprecher, Schloss) Beweisstück oder Gadget-Größe */
+/** Was ein Bild sein darf: Story-Bilder sind Beweisstück, Story-Objekt, Fallbild oder ein Porträt in Gadget-Größe, Gadgets Gadget-Symbole, Abzeichen Münzen, die Symbole der Oberfläche (Lautsprecher, Schloss, Sterne, Medaillen) Beweisstück oder Gadget-Größe */
 const KINDS_OF: Record<PictureGroup, readonly PictureKind[]> = {
   story: ['gadget', 'evidence', 'object', 'panorama'],
   gadget: ['gadget'],
+  badge: ['badge'],
   kruemel: ['gadget', 'evidence', 'object', 'panorama'],
   symbol: ['gadget', 'evidence'],
 };

@@ -230,7 +230,6 @@ kbd.go {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--pixel);
   font-size: 0.95rem;
   padding: 10px 16px;
   background: rgba(46, 230, 255, 0.12);

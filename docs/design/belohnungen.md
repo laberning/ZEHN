@@ -147,6 +147,7 @@ Jede Runde soll mit einem Erfolg enden, nicht nur mit dem Verlieren. Der Ablauf 
 
 - **Level in der Runde:** Der Regen läuft in Wellen (Welle n hat 8 + 2n Tropfen, das Tempo steigt je Welle um eine Stufe, 2 s Pause mit Bonus 10 × n). Im Tresorknacker ist jeder geöffnete Tresor ein Level. Beide jubeln kurz, wenn ein Level geschafft ist.
 - **Medaillen über Runden:** Regen Bronze ab Welle 3, Silber ab 6, Gold ab 9; Tresor Bronze ab 1, Silber ab 2, Gold ab 3 geöffneten Tresoren. Das Ergebnis zeigt die Medaille der Runde und das nächste Ziel; die HQ-Karte zeigt die beste Medaille. Gespeichert werden je Spiel höchstes Level und beste Medaille.
+- **Bilder (ADR-0011):** Sterne, Abzeichen und Medaillen sind Pixelbilder ([Grafik](grafik.md)): jedes Abzeichen eine Münze mit eigenem Motiv (verdeckte geheime: grau mit Fragezeichen, noch fehlende: ausgegraut), die Medaille steht mit ihrem Namen daneben, Screenreader hören bei den Sternen weiter „2 von 3 Sternen“.
 - **Startlevel:** Von 1 bis zum höchsten schon geschafften Level wählbar (Pfeiltasten). Die beim Start übersprungenen Level zählen als geschafft (man hat sie schon erreicht): Wer bei Welle 4 startet und gleich verliert, hat Welle 3 und damit Bronze; wer Welle 4 schafft, hat Welle 4. So endet auch eine Runde auf höherem Level mit einem Erfolg.
 - **Gold-Abzeichen** (`regen-gold`, `tresor-gold`) haben keine Szene und keinen Gegenstand und ändern nichts an der Geschichte. Die Abzeichen Spielkind, Regenmacher und Tresorknacker bleiben unverändert.
 

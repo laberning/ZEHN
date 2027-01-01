@@ -2,7 +2,7 @@
 // Alles Abgeleitete kommt aus app/views/hq.ts, alle Aktionen aus dem Store.
 
 import { hqView } from '../../app/views/hq.ts';
-import { ARCADE_GAMES, medalLabel } from '../../content/arcadeGames.ts';
+import { ARCADE_GAMES } from '../../content/arcadeGames.ts';
 import { examStory, moduleLabel } from '../../domain/book.ts';
 import { TRAINING_CARD } from '../../content/texts/ende.ts';
 import { CHAT_TITLES } from '../../content/texts/funk.ts';
@@ -22,6 +22,7 @@ import { ExternalLink } from '../../ui/components/ExternalLink.tsx';
 import { KruemelSays } from '../../ui/components/KruemelSays.tsx';
 import { LockIcon } from '../../ui/pixel/Pixel.tsx';
 import { Meter, Stars, XpBar } from '../../ui/components/common.tsx';
+import { MedalTag } from '../../ui/components/MedalTag.tsx';
 import { useKey } from '../../ui/hooks/useKey.ts';
 import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { useKruemelTip } from '../../ui/hooks/useKruemelTip.ts';
@@ -134,7 +135,7 @@ export function HQ() {
                     <span className="m-status">
                       {l.unlocked ? (
                         <>
-                          <Stars n={l.stars} />
+                          <Stars n={l.stars} small />
                           {l.progress !== null && <Meter value={l.progress} label="Wie sicher die neuen Tasten sitzen" />}
                         </>
                       ) : (
@@ -227,7 +228,12 @@ export function HQ() {
                 <span>{g.teaser}</span>
                 <small>
                   Bestwert: {arcadeBest(p, g.id)}
-                  {arcadeMedal(p, g.id) && ` · ${medalLabel(arcadeMedal(p, g.id)!)}`}
+                  {arcadeMedal(p, g.id) && (
+                    <>
+                      {' · '}
+                      <MedalTag medal={arcadeMedal(p, g.id)} small />
+                    </>
+                  )}
                 </small>
               </button>
             ))}

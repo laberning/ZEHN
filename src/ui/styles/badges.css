@@ -1,12 +1,15 @@
-/* Abzeichen: Plaketten (Abzeichen-Seite, Belohnungen) */
+/* Abzeichen: Münzen mit Text (Abzeichen-Seite, Belohnungen) */
 .badge-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 10px;
 }
+/* volle Breite auch in Karten, die ihren Inhalt mittig stapeln (Spielhalle): Mehrere Münzen stehen nebeneinander, und die Knöpfe darunter bleiben im Fenster */
 .new-badges {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  width: min(100%, 720px);
+  margin-inline: auto;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 8px;
   align-items: stretch;
 }
@@ -35,30 +38,8 @@
   opacity: 0.45;
   filter: grayscale(1);
 }
-.plate {
+.badge > svg {
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-family: var(--pixel);
-  font-size: 0.8rem;
-  color: #0a0e19;
-  background: radial-gradient(circle at 35% 30%, #fff6c2, var(--yellow) 45%, #b8901f);
-  border: 3px solid #fff3a8;
-}
-.cat-praezision .plate {
-  background: radial-gradient(circle at 35% 30%, #d6fbff, var(--cyan) 45%, #127a8c);
-  border-color: #b5f6ff;
-}
-.cat-ausdauer .plate {
-  background: radial-gradient(circle at 35% 30%, #d8ffe8, var(--green) 45%, #1d8a4c);
-  border-color: #c4ffdd;
-}
-.cat-geheim .plate {
-  background: radial-gradient(circle at 35% 30%, #ffd1ec, var(--magenta) 45%, #8c1460);
-  border-color: #ffc2e6;
 }
 .badge-text {
   display: flex;

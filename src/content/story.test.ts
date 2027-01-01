@@ -873,7 +873,7 @@ describe('Spoiler (Story-Regeln)', () => {
       for (const t of texts) if (NAME.test(t)) found.push(`${where}: ${t}`);
     };
     for (const g of ARCADE_GAMES) check(`Spielhalle ${g.id}`, [g.title, g.teaser, g.intro]);
-    for (const b of BADGES) check(`Abzeichen ${b.id}`, [b.title, b.description, b.icon]);
+    for (const b of BADGES) check(`Abzeichen ${b.id}`, [b.title, b.description]);
     for (const i of ITEMS) check(`Ding ${i.id}`, [i.name, i.description, ...(i.pieces ?? []).flatMap((e) => [e.name, e.text])]);
     check('Krümels Tipps', ALL_KRUEMEL_TIPS);
     check('Credits', [CREDITS_INTRO]);

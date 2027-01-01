@@ -1,4 +1,4 @@
-// Bogen der eigenen Bilder zum Anschauen: alle registrierten Bilder (Story-Bilder, Gadget-Symbole, Krümel) mit Kennung,
+// Bogen der eigenen Bilder zum Anschauen: alle registrierten Bilder (Story-Bilder, Gadget-Symbole, Abzeichen, Sterne, Medaillen, Krümel) mit Kennung,
 // Bildart, Rastergröße und Prüfergebnis, vierfach vergrößert auf dunklem und hellem Grund, dazu die Palette und zwei Kacheln
 // zum Vergleich. Schreibt `index.html` und `bogen.png` (über Playwright) in einen Ordner außerhalb des Repositorys.
 //
@@ -21,7 +21,7 @@ const COMPARE_TILES = ['paket', 'ofen'];
 // Was der Bogen aus src/ liest (die Typen dort sind für den Browser übersetzt, hier genügen die Felder)
 interface Picture {
   key: string;
-  group: 'story' | 'gadget' | 'kruemel' | 'symbol';
+  group: 'story' | 'gadget' | 'badge' | 'kruemel' | 'symbol';
   tile?: string;
   render: () => ReactElement;
 }

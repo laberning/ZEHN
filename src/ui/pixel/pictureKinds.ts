@@ -3,8 +3,10 @@
 // je Bildart ein ganzzahliges Vielfaches der Breite (Klassen `pic-<art>` in ui/styles/, geprüft in pictureKinds.test.ts).
 
 export const PICTURE_KINDS = {
-  /** Gadget-Symbol im Koffer, im Chat und am Extra-Fall */
+  /** Gadget-Symbol im Koffer, im Chat und am Extra-Fall; auch Sterne und Medaillen */
   gadget: { w: 16, h: 16, scale: 3 },
+  /** Münze eines Abzeichens */
+  badge: { w: 20, h: 20, scale: 3 },
   /** Beweisstück und Chat-Bild (Zettel, Karte, Notizbuch) */
   evidence: { w: 32, h: 20, scale: 4 },
   /** großes Story-Objekt */

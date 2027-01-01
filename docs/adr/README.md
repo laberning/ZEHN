@@ -24,6 +24,7 @@ Jede Entscheidung, die das Projekt prägt, steht hier als kurzes ADR (Architectu
 | [ADR-0008](0008-commit-nachrichten-deutsch.md) | Commit-Nachrichten auf Deutsch | accepted | 2026-11-22 |
 | [ADR-0009](0009-tastaturen-als-daten.md) | Tastaturen als Daten: Form, Belegung und Lage getrennt | accepted | 2026-12-17 |
 | [ADR-0010](0010-tastatur-meldet-ihre-ebene.md) | Die Tastatur meldet ihre Ebene über WebHID, nur auf Klick | accepted | 2026-12-18 |
+| [ADR-0011](0011-pixelbild-pixelschrift-glatt.md) | Was Pixelbild ist, was Pixelschrift und was glatt | accepted | 2027-01-01 |
 
 ## Vorlage
 

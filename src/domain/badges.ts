@@ -21,8 +21,6 @@ export interface BadgeRule {
   id: string;
   title: string;
   description: string;
-  /** Kurzes Symbol für die Plakette (nur Text-Zeichen, keine Emoji) */
-  icon: string;
   category: BadgeCategory;
   /** Geheime Abzeichen zeigen ihre Beschreibung erst nach dem Freischalten */
   secret?: boolean;

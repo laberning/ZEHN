@@ -30,7 +30,7 @@ describe('Palette der eigenen Bilder', () => {
     expect(COLORS).toEqual(new Set(hexes));
   });
 
-  it('höchstens 24 Farben', () => {
-    expect(COLORS.size).toBeLessThanOrEqual(24);
+  it('höchstens 26 Farben', () => {
+    expect(COLORS.size).toBeLessThanOrEqual(26);
   });
 });

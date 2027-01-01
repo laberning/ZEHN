@@ -49,8 +49,8 @@ export function arcadeGame(id: ArcadeGame): ArcadeGameInfo {
 
 const MEDAL_NAMES: Record<Medal, string> = { bronze: 'Bronze', silber: 'Silber', gold: 'Gold' };
 
-/** Medaille als Stern und Wort: „★ Silber“ */
-export const medalLabel = (m: Medal): string => `★ ${MEDAL_NAMES[m]}`;
+/** Name der Medaille: „Silber“ (das Bild dazu zeichnet `MedalTag`) */
+export const medalLabel = (m: Medal): string => MEDAL_NAMES[m];
 
 /** Titel des Ergebnisses: Das Ende einer Runde ist ein Erfolg, sobald ein Level geschafft ist */
 export const roundDoneText = (game: ArcadeGame, reached: number): string =>
@@ -58,4 +58,4 @@ export const roundDoneText = (game: ArcadeGame, reached: number): string =>
 
 /** Nächstes Ziel: „Silber ab Welle 6“ */
 export const goalText = (game: ArcadeGame, goal: { medal: Medal; level: number } | null): string =>
-  goal ? `${MEDAL_NAMES[goal.medal]} ab ${arcadeGame(game).levelWord} ${goal.level}` : 'Du hast Gold – mehr geht nicht!';
+  goal ? `${medalLabel(goal.medal)} ab ${arcadeGame(game).levelWord} ${goal.level}` : 'Du hast Gold – mehr geht nicht!';

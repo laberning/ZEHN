@@ -10,7 +10,6 @@
 .typing-head {
   display: flex;
   justify-content: space-between;
-  font-family: var(--pixel);
   font-size: 0.85rem;
 }
 .frame {

@@ -277,7 +277,6 @@
   gap: 6px;
 }
 .field-label {
-  font-family: var(--pixel);
   font-size: 0.8rem;
   color: var(--muted);
 }

@@ -24,6 +24,7 @@ function kindRules(): { selector: string; kind: PictureKind; width: string | und
 describe('Bildarten', () => {
   it('feste Rastergrößen auf einem 4er-Raster, ganzzahliger Grundmaßstab', () => {
     expect(PICTURE_KINDS.gadget).toMatchObject({ w: 16, h: 16 });
+    expect(PICTURE_KINDS.badge).toMatchObject({ w: 20, h: 20, scale: 3 });
     expect(PICTURE_KINDS.evidence).toMatchObject({ w: 32, h: 20 });
     expect(PICTURE_KINDS.object).toMatchObject({ w: 64, h: 40 });
     expect(PICTURE_KINDS.panorama).toMatchObject({ w: 96, h: 56 });

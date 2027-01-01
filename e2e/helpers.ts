@@ -25,21 +25,28 @@ export async function finishDialog(page: Page, onStep?: () => Promise<void>) {
   }
 }
 
+interface BackupOptions {
+  corne?: boolean;
+  /** Abzeichen, die im Spielstand fehlen sollen: Ist ihre Bedingung erfüllt, bringt sie die nächste Runde */
+  withoutBadges?: readonly string[];
+}
+
 /**
  * Gesicherte Akte aus e2e/fixtures laden (Datei-Sicherung der Startseite) und wählen (mit `corne` als Agent mit der Corne); danach steht man im Hauptquartier.
  * Die Sicherungen sind alt: Krümel begrüßt zurück (der Gruß verschwindet, sobald etwas gespeichert wird – darum erst nach
  * dem Neuladen, beim Wählen der Akte). Gibt es die Akte schon (zweites Laden im selben Test), wird sie überschrieben.
  */
-export async function loadBackup(page: Page, file: string, { corne = false } = {}) {
+export async function loadBackup(page: Page, file: string, { corne = false, withoutBadges = [] }: BackupOptions = {}) {
   const overwrite = (dialog: Dialog) => void dialog.accept(); // „Die Akte gibt es schon. Überschreiben?“
   page.on('dialog', overwrite);
   await page.goto('/');
   const path = fileURLToPath(new URL(`./fixtures/${file}`, import.meta.url));
-  const backup = JSON.parse(readFileSync(path, 'utf8')) as { profile: { id: string; keyboard?: string; story: { log: unknown[] } } };
+  const backup = JSON.parse(readFileSync(path, 'utf8')) as { profile: { id: string; keyboard?: string; badges: Record<string, number>; story: { log: unknown[] } } };
   const { id, story } = backup.profile;
   // `corne`: derselbe Spielstand als Agent mit der Corne (die Lerneinheiten sind für beide Tastaturen dieselben)
   if (corne) backup.profile.keyboard = 'corne';
-  await page.getByTestId('backup-input').setInputFiles(corne ? { name: file, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) } : path);
+  for (const id of withoutBadges) delete backup.profile.badges[id];
+  await page.getByTestId('backup-input').setInputFiles(corne || withoutBadges.length ? { name: file, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) } : path);
   await expect(page.locator('.screen.hq')).toBeVisible();
   page.off('dialog', overwrite);
   // Speichern läuft im Hintergrund. Erst neu laden, wenn die Akte in der Datenbank steht: Ein Neuladen bricht ein
@@ -306,7 +313,7 @@ export async function startLongRound(page: Page) {
 }
 
 /** Gesicherte Akte laden und Krümels Gruß schließen */
-export async function openBackup(page: Page, file: string, options: { corne?: boolean } = {}) {
+export async function openBackup(page: Page, file: string, options: BackupOptions = {}) {
   await loadBackup(page, file, options);
   await closeWelcome(page);
 }

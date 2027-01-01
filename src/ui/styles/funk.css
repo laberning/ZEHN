@@ -609,7 +609,6 @@
 }
 .evidence-kicker {
   color: var(--muted);
-  font-family: var(--pixel);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;

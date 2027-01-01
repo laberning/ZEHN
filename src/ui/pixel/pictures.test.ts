@@ -38,7 +38,7 @@ describe('Bild-Pipeline: registrierte Bilder', () => {
 
   it('jede Kennung ist eindeutig, Story-Bilder, Gadgets, Krümel und die Symbole sind dabei', () => {
     expect(new Set(pictures.map((p) => p.key)).size).toBe(pictures.length);
-    for (const key of ['story:notizbuch', 'story:portraet-tippi', 'gadget:stethoskop', 'kruemel', 'symbol:lautsprecher', 'symbol:schloss']) expect(pictures.some((p) => p.key === key), key).toBe(true);
+    for (const key of ['story:notizbuch', 'story:portraet-tippi', 'gadget:stethoskop', 'abzeichen:tastsinn', 'abzeichen:versteckt', 'symbol:stern-on', 'symbol:medaille-gold', 'kruemel', 'symbol:lautsprecher', 'symbol:schloss']) expect(pictures.some((p) => p.key === key), key).toBe(true);
   });
 });
 

@@ -54,26 +54,16 @@
 }
 .rankup {
   color: var(--yellow);
-  font-family: var(--pixel);
   animation: pop 0.5s ease-out;
 }
 
-/* Sterne */
+/* Sterne: Pixelbilder (Größe in `Stars`) */
 .stars {
-  font-size: 1.1rem;
-  letter-spacing: 2px;
+  display: inline-flex;
+  gap: 8px;
 }
-.stars .on {
-  color: var(--yellow);
-  text-shadow: 0 0 8px rgba(255, 216, 77, 0.6);
-}
-.stars .off {
-  color: #333d5c;
-}
-.debrief .stars,
-.between .stars,
-.exam-result .stars {
-  font-size: 2.6rem;
+.stars.small {
+  gap: 2px;
 }
 
 /* Was fehlt noch? (Lern-Check) */

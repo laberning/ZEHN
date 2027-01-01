@@ -410,7 +410,8 @@ for (const size of TARGETS) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await page.clock.install(); // läuft wie die echte Uhr; fürs laufende Spiel und fürs Ergebnis wird vorgespult
     await fakeHid(page);
-    await openBackup(page, 'nach-finale.json', { corne });
+    // drei Abzeichen kommen in der ersten Runde zusammen mit „Spielkind“: vier auf einmal, wie nach einer guten ersten Runde Tresorknacker
+    await openBackup(page, 'nach-finale.json', { corne, withoutBadges: ['sterne-12', 'drei-sterne', 'uebungen-25'] });
     for (const noHid of corne ? [false, true] : [false]) {
       if (noHid) {
         await page.evaluate(() => sessionStorage.setItem('noHid', '1'));
@@ -428,7 +429,7 @@ for (const size of TARGETS) {
         await page.clock.runFor(1200); // die ersten Tropfen sind gefallen, der Code steht
         await expectArcadeFits(page, `${what}, laufend`, corne && !noHid, false);
         if (!noHid) {
-          await expectResultFits(page, `${what}, Ergebnis`);
+          await expectResultFits(page, `${what}, Ergebnis`, game.source === 'Buchstabenregen' ? 4 : 0);
           await page.locator('.arcade-overlay.result .back-btn').click(); // „Zurück“ der Karte
           await expect(page.locator('.screen.hq')).toBeVisible();
         } else await backToHq(page);
@@ -495,12 +496,13 @@ for (const size of PHONES.filter((s) => s.width > s.height)) {
 
 /**
  * Ergebniskarte: Uhr vorspulen, bis die Runde vorbei ist (der Regen verliert seine Leben, dem Tresor läuft die Zeit ab), dann
- * liegen Karte, „Nochmal“ und „Zurück“ im Fenster. Das erste Spiel bringt ein neues Abzeichen: die höchste Karte.
+ * liegen Karte, „Nochmal“ und „Zurück“ im Fenster. Das erste Spiel bringt `badges` neue Abzeichen: die höchste Karte.
  */
-async function expectResultFits(page: Page, what: string) {
+async function expectResultFits(page: Page, what: string, badges: number) {
   const card = page.locator('.arcade-overlay.result');
   for (let i = 0; i < 40 && !(await card.isVisible()); i++) await page.clock.runFor(5000);
   await expect(card.getByText(/EP$/), `${what}: Belohnung gespeichert`).toBeVisible();
+  await expect(card.locator('.badge'), `${what}: neue Abzeichen`).toHaveCount(badges);
   await settle(page);
   await expectInWindow(page, card, `${what}: Karte`);
   const card$ = (await card.boundingBox())!;

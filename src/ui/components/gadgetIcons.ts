@@ -136,7 +136,7 @@ export const ICONS: Record<string, Px[]> = {
     ],
     { D: 'metal-dark', K: 'outline', M: 'metal', R: 'red', Y: 'gold', m: 'metal-light', r: 'red-light', y: 'gold-light' },
   ),
-  // Rotes Pustegerät (Palette: rot statt rosa) mit Düsenring aus Glas und Seifenblasen
+  // Magentafarbenes Pustegerät mit Düsenring aus Glas und Seifenblasen
   blasenwerfer: fromPalette(
     [
       '................',
@@ -156,7 +156,7 @@ export const ICONS: Record<string, Px[]> = {
       '...KK...........',
       '................',
     ],
-    { D: 'metal-dark', E: 'red-dark', G: 'glass', H: 'glass-dark', K: 'outline', R: 'red', g: 'glass-light', p: 'paper-light', r: 'red-light' },
+    { D: 'metal-dark', E: 'magenta-dark', G: 'glass', H: 'glass-dark', K: 'outline', R: 'magenta', g: 'glass-light', p: 'paper-light', r: 'magenta-light' },
   ),
   // Lupe: Glas im Ring mit Licht oben links, schräger Holzgriff
   lupe: fromPalette(

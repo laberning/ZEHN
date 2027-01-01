@@ -449,7 +449,7 @@ describe('Akt 7: Belohnungen', () => {
 
   it('Abzeichen „Sonderzeichen gesichert“ (Fortschritt) mit Paket von Kringel und dem Zettel für die Augenklappe', () => {
     const b = BADGES.find((x) => x.id === 'sonderzeichen')!;
-    expect([b.title, b.category, b.icon, b.description]).toEqual(['Sonderzeichen gesichert', 'fortschritt', '@{}', 'Den siebten Einsatz bestanden.']);
+    expect([b.title, b.category, b.description]).toEqual(['Sonderzeichen gesichert', 'fortschritt', 'Den siebten Einsatz bestanden.']);
     expect(scene('a7-badge-sonderzeichen').lines.map((l) => l.text)).toEqual([
       'Sonderzeichen gesichert! Alle Zeichen, alle Tasten, alle deine. ⚡',
       'Postbote Kringel: „Paket für {vorname}. Von der Backstube. Hab getanzt und es trotzdem getragen.“',
