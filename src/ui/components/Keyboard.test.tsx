@@ -2,6 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { Profiler } from 'react';
 import { describe, expect, it } from 'vitest';
 import { keyStat } from '../../test/factories.ts';
+import { ALL_KEYBOARD_LAYOUTS } from '../../domain/keyboards.ts';
 import { buildKeynik } from '../../domain/keynikBoard.ts';
 import { UMLAUTE_GROSS } from '../../domain/keyboard.ts';
 import { sealOf, type MasteryCriteria } from '../../domain/mastery.ts';
@@ -284,7 +285,7 @@ describe('Keyboard: beide Formen', () => {
     expect(container.querySelector('.kb-free')).toBeNull();
     expect(container.querySelector('.keyboard.free')).toBeNull();
     expect(container.querySelectorAll('.kb-row')).toHaveLength(5);
-    expect(keys(container).some((k) => (k as HTMLElement).style.left)).toBe(false);
+    expect(keys(container).some((k) => (k as HTMLElement).style.getPropertyValue('--x'))).toBe(false);
   });
 
   it('die Corne steht an freien Plätzen: 46 Tasten, Hubbel auf F und J, Fingerfarben, Daumentasten gedreht', () => {
@@ -294,8 +295,8 @@ describe('Keyboard: beide Formen', () => {
     expect(keys(container)).toHaveLength(46);
     expect([...container.querySelectorAll('.kb-key.bump')].map((k) => k.textContent)).toEqual(['f', 'j']);
     for (const k of keys(container)) {
-      expect((k as HTMLElement).style.left, k.textContent ?? '').toMatch(/%$/);
-      expect((k as HTMLElement).style.top).toMatch(/%$/);
+      expect((k as HTMLElement).style.getPropertyValue('--x'), k.textContent ?? '').toMatch(/%$/);
+      expect((k as HTMLElement).style.getPropertyValue('--y')).toMatch(/%$/);
     }
     expect((keyWith(container, 'f') as HTMLElement).style.getPropertyValue('--finger')).toBe('var(--f-index)');
     expect((keyWith(container, 'a') as HTMLElement).style.getPropertyValue('--finger')).toBe('var(--f-pinky)');
@@ -322,7 +323,7 @@ describe('Keyboard: eine Belegung mit einer Reihe mehr', () => {
     const { container } = render(<Keyboard layout={layout} />);
     const cells = [...container.querySelectorAll('.kb-key')] as HTMLElement[];
     expect(cells).toHaveLength(WITH_ROW.keyboard.keys.length);
-    const top = (text: string) => parseFloat(cells.find((k) => k.textContent?.replace('✓', '') === text)!.style.top);
+    const top = (text: string) => parseFloat(cells.find((k) => k.textContent?.replace('✓', '') === text)!.style.getPropertyValue('--y'));
     expect(top('1')).toBeLessThan(top('q'));
     expect(top('q')).toBeLessThan(top('a'));
   });
@@ -569,10 +570,12 @@ describe('Keyboard: Zustand der Tastatur (Corne, ADR-0010)', () => {
   const on = (...layers: number[]): KeyboardState => layerState(layers);
 
   it('ein fehlender Zustand und `null` zeichnen dasselbe Bild; die normale Tastatur ignoriert einen Zustand', () => {
-    const plain = render(<Keyboard layout={KEYNIK_KEYBOARD} target="4" learned={new Set(['j', '4'])} />).container.innerHTML;
-    expect(render(<Keyboard layout={KEYNIK_KEYBOARD} target="4" learned={new Set(['j', '4'])} state={null} />).container.innerHTML).toBe(plain);
-    const normal = render(<Keyboard target="a" />).container.innerHTML;
-    expect(render(<Keyboard target="a" state={on(N)} />).container.innerHTML).toBe(normal);
+    // die IDs der Gehäuse-Verläufe sind je Bild eigene
+    const drawn = (ui: React.ReactElement) => render(ui).container.innerHTML.replace(/_r_\w+?_/g, '');
+    const plain = drawn(<Keyboard layout={KEYNIK_KEYBOARD} target="4" learned={new Set(['j', '4'])} />);
+    expect(drawn(<Keyboard layout={KEYNIK_KEYBOARD} target="4" learned={new Set(['j', '4'])} state={null} />)).toBe(plain);
+    const normal = drawn(<Keyboard target="a" />);
+    expect(drawn(<Keyboard target="a" state={on(N)} />)).toBe(normal);
   });
 
   it('Zahlen gehalten: die Plätze zeigen Ziffern, die Haltetaste leuchtet ohne „halten“', () => {
@@ -720,5 +723,39 @@ describe('Keyboard: Platzhalter', () => {
   it('small gilt im Platzhalter (kleinere Höchstgröße)', () => {
     expect(slotOf(render(<Keyboard small />).container)).toHaveClass('small');
     expect(slotOf(render(<Keyboard />).container)).not.toHaveClass('small');
+  });
+});
+
+describe('Keyboard: Gehäuse und Treffer', () => {
+  it('jede Form hat ihr Gehäuse hinter den Tasten; der Rahmen steht in der normalen Form im Bild, in der freien bei den Tasten', () => {
+    for (const layout of ALL_KEYBOARD_LAYOUTS) {
+      const { container, unmount } = render(<Keyboard layout={layout} />);
+      expect(container.querySelector(layout.shape ? '.kb-free > svg.kb-case' : '.keyboard > svg.kb-case'), layout.id).not.toBeNull();
+      expect(container.querySelectorAll('.kb-case use')).toHaveLength(6);
+      unmount();
+    }
+  });
+
+  it('mehrere Bilder auf einer Seite haben keine doppelten IDs, und jede Schicht verweist auf den eigenen Umriss', () => {
+    const { container } = render(
+      <>
+        <Keyboard />
+        <Keyboard />
+      </>,
+    );
+    const ids = [...container.querySelectorAll('[id]')].map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const svg of container.querySelectorAll('svg.kb-case')) {
+      for (const use of svg.querySelectorAll('use')) expect(svg.querySelector(`[id="${use.getAttribute('href')!.slice(1)}"]`)).not.toBeNull();
+    }
+  });
+
+  it('Siegel-Ring und Treffer zugleich: die Taste trägt beides, das Treffer-Element gehört nur zum letzten Anschlag', () => {
+    const seal = sealOf('f', keyStat({ samples: 12, accuracy: 0.5, avgMs: 3000 }), C);
+    const { container } = render(<Keyboard rings={{ f: seal }} press={{ ch: 'f', ok: true, n: 1 }} />);
+    const key = keyWith(container, 'f');
+    expect(key).toHaveClass('ringed', 'hit');
+    expect(key.querySelector('.kb-flash')).not.toBeNull();
+    expect(container.querySelectorAll('.kb-flash')).toHaveLength(1);
   });
 });

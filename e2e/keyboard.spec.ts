@@ -2,7 +2,7 @@
 // Das Bild ist ganz und lesbar zu sehen und verdeckt nichts; die Corne hat mehr und schief stehende Tasten mit Namen. Das übrige Layout prüft layout.spec.ts.
 
 import { expect, test, type Page } from '@playwright/test';
-import { PHONES, TARGETS, TOL, allowLongTest, backToHq, createProfile, cssPx, expectCursorVisible, expectInWindow, expectLinkInCorner, expectKeysShown, expectNoScroll, expectTypingFits, fakeHid, finishDialog, isSideLayout, measureStory, openBackup, openInternalChat, settle, startLastExam, startLongRound, visibleLines } from './helpers.ts';
+import { PHONES, TARGETS, TOL, allowLongTest, backToHq, createProfile, cssPx, expectCursorVisible, expectInWindow, expectLinkInCorner, expectKeysShown, expectNoScroll, expectKeyGap, expectLabelsInCapsAtMin, expectTypingFits, kbUnit, labelsOutside, fakeHid, finishDialog, isSideLayout, measureStory, openBackup, openInternalChat, settle, startLastExam, startLongRound, visibleLines } from './helpers.ts';
 
 /**
  * Sehr niedrige Fenster (Handy quer, auch geteiltes Fenster oder Tablet mit Bildschirmtastatur): Das Bilderbuch passt ins Fenster. An jedem
@@ -46,7 +46,7 @@ for (const low of LOW) {
         if (await foot.isVisible()) await expectInWindow(page, foot, '„Weiter“');
         if (await page.locator('.dialog-keys .keyboard').count()) {
           keysSeen++;
-          const unit = await page.locator('.dialog-keys .kb-key').first().evaluate((k) => k.getBoundingClientRect().height);
+          const unit = await kbUnit(page.locator('.dialog-keys .keyboard'));
           if (low.keys) {
             expect(unit, 'Taste der Mini-Tastatur').toBeGreaterThanOrEqual(18);
             await expect(page.locator('.dialog-keys .keyboard')).toBeVisible();
@@ -102,6 +102,8 @@ for (const size of TARGETS) {
     await expect(page.getByRole('button', { name: 'Tastatur verbinden' })).toBeVisible();
     await expectTypingFits(page, 'Übungsbildschirm mit der Corne', '.mission-top');
     await expectNamesFitSmall(page, 'Übungsbildschirm mit der Corne');
+    await expectLabelsInCapsAtMin(page, 'Übungsbildschirm mit der Corne');
+    if (size.width >= 1280 && size.height >= 900) await expectKeyGap(page, 7 / 46);
     // die Schrift einer Taste mit Zeichen (die erste Taste der Daten ist Tab, eine Taste mit Namen in kleinerer Schrift)
     const fontPx = await page.locator('.kb-key:not(.deco):not(.kb-name)').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(fontPx).toBeGreaterThanOrEqual(11);
@@ -167,9 +169,14 @@ async function expectNamesFitSmall(page: Page, what: string) {
         range.selectNodeContents(k);
         return [...range.getClientRects()].some((t) => t.width > 0 && (t.left < b.left - 0.5 || t.right > b.right + 0.5 || t.top < b.top - 0.5 || t.bottom > b.bottom + 0.5));
       };
-      const key = slot.querySelector<HTMLElement>('.kb-key')!;
-      const actual = parseFloat(getComputedStyle(key).height);
+      // die Einheit, gemessen wie `kbUnit`
+      const ruler = document.createElement('div');
+      ruler.style.cssText = 'position:absolute;width:var(--kb-unit)';
+      slot.querySelector('.keyboard')!.append(ruler);
+      const actual = ruler.getBoundingClientRect().width;
+      ruler.remove();
       const chars = Number(getComputedStyle(slot).getPropertyValue('--kb-names'));
+      const inset = Number(getComputedStyle(slot).getPropertyValue('--kb-inset-rate'));
       const found: string[] = [];
       const fonts: number[] = [];
       for (const k of keys) {
@@ -191,12 +198,12 @@ async function expectNamesFitSmall(page: Page, what: string) {
       probe.innerHTML = before.html;
       probe.className = before.cls;
       (slot as HTMLElement).style.cssText = old;
-      return { unit, actual, chars, found, broken, min: Math.min(...fonts) };
+      return { unit, actual, chars, inset, found, broken, min: Math.min(...fonts) };
     }, { unit, width, height });
   };
   const named = await at('--kb-name-unit');
   expect(named.chars, `${what}: Zeichen des längsten Namens aus den Daten`).toBeGreaterThanOrEqual(6);
-  expect(named.unit, `${what}: Größe für Namen mit 7 px (aus dem längsten Namen)`).toBeCloseTo(named.chars * 0.56 * 7 + 5, 1);
+  expect(named.unit, `${what}: Größe für Namen mit 7 px (aus dem längsten Namen)`).toBeCloseTo((named.chars * 0.56 * 7 + 5) / (1 - 2 * named.inset), 1);
   expect(named.actual, `${what}: das Bild hat die Größe für Namen mit 7 px`).toBeLessThanOrEqual(named.unit + 0.5);
   expect(named.min, `${what}: Namen bei ${named.unit.toFixed(1)} px je Taste`).toBeGreaterThanOrEqual(6.95); // 7 px; Rundung der Einheit
   expect(named.found, `${what}: Namen ragen bei ${named.unit.toFixed(1)} px je Taste aus der Taste`).toEqual([]);
@@ -225,7 +232,10 @@ async function expectKeyboardClear(page: Page, what: string) {
   expect(cursor.y + cursor.height, `${what}: Zeile mit der Schreibmarke unten aus dem Fenster`).toBeLessThanOrEqual(win.height + TOL);
   expect(await visibleLines(page), `${what}: sichtbare Zeilen`).toBeGreaterThanOrEqual(2);
   // eine Taste mit Zeichen: Namen (Tab, Strg …) stehen kleiner; auf der Corne ist die erste Taste der Daten Tab
-  const key = await page.locator('.desk-keyboard .kb-key:not(.deco):not(.kb-name)').first().evaluate((el) => ({ unit: parseFloat(getComputedStyle(el).height), font: parseFloat(getComputedStyle(el).fontSize) }));
+  const key = {
+    unit: await kbUnit(page.locator('.desk-keyboard .keyboard')),
+    font: await page.locator('.desk-keyboard .kb-key:not(.deco):not(.kb-name)').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  };
   expect(key.font, `${what}: Schrift auf den Tasten`).toBeGreaterThanOrEqual(11);
   // die kleinen Zeichen (Umschalt- und Alt-Gr-Ebene, Tab, Strg …) bleiben lesbar
   const small = await page.locator('.desk-keyboard').evaluate((el) => Math.min(...[...el.querySelectorAll('.kb-shift, .kb-altgr, .keyboard:not(.free) .kb-key.deco')].map((e) => parseFloat(getComputedStyle(e).fontSize))));
@@ -234,15 +244,7 @@ async function expectKeyboardClear(page: Page, what: string) {
   const names = await page.locator('.desk-keyboard').evaluate((el) => [...el.querySelectorAll('.keyboard.free .kb-key.deco, .keyboard.free .kb-hold, .keyboard.free .kb-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)));
   if (names.length) expect(Math.min(...names), `${what}: Namen auf den Tasten der Corne`).toBeGreaterThanOrEqual(7);
   // alle Beschriftungen bleiben in ihrer Taste (auf der Corne auch „Symbole halten“ und die anderen Namen)
-  const outside = await page.locator('.desk-keyboard').evaluate((el) =>
-    [...el.querySelectorAll<HTMLElement>('.kb-key')].filter((k) => {
-      const box = k.getBoundingClientRect();
-      const range = document.createRange();
-      range.selectNodeContents(k);
-      return [...range.getClientRects()].some((t) => t.width > 0 && (t.left < box.left - 1 || t.right > box.right + 1 || t.top < box.top - 1 || t.bottom > box.bottom + 1));
-    }).map((k) => k.textContent),
-  );
-  expect(outside, `${what}: Beschriftungen ragen aus der Taste`).toEqual([]);
+  expect(await labelsOutside(page.locator('.desk-keyboard .kb-key'), 1), `${what}: Beschriftungen ragen aus der Taste`).toEqual([]);
   await expectNoScroll(page, what, false);
   const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight);
   if (scrolls) {
@@ -350,11 +352,9 @@ for (const corne of [false, true]) {
       await expect(page.locator('.text')).toBeVisible();
       const lesson = await expectKeyboardClear(page, 'Tippstunde');
       if (size.width === 1024 && size.height === 560) {
-        // kleiner Laptop: Der Text behält seine drei Zeilen, das Bild füllt den Rest. Die normale Tastatur passt dort ganz (46 px, gemessen 3 Zeilen),
-        // die höhere Corne wird kleiner (gemessen 42,2 px); ist das Bild kleiner als am Monitor, steht der Text genau an seinen drei Zeilen
+        // kleiner Laptop: Der Text behält seine drei Zeilen, und beide Tastaturen passen ganz (46 px)
         expect(lesson.lines, 'Tippstunde 1024×560: sichtbare Zeilen').toBeGreaterThanOrEqual(3);
-        if (corne) expect(lesson.unit, 'Tippstunde 1024×560 mit der Corne: Tastenhöhe').toBeLessThan(46);
-        if (lesson.unit < 45.9) expect(lesson.lines, 'Tippstunde 1024×560: das Bild ist kleiner, der Text hat mehr als drei Zeilen').toBe(3);
+        expect(lesson.unit, 'Tippstunde 1024×560: Einheit des Bildes').toBeCloseTo(46, 1);
       }
       const lessonOneLine = await showNumpadHint(page);
       if (size.width === 1024 && size.height === 560) expect(lessonOneLine, 'Tippstunde 1024×560: der Hinweis ist einzeilig').toBe(true);
@@ -394,10 +394,10 @@ async function expectArcadeFits(page: Page, what: string, link: boolean, overlay
   }
   await expectNoScroll(page, what);
   // Spielfeld und Tastaturbild teilen sich die Höhe: Unter 760 px Fensterhöhe behält das Spielfeld mindestens 260 px, das Bild die Mindestgröße
-  // (die Taste ist `--kb-min` hoch, wenn das Bild nachgeben musste; sonst höchstens so hoch wie die Höchstgröße der kleinen Tastatur)
+  // (die Einheit ist `--kb-min`, wenn das Bild nachgeben musste; sonst höchstens so hoch wie die Höchstgröße der kleinen Tastatur)
   const stage = (await page.locator('.arcade-stage').boundingBox())!;
   if (win.height < 760) expect(stage.height, `${what}: Spielfeld`).toBeGreaterThanOrEqual(260 - TOL);
-  const unit = await page.locator('.arcade-keys .kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
+  const unit = await kbUnit(page.locator('.arcade-keys .keyboard'));
   expect(unit, `${what}: Tastenhöhe`).toBeGreaterThanOrEqual(26 - 0.5);
   expect(unit, `${what}: Tastenhöhe`).toBeLessThanOrEqual(36 + 0.5);
 }
@@ -464,10 +464,8 @@ for (const corne of [false, true]) {
         expect(kb.x + kb.width, 'Bild rechts aus der Blase').toBeLessThanOrEqual(bubble.x + bubble.width + TOL);
         expect(kb.y + kb.height, 'Bild unten aus der Blase').toBeLessThanOrEqual(bubble.y + bubble.height + TOL);
         if (!strict) continue;
-        const { unit, spilled } = await keys.evaluate((el) => ({
-          unit: parseFloat(getComputedStyle(el.querySelector('.kb-key')!).height),
-          spilled: [...el.querySelectorAll<HTMLElement>('.kb-key')].filter((k) => k.scrollHeight > k.clientHeight + 1).map((k) => k.textContent),
-        }));
+        const unit = await kbUnit(keys);
+        const spilled = await keys.evaluate((el) => [...el.querySelectorAll<HTMLElement>('.kb-key')].filter((k) => k.scrollHeight > k.clientHeight + 1).map((k) => k.textContent));
         expect(unit, 'Tastenhöhe im Chat').toBeGreaterThanOrEqual(26 - 0.5);
         expect(spilled, 'Beschriftung ragt aus der Taste').toEqual([]);
       }

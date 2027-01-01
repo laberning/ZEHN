@@ -82,6 +82,7 @@
 /* Wärmekarte: Das Bild liegt in einem Platzhalter (`keyboard.css`), dessen Spalte ein Container der Breite ist */
 .heat-board {
   container-type: inline-size;
+  margin-top: 14px; /* das Gehäuse ragt über den Platzhalter hinaus, nicht an die Knöpfe darüber */
 }
 
 /* Wärmekarte: Legende und Liste */

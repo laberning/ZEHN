@@ -147,6 +147,17 @@ Ist bei `double_tap_lock` eine Ebene mit `when` eingerastet, meldet die Tastatur
 
 Mit Zustand kommen Ebenen und Umschalt aus der Meldung, ohne Zustand folgt das Bild den Tastendrücken. Gewertet werden immer die Zeichen der Tastendrücke.
 
+### Gehäuse und Kappen
+
+Das Gehäuse zeichnet `KeyboardCase` als SVG hinter den Tasten. Den Umriss rechnet `caseOf` (`ui/components/keyCase.ts`) aus den Daten, in Tastengrößen:
+
+- Reihen: eine Platte mit schrägen Ecken, der Erhebung oben in der Mitte und vier Schrauben.
+- Freie Form: je Taste ein gerundetes Rechteck mit Rand und der Drehung der Taste, dazu über der innersten, nicht gedrehten Spalte jeder Hälfte eine Erhöhung. Die Hälften sind die Tasten links und rechts der Bildmitte.
+
+Die Flächen werden nicht vereinigt, sondern mehrfach übereinander gezeichnet, jedes Mal etwas kleiner (Schatten, Leuchtkante, Fuge, Metall; Strichbreiten in `keyboard.css`). Die Helligkeit der Kante steuert die Variable `--kb-power` (0 bis 1).
+
+Eine Kappe ist rundum um `--kb-inset` kleiner als ihr Platz; die Mitte der Taste bleibt am selben Ort. Zur Mindestgröße hin geht der Einzug auf null. `--kb-space` ist der Zwischenraum, und jedes Leuchten nach außen ist daraus berechnet, damit es nie die Nachbartaste erreicht.
+
 ## Tests mit abgewandelten Daten
 
 Unterstützt wird nur die Corne mit 46 Tasten. Was das Format darüber hinaus erlaubt (eine Reihe mehr, ein Zeichen auf zwei Tasten, eine Ebene nur über zwei Haltetasten, Einrast-Tasten), prüfen die Tests an Daten, die sie im Speicher aus der Standardbelegung ableiten (`src/test/keynikVariants.ts`, `src/domain/keynikVariants.test.ts`).

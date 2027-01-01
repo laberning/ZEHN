@@ -4,7 +4,7 @@
 // Was am Tastaturbild hängt (normale Tastatur und Corne), prüft keyboard.spec.ts.
 
 import { expect, test, type Page } from '@playwright/test';
-import { PHONES, TARGETS, TOL, allowLongTest, backToHq, closeWelcome, createProfile, expectCursorVisible, expectInWindow, expectLongText, expectNoScroll, expectTypingFits, finishDialog, isSideLayout, loadBackup, measureStory, openBackup, openInternalChat, settle, skipRound, startLastExam, startLongRound, visibleLines } from './helpers.ts';
+import { PHONES, TARGETS, TOL, allowLongTest, backToHq, closeWelcome, createProfile, expectCursorVisible, expectInWindow, expectKeyGap, expectLabelsInCapsAtMin, expectLongText, expectNoScroll, expectTypingFits, finishDialog, isSideLayout, kbUnit, loadBackup, measureStory, openBackup, openInternalChat, settle, skipRound, startLastExam, startLongRound, visibleLines } from './helpers.ts';
 
 for (const size of [...TARGETS, ...PHONES]) {
   const strict = TARGETS.includes(size);
@@ -79,6 +79,7 @@ for (const size of [...TARGETS, ...PHONES]) {
     if (strict) {
       // Kopfzeile, Siegel-Leiste, Text, Hinweiszeile und die ganze Tastatur, am Anfang des langen Texts
       await expectTypingFits(page, 'Übungsbildschirm', '.mission-top');
+      await expectLabelsInCapsAtMin(page, 'Übungsbildschirm');
       // lesbar: Tastenbeschriftung mindestens 11 px
       const fontPx = await page.locator('.kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(fontPx).toBeGreaterThanOrEqual(11);
@@ -108,7 +109,7 @@ for (const size of [...TARGETS, ...PHONES]) {
         expect(bar.x + bar.width, 'Siegel-Leiste links vom Text').toBeLessThanOrEqual(box.x + TOL);
         if (size.height === 560) {
           // 1024×560: Das Bild folgt der schmaleren Spalte neben der Leiste (Tasten unter 46 px), der lange Text zeigt mindestens vier Zeilen
-          const keyHeight = await page.locator('.kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
+          const keyHeight = await kbUnit(keyboard);
           expect(keyHeight, 'Tastenhöhe').toBeGreaterThanOrEqual(26);
           expect(keyHeight, 'Tastenhöhe').toBeLessThanOrEqual(44);
           expect(await visibleLines(page), 'sichtbare Zeilen').toBeGreaterThanOrEqual(4);
@@ -119,8 +120,8 @@ for (const size of [...TARGETS, ...PHONES]) {
 
       // Große Fenster: Auch beim langen Text hat das Tastaturbild seine volle Größe (46 px, wie vor der Rechnung aus dem Platz), der Text drei Zeilen
       if (size.width >= 1280 && size.height >= 900) {
-        const keyHeight = await page.locator('.desk-keyboard .kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
-        expect(keyHeight, 'Tastenhöhe auf großem Fenster').toBeCloseTo(46, 1);
+        expect(await kbUnit(keyboard), 'Tastenhöhe auf großem Fenster').toBeCloseTo(46, 1);
+        await expectKeyGap(page, 7 / 46);
         expect(await visibleLines(page), 'sichtbare Zeilen auf großem Fenster').toBeGreaterThanOrEqual(3);
       }
 
@@ -287,12 +288,12 @@ test('Große Fenster behalten die Werte des Monitors (1280×900, Grenze 1100×76
   const text = page.locator('.text');
   await expect(text).toBeVisible();
   expect(await text.evaluate((el) => getComputedStyle(el).fontSize)).toBe('30px');
-  expect(await page.locator('.kb-key').first().evaluate((el) => getComputedStyle(el).height)).toBe('46px');
+  expect(await kbUnit(page.locator('.desk-keyboard .keyboard'))).toBeCloseTo(46, 1);
   // Grenze der Regeln für wenig Höhe und schmale Fenster: ab 760 px Höhe und 1100 px Breite wie am Monitor
   await page.setViewportSize({ width: 1100, height: 760 });
   expect(await text.evaluate((el) => getComputedStyle(el).fontSize)).toBe('30px');
   // hier reicht der Platz nicht für alles: Das Bild gibt nach; Bild zwischen Mindest- und Höchstgröße (gemessen 40 px), mindestens zwei Zeilen Text (Schrift 30 px)
-  const keyHeight = await page.locator('.kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
+  const keyHeight = await kbUnit(page.locator('.desk-keyboard .keyboard'));
   expect(keyHeight, 'Tastenhöhe bei 1100×760').toBeGreaterThanOrEqual(26);
   expect(keyHeight, 'Tastenhöhe bei 1100×760').toBeLessThan(46);
   expect(await visibleLines(page), 'sichtbare Zeilen bei 1100×760').toBeGreaterThanOrEqual(2);

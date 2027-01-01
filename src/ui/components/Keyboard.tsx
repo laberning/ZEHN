@@ -10,20 +10,21 @@ import type { Seal } from '../../domain/mastery.ts';
 import type { KeyPress } from '../../domain/typing.ts';
 import { useKeyboardLayout } from '../hooks/useKeyboardLayout.ts';
 import { KeyCap } from './KeyCap.tsx';
+import { KeyboardCase } from './KeyboardCase.tsx';
 import type { Cell } from './keyCells.ts';
 import { cornerOf, gridOf, rowsOf } from './keyGrid.ts';
 import { layerLevel, shownLevel, withKey, withoutKey, type Level } from './keyLevel.ts';
 
-/** Lage und Größe einer Taste einer freien Form in Prozent des Bildes */
+/** Lage und Größe einer Taste einer freien Form in Prozent des Bildes; `keyboard.css` setzt die Kappe um `--kb-inset` hinein */
 function boxOf(at: Place, shape: Shape): React.CSSProperties {
   return {
-    left: `${(at.x / shape.width) * 100}%`,
-    top: `${(at.y / shape.height) * 100}%`,
-    width: `${((KEY_SIZE * (at.w ?? 1)) / shape.width) * 100}%`,
-    height: `${((KEY_SIZE * (at.h ?? 1)) / shape.height) * 100}%`,
+    '--x': `${(at.x / shape.width) * 100}%`,
+    '--y': `${(at.y / shape.height) * 100}%`,
+    '--kw': `${((KEY_SIZE * (at.w ?? 1)) / shape.width) * 100}%`,
+    '--kh': `${((KEY_SIZE * (at.h ?? 1)) / shape.height) * 100}%`,
     // eigene Eigenschaft `rotate`, nicht `transform`: der Puls des Ziels und das Einsinken setzen `transform` und nähmen sonst die Drehung weg
     ...(at.rot ? { rotate: `${at.rot}deg` } : {}),
-  };
+  } as React.CSSProperties;
 }
 
 /**
@@ -158,15 +159,19 @@ export function Keyboard({ layout: given, learned, target, press, heat, small, l
     <div className={`keyboard ${heat ? 'heatmap' : ''} ${shape ? 'free' : ''}`} aria-hidden="true">
       {shape ? (
         <div className="kb-free" style={{ aspectRatio: `${shape.width} / ${shape.height}` }}>
+          <KeyboardCase layout={layout} />
           {layout.keys.map((k) => cap(k, boxOf(k.at as Place, shape)))}
           {shape.extras.map((x) => cap(x, boxOf(x.at, shape)))}
         </div>
       ) : (
-        rows.map((row, ri) => (
-          <div className="kb-row" key={ri}>
-            {row.cells.map((c) => cap(c))}
-          </div>
-        ))
+        <>
+          <KeyboardCase layout={layout} />
+          {rows.map((row, ri) => (
+            <div className="kb-row" key={ri}>
+              {row.cells.map((c) => cap(c))}
+            </div>
+          ))}
+        </>
       )}
     </div>
   );

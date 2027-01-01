@@ -1,34 +1,118 @@
-/* Bildschirmtastatur: Tasten, Fingerfarben, Zustände (Ziel, gedrückt, Treffer, Fehler) */
+/* Bildschirmtastatur: Gehäuse, Tasten, Fingerfarben, Zustände (Ziel, gedrückt, Treffer, Fehler) */
 
+/* Kappen und Gehäuse: Der Platz einer Taste ist eine Einheit (`--kb-unit`), die Kappe darin ist rundum um `--kb-inset` kleiner. Zwischen zwei Kappen
+   liegt damit `--kb-space`; so weit reicht auch jedes Leuchten nach außen, nie bis auf die Nachbartaste. Animiert werden nur `transform` und
+   `opacity`, jeder Schein ist ein ruhender Schatten. */
 .keyboard {
+  position: relative;
+  isolation: isolate; /* das Gehäuse (`z-index: -1`) bleibt in diesem Bild */
   display: flex;
   flex-direction: column;
-  background: #0b1020;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: solid transparent;
   user-select: none;
 }
 .kb-row {
   display: flex;
 }
+/* Gehäuse (`KeyboardCase`): ein SVG, das die Tasten deckt und darüber hinausragt. Es liegt in `.kb-free` oder, bei Reihen, im Innenabstand des Bildes. */
+.kb-case {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+}
+.keyboard > .kb-case {
+  left: calc(var(--kb-unit) * var(--kb-pad));
+  top: calc(var(--kb-unit) * var(--kb-pad));
+  width: calc(100% - 2 * var(--kb-unit) * var(--kb-pad));
+  height: calc(100% - 2 * var(--kb-unit) * var(--kb-pad));
+}
+/* Farben der Verläufe: Metall des Gehäuses (oben hell) und Leuchtkante */
+.kb-metal-top {
+  stop-color: #3a4566;
+}
+.kb-metal-mid {
+  stop-color: #232b44;
+}
+.kb-metal-low {
+  stop-color: #151b2e;
+}
+.kb-rim-end {
+  stop-color: var(--magenta);
+}
+.kb-rim-mid {
+  stop-color: var(--cyan);
+}
+/* Die Schichten, jede ein Stück kleiner: die Strichbreite ist das Doppelte dessen, um das sie über den Umriss hinausragt */
+.kb-case-shadow {
+  fill: #000;
+  stroke: #000;
+  stroke-width: calc(var(--kb-unit) * 0.13);
+  opacity: 0.45;
+  transform: translateY(0.26px); /* in Einheiten des SVG: Tastengrößen */
+}
+.kb-case-foot {
+  fill: #05070d;
+  stroke: #05070d;
+  stroke-width: calc(var(--kb-unit) * 0.15);
+  transform: translateY(0.15px);
+}
+.kb-case-edge {
+  fill: #05070d;
+  stroke: #05070d;
+  stroke-width: calc(var(--kb-unit) * 0.196);
+}
+.kb-case-rim {
+  stroke-width: calc(var(--kb-unit) * 0.13);
+  opacity: calc(0.35 + 0.65 * var(--kb-power, 0));
+}
+.kb-case-groove {
+  fill: #0a0e19;
+  stroke: #0a0e19;
+  stroke-width: calc(var(--kb-unit) * 0.043);
+}
+.kb-case-body {
+  stroke-width: 0;
+}
+.kb-case-screw {
+  fill: none;
+  stroke-linecap: round;
+}
+.kb-case-screw > :first-child {
+  stroke: #05070d;
+  stroke-width: calc(var(--kb-unit) * 0.17);
+}
+.kb-case-screw > :nth-child(2) {
+  stroke: #8f9bbd;
+  stroke-width: calc(var(--kb-unit) * 0.13);
+}
+.kb-case-screw > :last-child {
+  stroke: #1b2238;
+  stroke-width: calc(var(--kb-unit) * 0.03);
+}
 .kb-key {
   --finger: var(--f-thumb);
+  --side: calc(var(--kb-unit, 46px) * 0.1); /* die sichtbare Seitenwand unter der Kappe */
   position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
+  padding: 1px 0 var(--side);
   font-family: var(--mono);
   line-height: 1.05;
-  background: color-mix(in srgb, var(--finger) 18%, #141b30);
-  border: 1px solid color-mix(in srgb, var(--finger) 55%, transparent);
-  border-bottom-width: 3px;
-  color: #e9efff;
-  transition:
-    transform 0.06s,
-    background 0.1s;
+  background: linear-gradient(180deg, #323c5c, #222a44 55%, #1c233a);
+  box-shadow:
+    inset 0 1px 0 #ffffff38,
+    inset 0 calc(-1 * var(--side)) 0 #0c1120,
+    0 0 0 1px #05070d;
+  color: #cfdaf8;
+  transition: transform 0.06s;
 }
 .kb-shift {
   opacity: 0.7;
@@ -37,36 +121,48 @@
   position: absolute;
   line-height: 1;
   opacity: 0.7;
+  text-shadow: none;
 }
-.kb-key.deco {
-  background: #11172a;
-  border-color: #222c4a;
-  color: #56648a;
-}
+.kb-key.deco,
 .kb-key.off {
-  background: #10152a;
-  border-color: #1d2644;
-  color: #3a4566;
+  background: linear-gradient(180deg, #202842, #171d31);
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    inset 0 calc(-1 * var(--side)) 0 #0b0f1c,
+    0 0 0 1px #05070d;
+  color: #5a688f;
 }
+/* Wärmekarte: Die Farbe setzt `KeyCap` als Hintergrund, die Kappe gibt nur die Kante dazu */
 .kb-key.heat {
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    inset 0 calc(-1 * var(--side)) 0 #00000059,
+    0 0 0 1px #05070d;
   color: #0a0e19;
   font-weight: 700;
-  border-color: transparent;
 }
 .kb-key.measuring {
   background: #141b30;
-  border: 1px dashed #6b7aa6;
-  border-bottom-width: 3px;
+  outline: 1px dashed #6b7aa6;
+  outline-offset: -2px;
   color: #aab6d8;
 }
-.kb-key.learned {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--finger) 25%, transparent);
+/* Gelernt: leuchtet von innen in der Fingerfarbe (nicht auf der Wärmekarte, dort bedeuten Farben die Genauigkeit).
+   Die Umschalttaste, sobald ein Großbuchstabe ihrer Hand gelernt ist (sie tippt der kleine Finger) */
+:where(.keyboard:not(.heatmap)) .kb-key.learned,
+:where(.keyboard:not(.heatmap)) .kb-key.deco.learned {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--finger) 42%, #2b3554), color-mix(in srgb, var(--finger) 16%, #1b2238));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--finger) 60%, #fff),
+    inset 0 calc(-1 * var(--side)) 0 color-mix(in srgb, var(--finger) 30%, #080b14),
+    0 0 0 1px #05070d,
+    0 0 calc(var(--kb-space) * 0.4) color-mix(in srgb, var(--finger) 60%, transparent);
+  color: color-mix(in srgb, var(--finger) 45%, #fff);
+  text-shadow: 0 0 calc(var(--kb-unit, 46px) * 0.2) var(--finger);
+  font-weight: 700;
 }
 .kb-key.deco.learned {
-  /* Umschalttaste, sobald ein Großbuchstabe ihrer Hand gelernt ist (sie tippt der kleine Finger) */
-  color: #cfd8f5;
-  border-color: var(--f-pinky);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--f-pinky) 25%, transparent);
+  --finger: var(--f-pinky);
 }
 .kb-key.bump::after {
   content: '';
@@ -76,46 +172,86 @@
   background: currentColor;
   opacity: 0.8;
 }
-.kb-key.target {
-  background: var(--finger);
+/* Eine Ebenentaste, deren Ebene gilt, leuchtet (ADR-0010). */
+.kb-key.live-on,
+.kb-key.deco.live-on {
+  box-shadow:
+    inset 0 1px 0 #ffffff38,
+    inset 0 calc(-1 * var(--side)) 0 #0c1120,
+    0 0 0 1px var(--cyan),
+    0 0 calc(var(--kb-space) * 0.8) color-mix(in srgb, var(--cyan) 45%, transparent);
+  color: #fff;
+}
+/* Die nächste Taste ist die hellste im Bild */
+.kb-key.target,
+.kb-key.deco.target {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--finger) 70%, #fff), var(--finger));
+  box-shadow:
+    inset 0 calc(-1 * var(--side)) 0 color-mix(in srgb, var(--finger) 62%, #000),
+    0 0 0 min(2px, calc(var(--kb-space) * 0.3)) #fff,
+    0 0 calc(var(--kb-space) * 0.85) var(--finger);
   color: #0a0e19;
+  text-shadow: none;
   font-weight: 700;
-  border-color: #fff;
-  animation: pulse 1s ease-in-out infinite;
+  animation: kb-lift 1s ease-in-out infinite;
   z-index: 1;
+}
+/* Mit Siegel-Ring: Der Ring liegt auf dem weißen Rand, der rückt darum nach innen; so ist beides zu sehen */
+.kb-key.ringed.target {
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 calc(-1 * var(--side)) 0 color-mix(in srgb, var(--finger) 62%, #000),
+    0 0 calc(var(--kb-space) * 0.85) var(--finger);
 }
 .kb-key.deco.target {
   --finger: var(--f-thumb);
 }
 .kb-key.down {
-  transform: translateY(2px);
-  border-bottom-width: 1px;
+  transform: translateY(calc(var(--side) * 0.7));
+  animation: none;
 }
 /* Wärmekarte: Ohne Tippaufgabe gibt es kein Treffer-Leuchten – die gedrückte Taste leuchtet, solange sie unten ist */
 .keyboard.heatmap .kb-key.down::before {
   content: '';
   position: absolute;
-  inset: -3px;
-  border-radius: 9px;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 14px 2px var(--cyan);
+  box-shadow:
+    0 0 calc(var(--kb-space) * 0.9) var(--cyan),
+    inset 0 0 calc(var(--kb-unit) * 0.3) var(--cyan);
 }
-.kb-key.hit::before,
-.kb-key.miss::before {
-  content: '';
+/* Treffer und Fehler: leuchten vor allem nach innen und wachsen nicht */
+.kb-flash {
   position: absolute;
-  inset: -3px;
-  border-radius: 9px;
+  inset: calc(var(--kb-space) * -0.3);
+  border-radius: inherit;
   pointer-events: none;
 }
-.kb-key.hit::before {
-  box-shadow: 0 0 14px 2px var(--green);
-  animation: fade 0.35s ease-out forwards;
+.kb-key.hit .kb-flash {
+  border: 2px solid var(--green);
+  box-shadow:
+    0 0 calc(var(--kb-space) * 0.55) var(--green),
+    inset 0 0 calc(var(--kb-unit, 46px) * 0.3) color-mix(in srgb, var(--green) 70%, transparent);
+  animation: kb-ring 0.28s ease-out forwards;
 }
-.kb-key.miss::before {
-  box-shadow: 0 0 16px 3px var(--red);
-  background: rgba(255, 90, 106, 0.25);
-  animation: fade 0.5s ease-out forwards;
+.kb-key.miss .kb-flash {
+  box-shadow: 0 0 calc(var(--kb-space) * 0.65) var(--red);
+  background: #ff5a6a55;
+  animation: fade 0.4s ease-out forwards;
+}
+@keyframes kb-lift {
+  50% {
+    transform: translateY(calc(var(--kb-space) * -0.14)); /* 1 px bei 46 px; mit dem Schein bleibt es im Zwischenraum */
+  }
+}
+@keyframes kb-ring {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* Freie Form (Keynik-Tastatur): Die Tasten stehen an ihren Plätzen im Bild, in Prozent von Breite und Höhe (`.kb-free`, Seitenverhältnis aus der Form). */
@@ -125,12 +261,10 @@
 }
 .kb-free .kb-key {
   position: absolute;
-}
-/* Eine Ebenentaste, deren Ebene gilt, leuchtet (ADR-0010). */
-.kb-key.live-on {
-  border-color: var(--cyan);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 45%, transparent);
-  color: #fff;
+  left: calc(var(--x) + var(--kb-inset, 0px));
+  top: calc(var(--y) + var(--kb-inset, 0px));
+  width: calc(var(--kw) - 2 * var(--kb-inset, 0px));
+  height: calc(var(--kh) - 2 * var(--kb-inset, 0px));
 }
 /* Eingerastete Ebene: Die Ebenentaste trägt zusätzlich zum Leuchten ein kleines Schloss über dem Namen. Es steht im Fluss der Taste (Spalte, mittig),
    nicht darüber: So verdeckt es die Beschriftung nie. An der kleinsten Taste (26 px) bleiben für zwei Zeilen Namen (7 px) und das Schloss
@@ -170,6 +304,8 @@
   --kb-min: 26px; /* Mindestgröße: Die Zeichen auf den Tasten bleiben mindestens 11 px groß (siehe `.kb-key` unten) */
   --kb-gap: 0.1088; /* Abstand zwischen Tasten, in Einheiten (5 px bei 46 px) */
   --kb-pad: 0.2609; /* Innenabstand des Rahmens (12 px bei 46 px) */
+  --kb-slot-gap: var(--kb-gap); /* Zwischenraum zweier Plätze, in Einheiten */
+  --kb-inset-rate: 0.021; /* so viel kleiner ist die Kappe auf jeder Seite als ihr Platz, in Einheiten (7 px Zwischenraum bei 46 px) */
   --kb-edge: 0.0219; /* Rand oben und seitlich (1 px bei 46 px; die Spur mehr, weil der Browser Ränder auf ganze Pixel abrundet) */
   --kb-sole: 0.0219; /* Rand unten: der Tisch verstärkt ihn */
   --kb-w: calc(var(--kb-cols) + (var(--kb-cols) - 1) * var(--kb-gap) + 2 * var(--kb-pad) + 2 * var(--kb-edge));
@@ -192,15 +328,18 @@
   --kb-max: 36px;
 }
 .kb-slot.free {
-  --kb-gap: 0; /* die Plätze der freien Form enthalten ihre Abstände schon */
+  --kb-gap: 0; /* die Plätze der freien Form enthalten ihre Abstände schon: */
+  --kb-slot-gap: 0.0753; /* (1 - KEY_SIZE) / KEY_SIZE */
+  --kb-inset-rate: 0.037;
   /* Lesbare Namen: Die Namen auf den Tasten („Symbole“, „halten“, „Esc“, „Programm“) sind mindestens `--kb-name-font` groß und bleiben
      in der Taste, solange das Bild mindestens `--kb-name-unit` groß ist: Das längste Wort ohne Trennstelle hat `--kb-names` Zeichen (aus den Daten,
      `Keyboard.tsx`); ein Zeichen der Schrift ist 0,56 Schrifthöhen breit (Monospace mit enger Laufweite, siehe oben); dazu zwei Ränder von 1 px,
-     1 px Innenabstand je Seite und 1 px Spielraum für die Rundung der Schrift (bei acht Zeichen 36,4 px). Eine Taste ist so breit wie hoch (eine Einheit). Muss das Bild kleiner
+     1 px Innenabstand je Seite und 1 px Spielraum für die Rundung der Schrift (bei acht Zeichen 36,4 px Kappe). Eine Kappe ist eine Einheit abzüglich
+     `--kb-inset` je Seite breit. Muss das Bild kleiner
      werden, werden die Namen mit ihm kleiner (`--kb-name-floor` unten), bis zur Mindestgröße des Bildes (`--kb-min`); erst dann rollt die Seite. */
   --kb-name-font: 7px;
   /* nur Messgröße für den Layout-Test (`e2e/layout.spec.ts`), keine Regel liest sie */
-  --kb-name-unit: calc(var(--kb-names) * 0.56 * var(--kb-name-font) + 5px);
+  --kb-name-unit: calc((var(--kb-names) * 0.56 * var(--kb-name-font) + 5px) / (1 - 2 * var(--kb-inset-rate)));
 }
 .keyboard,
 .kb-corner {
@@ -211,14 +350,21 @@
   gap: calc(var(--kb-unit) * var(--kb-gap));
   padding: calc(var(--kb-unit) * var(--kb-pad));
   border-width: calc(var(--kb-unit) * var(--kb-edge)) calc(var(--kb-unit) * var(--kb-edge)) calc(var(--kb-unit) * var(--kb-sole));
-  border-radius: calc(var(--kb-unit) * 0.3);
+  /* geht zur Mindestgröße hin auf null, sonst passen zweizeilige Namen mit Schloss nicht mehr (voll ab etwa 34 px Tastengröße) */
+  --kb-inset: clamp(0px, calc((var(--kb-unit) - var(--kb-min)) * 4.25 * var(--kb-inset-rate)), calc(var(--kb-unit) * var(--kb-inset-rate)));
+  --kb-space: calc(var(--kb-unit) * var(--kb-slot-gap) + 2 * var(--kb-inset));
 }
 .keyboard .kb-row {
   gap: calc(var(--kb-unit) * var(--kb-gap));
 }
 /* Schrift und Maße der Tasten hängen nur an der Einheit; die Zeichen sind mindestens 11 px groß */
+.keyboard .kb-row .kb-key {
+  height: calc(var(--kb-unit) - 2 * var(--kb-inset));
+  margin: var(--kb-inset);
+  /* so ist der Platz jeder Taste genau `--w` Anteile der Reihe, ihre Mitte bleibt also, wo sie ohne den Einzug wäre */
+  flex-basis: calc((var(--w) - 1) * 2 * var(--kb-inset));
+}
 .keyboard .kb-key {
-  height: var(--kb-unit);
   font-size: max(11px, calc(var(--kb-unit) * 0.3304));
   border-radius: calc(var(--kb-unit) * 0.152);
 }
@@ -229,7 +375,7 @@
 }
 .keyboard .kb-altgr {
   right: calc(var(--kb-unit) * 0.087);
-  bottom: calc(var(--kb-unit) * 0.022);
+  bottom: calc(var(--kb-unit) * 0.122);
   font-size: max(8px, calc(var(--kb-unit) * 0.209));
 }
 .keyboard:not(.free) .kb-key.deco {
@@ -249,7 +395,7 @@
 /* Namen der freien Form im Platzhalter: ab `--kb-name-unit` nie unter der Mindestschrift; ist das Bild kleiner (wenig Platz, Handy hochkant), schrumpft
    die Untergrenze so weit, dass das längste Wort noch in die Taste passt (Reihenfolge: Bild bis `--kb-name-unit` mit 7 px, dann kleinere Namen, dann rollt die Seite). */
 .keyboard.free {
-  --kb-name-floor: min(var(--kb-name-font), calc((var(--kb-unit) - 5px) / (0.56 * var(--kb-names))));
+  --kb-name-floor: min(var(--kb-name-font), calc((var(--kb-unit) - 2 * var(--kb-inset) - 5px) / (0.56 * var(--kb-names))));
 }
 /* Namen ohne Zeichen auf der freien Form (Tab, Strg, Programm, Desktop←, die Ebenentasten): klein, sie brechen um (am Bindestrich, sonst überall).
    Das längste Wort ohne Trennstelle, „Programm“ (8 Zeichen Monospace, mit enger Laufweite 0,56 em je Zeichen), ist bei 0,18 Tastenbreiten Schrift 0,81
@@ -259,7 +405,7 @@
   letter-spacing: -0.04em;
   text-align: center;
   overflow-wrap: anywhere;
-  padding: 0 1px;
+  padding-inline: 1px;
 }
 .keyboard.free .kb-hold {
   font-size: max(var(--kb-name-floor), min(0.6rem, calc(var(--kb-unit) * 0.2)));
@@ -279,7 +425,7 @@
    steht oben in der Mitte des Platzhalters, von dort aus rechnet die Lage. */
 .kb-corner {
   position: absolute;
-  left: calc(50% + var(--kb-unit) * (var(--kb-corner-x) - var(--kb-cols) / 2 + 0.2));
+  left: calc(50% + var(--kb-unit) * (var(--kb-corner-x) - var(--kb-cols) / 2 + 0.42)); /* neben dem Rand des Gehäuses */
   top: calc(var(--kb-unit) * (var(--kb-edge) + var(--kb-pad) + var(--kb-corner-y) + 0.2));
   width: calc(var(--kb-unit) * (var(--kb-corner-w) - 0.2));
   height: calc(var(--kb-unit) * (var(--kb-corner-h) - 0.2));
@@ -294,7 +440,8 @@
   text-align: center;
   line-height: 1.15;
   font-size: max(9px, calc(var(--kb-unit) * 0.28));
-  color: #9fb0d4;
+  color: #dce6ff;
+  text-shadow: 0 1px 2px #000; /* lesbar auf dem Tisch */
 }
 .keyboard-link .kb-live {
   color: var(--green);
@@ -304,5 +451,7 @@
   padding: 0 4px;
   justify-content: center;
   border-radius: calc(var(--kb-unit) * 0.152);
+  background: #141c31;
+  color: inherit;
   font: inherit;
 }

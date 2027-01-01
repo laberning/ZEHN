@@ -182,9 +182,17 @@ export async function expectLinkInCorner(page: Page, what: string) {
       const r = k.getBoundingClientRect();
       return r.right > box!.left + tol && r.left < box!.right - tol && r.bottom > box!.top + tol && r.top < box!.bottom - tol;
     });
-    return { inBoard: inside(box!, board!), textFits: inside(text!, frame!), covered: covered.length };
+    // der Knopf liegt auf dem Tisch, nicht auf dem Gehäuse: Das reicht ein Drittel
+    // einer Taste über jede Taste hinaus (`KEY_MARGIN` in keyCase.ts und die Leuchtkante)
+    const first = slot.querySelector<HTMLElement>('.kb-key:not(.kb-name)')!;
+    const rim = first.offsetHeight / 3;
+    const onCase = [...slot.querySelectorAll('.kb-key')].filter((k) => {
+      const r = k.getBoundingClientRect();
+      return r.right + rim > frame!.left + tol && r.left - rim < frame!.right - tol && r.bottom + rim > frame!.top + tol && r.top - rim < frame!.bottom - tol;
+    });
+    return { inBoard: inside(box!, board!), textFits: inside(text!, frame!), covered: covered.length, onCase: onCase.length };
   }, TOL);
-  expect(seen, `${what}: „Tastatur verbinden“ im Bild`).toEqual({ inBoard: true, textFits: true, covered: 0 });
+  expect(seen, `${what}: „Tastatur verbinden“ im Bild`).toEqual({ inBoard: true, textFits: true, covered: 0, onCase: 0 });
 }
 
 /**
@@ -319,4 +327,57 @@ export async function cssPx(container: Locator, width: string) {
     probe.remove();
     return px;
   }, width);
+}
+
+/**
+ * Die Einheit des Tastaturbilds (`--kb-unit`, der Platz einer Taste) in Pixeln. Die Kappe darin ist etwas kleiner (`--kb-inset`), ihre Höhe ist
+ * darum nicht das Maß des Bildes.
+ */
+export const kbUnit = (keyboard: Locator) => cssPx(keyboard, 'var(--kb-unit)');
+
+/**
+ * Welche dieser Elemente zeigen Schrift oder Zeichen über ihren eigenen Rand hinaus (um mehr als `tol` Pixel)? Das Treffer-Element (`.kb-flash`)
+ * ragt mit Absicht in den Zwischenraum und zählt nicht.
+ */
+export const labelsOutside = (keys: Locator, tol: number) =>
+  keys.evaluateAll(
+    (els, tol) =>
+      els
+        .filter((el) => {
+          const box = el.getBoundingClientRect();
+          const range = document.createRange();
+          return [...el.childNodes]
+            .filter((n) => !(n instanceof Element && n.classList.contains('kb-flash')))
+            .flatMap((n) => (range.selectNode(n), [...range.getClientRects()]))
+            .some((t) => t.width > 0 && (t.left < box.left - tol || t.right > box.right + tol || t.top < box.top - tol || t.bottom > box.bottom + tol));
+        })
+        .map((el) => el.textContent),
+    tol,
+  );
+
+/** Bei der Mindestgröße des Bildes bleibt jede Beschriftung in ihrer Kappe (das Bild wird dafür kurz auf diese Größe gezwungen) */
+export async function expectLabelsInCapsAtMin(page: Page, what: string) {
+  const slot = page.locator('.desk-keyboard .kb-slot');
+  const unit = await cssPx(slot, 'var(--kb-min)');
+  const width = unit * (await cssPx(slot, 'calc(var(--kb-w) * 1px)'));
+  const height = unit * (await cssPx(slot, 'calc(var(--kb-h) * 1px)'));
+  const old = await slot.evaluate((slot: HTMLElement, { width, height }) => {
+    const old = slot.style.cssText;
+    slot.style.maxWidth = `${width}px`;
+    slot.style.height = `${height}px`; // Größen-Container: ohne Höhe wäre er 0 hoch
+    return old;
+  }, { width, height });
+  expect(await labelsOutside(slot.locator('.kb-key'), 0.5), `${what}: Beschriftungen ragen an der Mindestgröße aus der Kappe`).toEqual([]);
+  await slot.evaluate((slot: HTMLElement, old) => void (slot.style.cssText = old), old);
+}
+
+/**
+ * Die Kappen lassen auf beiden Tastaturen denselben Zwischenraum (`expected`, in Anteilen der Einheit) und reichen nie auf die Nachbartaste:
+ * gemessen zwischen den Tasten F und G.
+ */
+export async function expectKeyGap(page: Page, expected: number) {
+  const key = (text: string) => page.locator('.desk-keyboard .kb-key', { hasText: new RegExp(`^${text}$`) }).first();
+  const [f, g] = [(await key('f').boundingBox())!, (await key('g').boundingBox())!];
+  const unit = await kbUnit(page.locator('.desk-keyboard .keyboard'));
+  expect((g.x - f.x - f.width) / unit, 'Zwischenraum zwischen F und G').toBeCloseTo(expected, 2);
 }

@@ -59,7 +59,7 @@ export function cornerOf(layout: KeyboardLayout): Corner | undefined {
   const shape = layout.shape;
   if (!shape) return undefined;
   // Rechter und unterer Rand jeder Taste, gedrehte mit ihrem Umriss (gedreht wird um die Mitte)
-  const edges = [...layout.keys.map((k) => k.at as Place), ...shape.extras.map((x) => x.at)].map((at) => {
+  const edges = placesOf(layout).map((at) => {
     const [w, h, turn] = [KEY_SIZE * (at.w ?? 1), KEY_SIZE * (at.h ?? 1), ((at.rot ?? 0) * Math.PI) / 180];
     const [cos, sin] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
     return { right: at.x + w / 2 + (w * cos + h * sin) / 2, bottom: at.y + h / 2 + (w * sin + h * cos) / 2 };
@@ -73,5 +73,8 @@ export function cornerOf(layout: KeyboardLayout): Corner | undefined {
   return best && { x: round(best.x / KEY_SIZE), y: round(best.y / KEY_SIZE), w: round(best.w / KEY_SIZE), h: round(best.h / KEY_SIZE) };
 }
 
-/** Auf drei Stellen: die Zahlen gehen als Variablen ins CSS */
-const round = (n: number) => Math.round(n * 1000) / 1000;
+/** Die Plätze aller Tasten einer freien Form, mit oder ohne Zeichen */
+export const placesOf = (layout: KeyboardLayout): Place[] => [...layout.keys.map((k) => k.at as Place), ...(layout.shape?.extras.map((x) => x.at) ?? [])];
+
+/** Auf drei Stellen: die Zahlen gehen als Variablen ins CSS und als Koordinaten ins Gehäuse */
+export const round = (n: number) => Math.round(n * 1000) / 1000;

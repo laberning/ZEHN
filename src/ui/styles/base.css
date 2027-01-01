@@ -311,12 +311,6 @@ kbd.go {
     background: rgba(46, 230, 255, 0.12);
   }
 }
-@keyframes pulse {
-  50% {
-    box-shadow: 0 0 22px var(--finger);
-    transform: translateY(-1px);
-  }
-}
 @keyframes fade {
   to {
     opacity: 0;

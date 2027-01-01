@@ -103,15 +103,18 @@
 .kb-key.ringed::before {
   content: '';
   position: absolute;
-  inset: -3px;
+  /* knapp neben der Kappe, nie auf der Nachbartaste */
+  inset: calc(-1 * min(3px, var(--kb-space) * 0.45));
   padding: 2px;
-  border-radius: 9px;
+  border-radius: calc(var(--kb-unit, 46px) * 0.2);
+  /* offene Teile: hell genug für das Metall des Gehäuses */
+  --r0: #8593bd;
   background: conic-gradient(
-    var(--r1, #3b4670) 0 118deg,
+    var(--r1, var(--r0)) 0 118deg,
     transparent 118deg 120deg,
-    var(--r2, #3b4670) 120deg 238deg,
+    var(--r2, var(--r0)) 120deg 238deg,
     transparent 238deg 240deg,
-    var(--r3, #3b4670) 240deg 358deg,
+    var(--r3, var(--r0)) 240deg 358deg,
     transparent 358deg 360deg
   );
   mask:

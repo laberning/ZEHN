@@ -149,7 +149,7 @@
 }
 .desk-keyboard .kb-slot {
   margin-top: 8px;
-  --kb-edge: 0.0437; /* Rand 2 px, unten 8 px (die Tischkante) bei 46 px */
+  --kb-edge: 0.0437; /* unsichtbarer Rand 2 px, unten 8 px bei 46 px: Platz auf dem Tisch für den Schatten des Gehäuses */
   --kb-sole: 0.1741;
 }
 
@@ -186,12 +186,6 @@
   min-height: 0;
   margin-top: 0;
 }
-.desk-keyboard .keyboard {
-  background: linear-gradient(180deg, #232a3f, #161b2b);
-  border-color: #0b0f1c;
-  box-shadow: 0 16px 24px rgba(0, 0, 0, 0.55);
-}
-
 /* Wenig Höhe oder schmales Fenster (Tablet hochkant): Übungstext und Abstände kleiner, fließend nach Fensterhöhe
    und -breite; schmal bricht der Text sonst in viele hohe Zeilen um und schiebt die Tastatur aus dem Bild.
    Ab 760 px Höhe und 1100 px Breite bleibt alles wie am großen Monitor. */
@@ -202,9 +196,6 @@
   }
   .desk-keyboard .kb-slot {
     margin-top: 4px;
-  }
-  .desk-keyboard .keyboard {
-    box-shadow: 0 8px 14px rgba(0, 0, 0, 0.5);
   }
   .text {
     font-size: clamp(18px, min(3.4vh, 3.2vw), 30px);

@@ -56,7 +56,8 @@ interface Props extends FaceView {
 
 export function KeyCap({ cell: c, target, down, hit, box, ...view }: Props) {
   const face = keyFace(c, view);
-  const style: React.CSSProperties & Record<string, string | number> = box ? { ...box } : { flexGrow: widthOf(c), flexBasis: 0 };
+  // `--w`: Breite in Tasten, daraus rechnet `keyboard.css` den Platz in der Reihe (`flex-basis`)
+  const style: React.CSSProperties & Record<string, string | number> = box ? { ...box } : { flexGrow: widthOf(c), '--w': widthOf(c) };
   if (face.finger) style['--finger'] = FINGER_COLORS[face.finger];
   if (typeof face.tone === 'object') style.background = heatColor(face.tone.heat);
   const cls = [
@@ -83,6 +84,8 @@ export function KeyCap({ cell: c, target, down, hit, box, ...view }: Props) {
       {face.lock && <LockMark open={face.lock === 'open'} />}
       {label}
       {face.seal?.secured && <span className="kb-check">✓</span>}
+      {/* Treffer oder Fehler: ein eigenes Element, der Siegel-Ring belegt `::before` */}
+      {hit !== null && <span className="kb-flash" />}
     </div>
   );
 }
