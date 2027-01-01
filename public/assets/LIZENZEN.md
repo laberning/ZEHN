@@ -22,4 +22,6 @@ Die Kacheln in `props/` sind Ausschnitte aus LPC-Paketen auf OpenGameArt; Quelle
 - Gleis: „LPC Mine Carts and Tracks“ (Xenodora), CC-BY-SA 3.0
 - Konsolen: „LPC Sci Fi Megapack“ (Blue Moon Bear nach oparaskos, Jannax, Baŝto, Skorpio, Lanea Zimmerman (Sharm), bluecarrot16, Eliza Wyatt, William Thompson, Tuomo Untinen (Reemax)), CC-BY-SA 4.0
 
+`social-preview.png` (das Vorschaubild beim Teilen des Links) zeigt die Backstube des Spiels mit den oben genannten Broten und dem Ofen, vergrößert, abgedunkelt und mit dem Titelschild darüber; das ganze Bild steht deshalb unter CC-BY-SA 3.0.
+
 Wo ein Paket GPL als weitere Lizenz anbietet, nutzen wir es nicht unter GPL. Was wir an CC-BY-SA-Kacheln ändern (Zuschnitt, darübergezeichnete Aufschrift oder Kordel), steht wieder unter derselben Lizenz.

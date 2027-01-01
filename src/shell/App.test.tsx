@@ -29,7 +29,7 @@ describe('App', () => {
     await app.finishDialog();
     expect(screen.getByText(/Kalibrierung 1\/2/)).toBeInTheDocument();
     expect(screen.getByText('F – linker Zeigefinger')).toBeInTheDocument();
-  }, 15_000); // langer Ablauf durch viele Bildschirme: unter Last mit Coverage über 5 s
+  });
 
   it('ohne Profil führt jeder geschützte Bildschirm zur Profilauswahl', async () => {
     await renderApp(undefined, { profiles: [profile()], screen: { name: 'akte' } });

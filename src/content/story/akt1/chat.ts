@@ -306,6 +306,7 @@ export const CHAT_SCENES: StoryScene[] = [
         ],
       }),
       ada('Bereit für den Baron? Dann tipp es selbst. Finger auf die Hubbel, Augen auf den Schirm.', {
+        on: { corne: { keys: ['KeyF', 'KeyJ'] } },
         choices: [ans('ja', 'ja', 'ja', [kr('Du hast selbst im Chat geschrieben! A und Ö sitzen, beide kleinen Finger, und jetzt auch Wörter!')], { typed: 'ja' })],
       }),
       kr('Ada? … Sie backt mitten in der Nacht Vanillekipferl. Und hat die Tür zugemacht. Das macht sie nie.'),
@@ -320,7 +321,7 @@ export const CHAT_SCENES: StoryScene[] = [
     lines: [
       kr('Spur gefunden! Am Markt fehlen Buchstaben!', { object: { lessonId: 'm1-l5', at: 0 } }),
       ada('Er übt schon fürs F: Am Markt hat er sich G und H geholt. Linker Zeigefinger G, rechter H, zurück auf F und J.', { keys: ['KeyG', 'KeyH'] }),
-      ada('Kurz zur Mitte rutschen, dann zurück auf F und J!'),
+      ada('Kurz zur Mitte rutschen, dann zurück auf F und J!', { on: { corne: { keys: ['KeyF', 'KeyJ'] } } }),
       ada('Du weißt ja: Was du sicher tippst, kann er nicht behalten.'),
       kr('Jede Runde holt ein Stück Buchstabe zurück. Ich klebe mit!'),
     ],

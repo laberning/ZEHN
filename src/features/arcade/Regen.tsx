@@ -20,7 +20,7 @@ export function Regen() {
   const course = useGame((s) => s.rules.course);
   // Wortschatz des ganzen Kurses; regenItem nimmt nur Wörter aus sicheren Tasten
   const [words] = useState(() => allWords(course));
-  const { keys, learned, state: s, setState: setS, phase, start } = useArcadeRun((k, seed, now, level) => regenStart(k, words, seed, now, level), SOUND);
+  const { keys, learned, state: s, setState: setS, phase, start } = useArcadeRun((k, seed, now, level, groups) => regenStart(k, words, seed, now, level, groups), SOUND);
 
   useAnimationFrame(phase === 'play', (t) => setS((x) => regenTick(x, t)));
   const { capsLock } = useTypingInput(phase === 'play', (ch, t) => setS((x) => regenType(x, ch, t)));

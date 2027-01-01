@@ -9,6 +9,7 @@ import { HOW_KINDS, type HowShares } from '../domain/movement.ts';
 import { LATCH_NAMES, type LatchName } from '../domain/mastery.ts';
 import type { AgentDays, ArcadeRecord, Avatar, ExerciseKind, Gender, HistoryEntry, LessonProgress, Profile, Settings } from '../domain/profile.ts';
 import { dayKey } from '../domain/days.ts';
+import { isKeyboardId } from '../domain/keyboards.ts';
 import { createProfile } from '../domain/profile.ts';
 import { lessonMastery, updateLatches } from '../domain/progress.ts';
 import type { GameRules } from '../domain/rules.ts';
@@ -126,7 +127,7 @@ function historyOf(v: unknown): HistoryEntry[] {
 function settingsOf(v: unknown, d: Settings): Settings {
   const raw = obj<Record<string, unknown>>(v, {});
   const bool = (x: unknown, fallback: boolean) => (typeof x === 'boolean' ? x : fallback);
-  return { flow: bool(raw.flow, d.flow), sound: bool(raw.sound, d.sound), blind: bool(raw.blind, d.blind) };
+  return { flow: bool(raw.flow, d.flow), sound: bool(raw.sound, d.sound), blind: bool(raw.blind, d.blind), keyboardDetached: bool(raw.keyboardDetached, d.keyboardDetached) };
 }
 
 /** Story-Stand mit Typprüfung; was fehlt, bekommt den Startwert (Version 0 = noch nie abgeglichen) */
@@ -191,6 +192,8 @@ export function migrateProfile(raw: unknown, rules: GameRules = RULES, story: St
   const history = historyOf(raw.history);
   const migrated: Profile = {
     ...d,
+    // Alte Spielstände und unbekannte Werte: die normale Tastatur (der Startwert aus createProfile)
+    keyboard: isKeyboardId(raw.keyboard) ? raw.keyboard : d.keyboard,
     xp: num(raw.xp, d.xp),
     stats,
     // Alte Spielstände: Riegel, die heute offen sind, gelten als schon einmal offen

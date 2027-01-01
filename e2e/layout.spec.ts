@@ -1,159 +1,15 @@
-// Browser-Test 2 von 2 (Layout): Passt alles ohne Scrollen ins Fenster? Nur ein echter Browser kann Maße messen.
+// Browser-Tests (Layout): Passt alles ohne Scrollen ins Fenster? Nur ein echter Browser kann Maße messen.
 // Zielgrößen sind Fenster nach Abzug der Browserleiste: Tablets, kleine Laptops, große Monitore.
 // Handys sind kein Ziel, hier muss nur "sinnvoll" gelten: nichts Wichtiges ragt seitlich hinaus, Scrollen ist erlaubt.
+// Was am Tastaturbild hängt (normale Tastatur und Corne), prüft keyboard.spec.ts.
 
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { createProfile, finishDialog, loadBackup } from './helpers.ts';
-
-const TARGETS = [
-  { name: 'iPad quer', width: 1024, height: 650 },
-  { name: 'iPad hochkant', width: 768, height: 950 },
-  { name: 'Android-Tablet quer', width: 1280, height: 700 },
-  { name: 'Android-Tablet hochkant', width: 800, height: 1180 },
-  { name: 'kleiner Laptop, altes Tablet', width: 1024, height: 560 },
-  { name: 'Monitor 1280×900', width: 1280, height: 900 },
-  { name: 'Monitor 1920×1080', width: 1920, height: 1080 },
-];
-const PHONES = [
-  { name: 'Handy hochkant', width: 390, height: 750 },
-  { name: 'Handy quer', width: 844, height: 350 },
-];
-
-const TOL = 1; // Rundung
-/** Entwickler-Abkürzung (nur im Dev-Server, gegen den die Tests laufen): tippt den Rest der Runde fehlerfrei, mit 150 ms je Anschlag */
-const SKIP_KEY = 'F9';
-
-/** Warten, bis Ein- und Ausblendungen (endliche CSS-Animationen) fertig sind; das Blinken der Schreibmarke läuft weiter */
-async function settle(page: Page) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
-}
-
-/**
- * Die Runde in so hohem Tempo zu Ende tippen (F9: 400 Anschläge pro Minute), dass der nächste Text mit der Höchstlänge
- * von 400 Zeichen kommt. Danach wartet man auf die nächste Runde (Weiter-Knopf des Zwischenergebnisses).
- */
-async function skipRound(page: Page) {
-  await page.keyboard.press(SKIP_KEY);
-}
-
-/** Quer und niedrig: Seitenleiste links, Text und Tastatur rechts (Regel wie `@media` in typing.css) */
-const isSideLayout = (size: { width: number; height: number }) => size.height < 760 && size.width / size.height >= 5 / 4 && size.width >= 700;
-
-/** Liegt das Element ganz im Fenster? */
-async function expectInWindow(page: Page, el: Locator, what: string) {
-  const box = await el.boundingBox();
-  const win = page.viewportSize()!;
-  expect(box, `${what}: nicht sichtbar`).not.toBeNull();
-  expect(box!.x, `${what}: links hinaus`).toBeGreaterThanOrEqual(-TOL);
-  expect(box!.y, `${what}: oben hinaus`).toBeGreaterThanOrEqual(-TOL);
-  expect(box!.x + box!.width, `${what}: rechts hinaus`).toBeLessThanOrEqual(win.width + TOL);
-  expect(box!.y + box!.height, `${what}: unten hinaus`).toBeLessThanOrEqual(win.height + TOL);
-}
-
-async function expectNoScroll(page: Page, what: string, vertical = true) {
-  const { sh, sw, ih, iw } = await page.evaluate(() => ({
-    sh: document.documentElement.scrollHeight,
-    sw: document.documentElement.scrollWidth,
-    ih: window.innerHeight,
-    iw: window.innerWidth,
-  }));
-  expect(sw, `${what}: waagerechte Überbreite`).toBeLessThanOrEqual(iw);
-  if (vertical) expect(sh, `${what}: Seite scrollt`).toBeLessThanOrEqual(ih);
-}
-
-/** Schreibmarke samt ihrem 1-px-Rahmen und die nächste Zeile ganz im Textfeld (es rollt weich; darum abwarten, bis es steht) */
-async function expectCursorVisible(page: Page, what: string) {
-  await expect
-    .poll(
-      async () =>
-        page.evaluate(() => {
-          const box = document.querySelector<HTMLElement>('.text-scroll')!;
-          const cursor = document.querySelector<HTMLElement>('.cursor');
-          if (!cursor) return 'keine Schreibmarke';
-          const lineHeight = parseFloat(getComputedStyle(box).lineHeight);
-          const b = box.getBoundingClientRect();
-          const c = cursor.getBoundingClientRect();
-          const mid = (c.top + c.bottom) / 2;
-          if (mid < b.top || mid > b.bottom) return 'Schreibmarke außerhalb';
-          if (c.left - 1 < b.left - 0.5 || c.right + 1 > b.right + 0.5) return 'Rahmen der Schreibmarke seitlich abgeschnitten';
-          const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
-          return atEnd || mid + lineHeight / 2 + lineHeight <= b.bottom + 1 ? 'ok' : 'nächste Zeile abgeschnitten';
-        }),
-      { message: `${what}: Schreibmarke und nächste Zeile sichtbar`, timeout: 5000 },
-    )
-    .toBe('ok');
-}
-
-/** Wie viele ganze Zeilen zeigt das Textfeld? */
-async function visibleLines(page: Page) {
-  return page.locator('.text-scroll').evaluate((el) => Math.floor((el.clientHeight + 1) / parseFloat(getComputedStyle(el).lineHeight)));
-}
-
-/**
- * Die Tippphase passt ins Fenster: Kopf (Übung `.mission-top`, Einsatz `.exam-top`), Text, Hinweiszeile, Schreibmarke und die ganze
- * Tastatur liegen im Fenster, die Seite scrollt nicht; in der Seitenleiste (quer und niedrig) rollt auch sie nicht innen.
- */
-async function expectTypingFits(page: Page, what: string, head: string) {
-  const size = page.viewportSize()!;
-  await settle(page);
-  await expectInWindow(page, page.locator(head), `${what}: Kopf`);
-  if (await page.locator('.seal-bar').count()) await expectInWindow(page, page.locator('.seal-bar'), `${what}: Siegel-Leiste`);
-  await expectInWindow(page, page.locator('.text'), `${what}: Übungstext`);
-  await expectInWindow(page, page.locator('.monitor .hint'), `${what}: Hinweiszeile`);
-  await expectInWindow(page, page.locator('.desk-keyboard .keyboard'), `${what}: Tastatur`);
-  await expectInWindow(page, page.locator('.kb-key').last(), `${what}: letzte Taste`);
-  await expectCursorVisible(page, what);
-  await expectNoScroll(page, what);
-  if (isSideLayout(size)) {
-    const side = await page.locator('.screen-side').evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
-    expect(side.scroll, `${what}: die Seitenleiste rollt innen`).toBeLessThanOrEqual(side.client + TOL);
-  }
-}
-
-async function measureStory(page: Page, strict: boolean) {
-  const box = page.locator('.dialog-box');
-  if (strict) {
-    await expectInWindow(page, box, 'Gesprächsbox');
-    for (const actor of await page.locator('.actor canvas, .actor svg').all()) await expectInWindow(page, actor, 'Figur');
-    const foot = page.locator('.dialog-foot button');
-    if (await foot.isVisible()) await expectInWindow(page, foot, '„Weiter“');
-    for (const choice of await page.locator('.choice').all()) await expectInWindow(page, choice, 'Antwort');
-    await expectKeysShown(page);
-  }
-  await expectNoScroll(page, 'Bilderbuch', strict);
-}
-
-/**
- * Die kleine Tastatur einer Bilderbuch-Zeile (wenn die Zeile eine zeigt): ganz im Fenster und wirklich zu sehen, nicht vom Rand der
- * Gesprächsbox beschnitten (das Bild an drei Stellen ist die Tastatur selbst); steht sie über den Figuren, verdeckt sie keine.
- */
-async function expectKeysShown(page: Page) {
-  const keys = page.locator('.dialog-keys .keyboard');
-  if (!(await keys.isVisible())) return;
-  await expectInWindow(page, keys, 'Mini-Tastatur');
-  const seen = await keys.evaluate((kb) => {
-    const b = kb.getBoundingClientRect();
-    return [[0.5, 0.5], [0.2, 0.3], [0.8, 0.7]].every(([fx, fy]) => kb.contains(document.elementFromPoint(b.x + b.width * fx!, b.y + b.height * fy!)));
-  });
-  expect(seen, 'Mini-Tastatur: verdeckt oder beschnitten').toBe(true);
-  if (!(await page.locator('.dialog-keys.above-cast').count())) return;
-  const kb = (await keys.boundingBox())!;
-  for (const actor of await page.locator('.actor canvas, .actor svg').all()) {
-    const a = (await actor.boundingBox())!;
-    expect(a.y >= kb.y + kb.height - TOL || a.y + a.height <= kb.y + TOL || a.x >= kb.x + kb.width - TOL || a.x + a.width <= kb.x + TOL, 'Mini-Tastatur über den Figuren verdeckt eine').toBe(true);
-  }
-}
+import { expect, test, type Page } from '@playwright/test';
+import { PHONES, TARGETS, TOL, allowLongTest, backToHq, closeWelcome, createProfile, expectCursorVisible, expectInWindow, expectLongText, expectNoScroll, expectTypingFits, finishDialog, isSideLayout, loadBackup, measureStory, openBackup, openInternalChat, settle, skipRound, startLastExam, startLongRound, visibleLines } from './helpers.ts';
 
 for (const size of [...TARGETS, ...PHONES]) {
   const strict = TARGETS.includes(size);
   test(`Layout ${size.name} ${size.width}×${size.height}: Bilderbuch und Übung`, async ({ page }) => {
+    allowLongTest();
     await page.setViewportSize({ width: size.width, height: size.height });
 
     // Startseite ohne Akten: Überschrift, Krümels Zeile, Absatz und Chips bleiben in der Breite (scrollen nach unten darf sie)
@@ -216,11 +72,7 @@ for (const size of [...TARGETS, ...PHONES]) {
     await page.getByRole('button', { name: /Kalibrierung/ }).click();
     await finishDialog(page);
     await expect(page.locator('.text')).toBeVisible();
-    await skipRound(page);
-    await page.getByRole('button', { name: /Weiter/ }).click();
-    await expect(page.locator('.text')).toBeVisible();
-    const text = (await page.locator('.text').getAttribute('data-text')) ?? '';
-    expect(text.length, 'Text der Runde').toBeGreaterThanOrEqual(380);
+    const text = await startLongRound(page);
     await settle(page);
 
     const keyboard = page.locator('.desk-keyboard .keyboard');
@@ -235,12 +87,16 @@ for (const size of [...TARGETS, ...PHONES]) {
       const keyRects = () =>
         page.locator('.desk-keyboard .kb-key').evaluateAll((els) => els.map((el) => {
           const r = el.getBoundingClientRect(); // Breite, Höhe und Platz in der Reihe; die gedrückte Taste sinkt 2 px (Absicht), das zählt nicht
-          return [r.x, r.width, r.height].map((v) => v.toFixed(1)).join(); // auf Zehntel gerundet: die pulsierende Zieltaste schwankt im Bruchteil
+          return [r.x, r.width, r.height];
         }));
       const restRects = await keyRects();
       await page.keyboard.down('Shift');
       await expect(page.locator('.desk-keyboard .kb-key', { hasText: /^A$/ })).toBeVisible();
-      expect(await keyRects(), 'Tastatur mit gehaltener Umschalttaste').toEqual(restRects);
+      // je Maß höchstens 0,1 px Unterschied: die pulsierende Zieltaste schwankt im Bruchteil (bei Tasten mit Bruchteil-Höhe kippte ein Runden auf Zehntel)
+      const shiftRects = await keyRects();
+      expect(shiftRects.length, 'Tastatur mit gehaltener Umschalttaste: Zahl der Tasten').toBe(restRects.length);
+      const moved = shiftRects.flatMap((r, i) => (r.some((v, j) => Math.abs(v - restRects[i][j]) > 0.1) ? [`${i}: ${restRects[i].map((v) => v.toFixed(2))} → ${r.map((v) => v.toFixed(2))}`] : []));
+      expect(moved, 'Tastatur mit gehaltener Umschalttaste').toEqual([]);
       await expectInWindow(page, keyboard, 'Tastatur mit gehaltener Umschalttaste');
       await page.keyboard.up('Shift');
       await expect(page.locator('.desk-keyboard .kb-key', { hasText: /^a$/ })).toBeVisible();
@@ -251,13 +107,21 @@ for (const size of [...TARGETS, ...PHONES]) {
       if (isSideLayout(size)) {
         expect(bar.x + bar.width, 'Siegel-Leiste links vom Text').toBeLessThanOrEqual(box.x + TOL);
         if (size.height === 560) {
-          // 1024×560: höhere Tasten als die 31 px von früher, mindestens fünf Zeilen Text
+          // 1024×560: Das Bild folgt der schmaleren Spalte neben der Leiste (Tasten unter 46 px), der lange Text zeigt mindestens vier Zeilen
           const keyHeight = await page.locator('.kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
-          expect(keyHeight, 'Tastenhöhe').toBeGreaterThanOrEqual(36);
-          expect(await visibleLines(page), 'sichtbare Zeilen').toBeGreaterThanOrEqual(5);
+          expect(keyHeight, 'Tastenhöhe').toBeGreaterThanOrEqual(26);
+          expect(keyHeight, 'Tastenhöhe').toBeLessThanOrEqual(44);
+          expect(await visibleLines(page), 'sichtbare Zeilen').toBeGreaterThanOrEqual(4);
         }
       } else {
         expect(bar.y + bar.height, 'Siegel-Leiste über dem Text').toBeLessThanOrEqual(box.y + TOL);
+      }
+
+      // Große Fenster: Auch beim langen Text hat das Tastaturbild seine volle Größe (46 px, wie vor der Rechnung aus dem Platz), der Text drei Zeilen
+      if (size.width >= 1280 && size.height >= 900) {
+        const keyHeight = await page.locator('.desk-keyboard .kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
+        expect(keyHeight, 'Tastenhöhe auf großem Fenster').toBeCloseTo(46, 1);
+        expect(await visibleLines(page), 'sichtbare Zeilen auf großem Fenster').toBeGreaterThanOrEqual(3);
       }
 
       // Mitrollen: nach der Hälfte des Texts rollt das Feld mit (zeilenweise), Marke und nächste Zeile bleiben sichtbar
@@ -309,6 +173,51 @@ for (const size of [...TARGETS, ...PHONES]) {
   });
 }
 
+// Chat mit Story-Objekten (ZEHN intern nach dem Finale, der ganze Verlauf): Der Text eines Objekts (Bennos Tagebuch, Seiten aus dem Lieferbuch,
+// Fäden der Fallakte) bricht in der Karte um, die Karte liegt ganz in ihrer Blase, und der Verlauf rollt nicht waagerecht. Die Karte ist nicht breiter
+// als sonst (340 px), außer eine Zeile braucht mehr. Der Verlauf hängt nur von der Breite des Fensters ab: eine Größe je Breite.
+for (const size of [...TARGETS, ...PHONES].filter((s, i, all) => all.findIndex((t) => t.width === s.width) === i)) {
+  test(`Layout ${size.name} ${size.width}×${size.height}: Chat mit Story-Objekten`, async ({ page }) => {
+    allowLongTest();
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await openBackup(page, 'nach-finale.json');
+    await openInternalChat(page);
+    const log = page.locator('.chat-log');
+    await expect(page.locator('.chat-msg').first()).toBeVisible();
+    // alles laden: „Frühere Nachrichten“, bis der Knopf verschwindet
+    for (let i = 0; i < 30 && (await page.locator('.chat-earlier').count()); i++) await page.locator('.chat-earlier').click();
+    await settle(page);
+    const { overflow, spilled, stretched, objects } = await log.evaluate((el) => {
+      const objects = [...el.querySelectorAll<HTMLElement>('.story-object')];
+      const name = (o: HTMLElement) => (o.textContent ?? '').slice(0, 30);
+      const spilled = objects.filter((o) => {
+        const bubble = o.closest('.chat-bubble')!.getBoundingClientRect();
+        const r = o.getBoundingClientRect();
+        const wide = [...o.querySelectorAll<HTMLElement>('.so-lines p')].some((p) => p.scrollWidth > p.clientWidth + 1);
+        return r.left < bubble.left - 1 || r.right > bubble.right + 1 || wide;
+      });
+      // breiter als 340 px nur, wenn die längste Zeile (rechter Rand ihres Textes plus Innenabstand der Karte) es braucht; bricht eine Zeile um,
+      // füllt die Karte die Blase
+      const stretched = objects.filter((o) => {
+        const r = o.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(o).paddingRight) + parseFloat(getComputedStyle(o).borderRightWidth);
+        const lines = [...o.querySelectorAll<HTMLElement>('.so-lines p')].map((p) => {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          return [...range.getClientRects()];
+        });
+        if (lines.some((rects) => new Set(rects.map((line) => Math.round(line.top))).size > 1)) return false;
+        return r.width > Math.max(340, ...lines.flat().map((line) => line.right - r.left + pad)) + 1;
+      });
+      return { overflow: el.scrollWidth - el.clientWidth, spilled: spilled.map(name), stretched: stretched.map(name), objects: objects.length };
+    });
+    expect(objects, 'Story-Objekte im Chat').toBeGreaterThan(20);
+    expect(spilled, 'Objekt ragt aus Karte oder Blase').toEqual([]);
+    expect(stretched, 'Karte breiter als nötig').toEqual([]);
+    expect(overflow, 'Verlauf rollt waagerecht').toBeLessThanOrEqual(0);
+  });
+}
+
 // Blindflug: ohne Bildschirmtastatur bleibt der Rest im Fenster
 for (const size of [...TARGETS, ...PHONES]) {
   const strict = TARGETS.includes(size);
@@ -341,8 +250,7 @@ for (const size of [...TARGETS, ...PHONES]) {
   const strict = TARGETS.includes(size);
   test(`Layout ${size.name} ${size.width}×${size.height}: Agenten verwalten und Rückfrage`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await loadBackup(page, 'vor-schaltplan.json');
-    await closeWelcome(page);
+    await openBackup(page, 'vor-schaltplan.json');
     await page.getByRole('button', { name: 'Profil wechseln' }).click();
     await page.getByRole('button', { name: 'Agenten verwalten' }).click();
     await expect(page.getByRole('button', { name: 'Fertig' })).toBeVisible();
@@ -383,23 +291,15 @@ test('Große Fenster behalten die Werte des Monitors (1280×900, Grenze 1100×76
   // Grenze der Regeln für wenig Höhe und schmale Fenster: ab 760 px Höhe und 1100 px Breite wie am Monitor
   await page.setViewportSize({ width: 1100, height: 760 });
   expect(await text.evaluate((el) => getComputedStyle(el).fontSize)).toBe('30px');
-  expect(await page.locator('.kb-key').first().evaluate((el) => getComputedStyle(el).height)).toBe('46px');
+  // hier reicht der Platz nicht für alles: Das Bild gibt nach; Bild zwischen Mindest- und Höchstgröße (gemessen 40 px), mindestens zwei Zeilen Text (Schrift 30 px)
+  const keyHeight = await page.locator('.kb-key').first().evaluate((el) => parseFloat(getComputedStyle(el).height));
+  expect(keyHeight, 'Tastenhöhe bei 1100×760').toBeGreaterThanOrEqual(26);
+  expect(keyHeight, 'Tastenhöhe bei 1100×760').toBeLessThan(46);
+  expect(await visibleLines(page), 'sichtbare Zeilen bei 1100×760').toBeGreaterThanOrEqual(2);
   expect(await page.locator('.mission-screen').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('48px');
 });
 
 // ---- Gesicherte Akten (e2e/fixtures): Akt 4 bis 7, lange Texte in Tippstunde und Einsatz, vier Siegel, schmale Fenster ----
-
-/** HQ nach dem Laden einer alten Sicherung: Krümel begrüßt zurück (der Gruß gehört zur Breite des HQ); danach schließen */
-async function closeWelcome(page: Page) {
-  await page.getByRole('button', { name: 'Später' }).click();
-  await expect(page.locator('.kruemel-tip.welcome')).toHaveCount(0);
-}
-
-/** Zurück ins HQ (Knopf; Esc fängt beim Tippen der Text ab) */
-async function backToHq(page: Page) {
-  await page.locator('.back-btn').click();
-  await expect(page.locator('.screen.hq')).toBeVisible();
-}
 
 /** Runden eines Auftrags tippen (F9), bis die Nachbesprechung steht */
 async function playToDebrief(page: Page) {
@@ -413,38 +313,23 @@ async function playToDebrief(page: Page) {
   await expect(debrief).toBeVisible();
 }
 
-/** Der Einsatz des letzten Akts: Knopf im HQ, bis „Einsatz starten“ dasteht */
-async function startLastExam(page: Page) {
-  await page.locator('.mission.exam button').last().click();
-  // vor dem Einsatz läuft die Bilderbuch-Szene, die die Sicherung (nur per Szenario gespielt) noch nicht gesehen hat
-  await expect(page.getByRole('dialog').or(page.getByRole('button', { name: /Einsatz starten/ }))).toBeVisible();
-  if (await page.getByRole('dialog').isVisible()) await finishDialog(page);
-  await expect(page.getByRole('button', { name: /Einsatz starten/ })).toBeVisible();
-}
-
-for (const size of TARGETS.filter(isSideLayout)) {
+for (const size of TARGETS.filter((size) => isSideLayout(size))) {
   test(`Layout ${size.name} ${size.width}×${size.height}: lange Texte in Tippstunde und Einsatz (Akt 7), vier Siegel`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
 
     // Auftrag mit vier Siegeln („Der Schaltplan“): die Seitenleiste passt ohne inneres Scrollen
-    await loadBackup(page, 'vor-schaltplan.json');
-    await closeWelcome(page);
+    await openBackup(page, 'vor-schaltplan.json');
     await page.getByRole('button', { name: /Der Schaltplan/ }).click();
     await expect(page.locator('.seal-bar .seal')).toHaveCount(4);
     await expectTypingFits(page, 'vier Siegel (Aufwärmen)', '.mission-top');
-    await skipRound(page);
-    await page.getByRole('button', { name: /Weiter/ }).click();
-    await expect(page.locator('.text')).toBeVisible();
-    expect(((await page.locator('.text').getAttribute('data-text')) ?? '').length, 'Text der Runde').toBeGreaterThanOrEqual(380);
+    await startLongRound(page);
     await expect(page.locator('.seal-bar .seal')).toHaveCount(4);
     await expectTypingFits(page, 'vier Siegel, langer Text', '.mission-top');
 
     // nach dem Finale: Bennos Tippstunde (keine Siegel-Leiste, keine Seitenleiste) mit 400 Zeichen
-    await loadBackup(page, 'nach-finale.json');
-    await closeWelcome(page);
+    await openBackup(page, 'nach-finale.json');
     await page.getByRole('button', { name: /Bennos Tippstunde/ }).click();
-    await expect(page.locator('.text')).toBeVisible();
-    expect(((await page.locator('.text').getAttribute('data-text')) ?? '').length, 'Text der Tippstunde').toBeGreaterThanOrEqual(380);
+    await expectLongText(page, 'Text der Tippstunde');
     await expect(page.locator('.with-side')).toHaveCount(0);
     await expectTypingFits(page, 'Tippstunde', '.mission-top');
     await backToHq(page);
@@ -481,8 +366,7 @@ test('Schmale Fenster (390×750), Akt 7: HQ, Agentenakte, Auftrag mit Nachbespre
   expect(hint!.width, 'Krümels Hinweis').toBeGreaterThanOrEqual(160);
   await playToDebrief(page);
   await expectNoScroll(page, 'Nachbesprechung', false);
-  await loadBackup(page, 'nach-finale.json');
-  await closeWelcome(page);
+  await openBackup(page, 'nach-finale.json');
 
   // Einsatz von Akt 7: Kopf mit Baron, Titel, Ziel und Zeitbalken
   await startLastExam(page);
@@ -495,8 +379,7 @@ test('Schmale Fenster (390×750), Akt 7: HQ, Agentenakte, Auftrag mit Nachbespre
     expect(box.x + box.width, `Einsatz ${sel}: rechts hinaus`).toBeLessThanOrEqual(390 + TOL);
   }
   // nach dem Einsatz geht es nur über das HQ weiter; ein Neuladen bringt die Sicherung zurück
-  await loadBackup(page, 'nach-finale.json');
-  await closeWelcome(page);
+  await openBackup(page, 'nach-finale.json');
   await page.getByRole('button', { name: /Bennos Tippstunde/ }).click();
   await expect(page.locator('.text')).toBeVisible();
   await expectNoScroll(page, 'Tippstunde', false);

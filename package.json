@@ -18,6 +18,7 @@
     "lint": "eslint . --max-warnings 0",
     "assets:lpc": "node scripts/lpc/build.ts",
     "ids": "node scripts/ids/update.ts",
+    "keyboards:check": "node scripts/keyboards/check.ts",
     "e2e:fixture": "node scripts/e2e/fixtures.ts",
     "pictures:sheet": "node scripts/pictures/sheet.ts",
     "test:coverage": "vitest run --coverage",

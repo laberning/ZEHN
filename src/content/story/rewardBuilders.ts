@@ -15,10 +15,10 @@ export const cloth = (id: string) => CLOTH.find((c) => c.id === id)!;
 /**
  * Paket von Herrn Kringel zu einem Abzeichen: `says` ist sein Satz an der Tür, Name und Zettel kommen vom Garderobe-Teil.
  * Die Szenen-ID ist `badge-<Abzeichen>`, außer `opts.id` nennt eine andere (Drehbuch eines späteren Akts); `opts.intro`
- * ist eine Zeile Krümels davor,
+ * ist eine Zeile Krümels davor (ein Text oder eine Zeile `kr(…)`, die auch Fassungen für andere Tastaturen tragen kann),
  * `opts.note` ersetzt den Zettel des Teils (stillgelegte Pakete behalten ihren alten Zettel, wenn das Teil später eine neue Quelle bekam).
  */
-export function packageScene(badgeId: string, says: string, clothId: string, retired?: { since: number }, opts: { id?: string; intro?: string; note?: string } = {}): StoryScene {
+export function packageScene(badgeId: string, says: string, clothId: string, retired?: { since: number }, opts: { id?: string; intro?: string | Line; note?: string } = {}): StoryScene {
   const { name, description } = cloth(clothId);
   const note = opts.note ?? description;
   return {
@@ -28,7 +28,7 @@ export function packageScene(badgeId: string, says: string, clothId: string, ret
     trigger: { on: 'badge', badgeId },
     gives: [clothId],
     gift: true,
-    lines: [...(opts.intro ? [kr(opts.intro)] : []), kr(`Postbote Kringel: „${says}“`, { picture: 'paket' }), kr(`Im Paket: ${name}. Auf dem Zettel steht: „${note}“`, wardrobeChoices)],
+    lines: [...(opts.intro ? [typeof opts.intro === 'string' ? kr(opts.intro) : opts.intro] : []), kr(`Postbote Kringel: „${says}“`, { picture: 'paket' }), kr(`Im Paket: ${name}. Auf dem Zettel steht: „${note}“`, wardrobeChoices)],
   };
 }
 

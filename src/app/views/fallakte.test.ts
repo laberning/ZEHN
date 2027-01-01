@@ -8,8 +8,8 @@ import type { Fallakte } from '../../domain/book.ts';
 import type { StoryContent } from '../../domain/storyContent.ts';
 import { masteredModule, NO_BOOK, profile, TEST_FALLAKTE } from '../../test/factories.ts';
 import { RULES, STORY } from '../rules.ts';
-import { hqView } from './hq.ts';
 import { fallakteView } from './fallakte.ts';
+import { hqOf } from '../../test/views.ts';
 
 // kleines Bündel mit einer eigenen Fallakte: die Ansicht hängt nicht an den echten Texten
 const hit = (text: string, scene: string, choice: string) => ({ text, ifPicked: { scene, choice } });
@@ -32,11 +32,11 @@ describe('Fallakte', () => {
   const lessons = masteredModule(COURSE, 'm1');
 
   it('hqView: erst nach dem Einsatz da, „Neu“ bis zum ersten Öffnen', () => {
-    expect(hqView(profile({ lessons }), RULES, STORY).modules[0]).toMatchObject({ done: false, fallakteNew: false });
+    expect(hqOf(profile({ lessons }), RULES, STORY).modules[0]).toMatchObject({ done: false, fallakteNew: false });
     const passed = profile({ lessons, exams: { m1: { attempts: 1, outcome: 'passed' } } });
-    expect(hqView(passed, RULES, STORY).modules[0]).toMatchObject({ done: true, fallakteNew: true });
+    expect(hqOf(passed, RULES, STORY).modules[0]).toMatchObject({ done: true, fallakteNew: true });
     const seen = { ...passed, seen: [seenKey.fallakte('m1')] };
-    expect(hqView(seen, RULES, STORY).modules[0]).toMatchObject({ done: true, fallakteNew: false });
+    expect(hqOf(seen, RULES, STORY).modules[0]).toMatchObject({ done: true, fallakteNew: false });
   });
 
   it('fallakteView: Firewall gehalten oder wackelig, je nach Ergebnis des Einsatzes', () => {
@@ -115,7 +115,7 @@ describe('zerkratzte Fallakten (abgeleitet aus dem Story-Log)', () => {
   });
 
   it('hqView: der Knopf zeigt „zerkratzt“ nur für fertige Akte und nur zwischen den beiden Szenen', () => {
-    const view = (p: ReturnType<typeof passed>) => hqView(p, RULES, { ...STORY, fallaktenDamage: [DAMAGE] }).modules[0]!.fallakteScratched;
+    const view = (p: ReturnType<typeof passed>) => hqOf(p, RULES, { ...STORY, fallaktenDamage: [DAMAGE] }).modules[0]!.fallakteScratched;
     expect(view(passed())).toBe(false);
     expect(view(passed('schaden'))).toBe(true);
     expect(view(passed('schaden', 'heil'))).toBe(false);
@@ -127,6 +127,6 @@ describe('zerkratzte Fallakten (abgeleitet aus dem Story-Log)', () => {
     const p = passed('schaden');
     expect(fallakteView(p, { ...story, fallaktenDamage: [] }, 'm1').scratched).toBe(false);
     expect(fallakteView(p, SMALL, 'm1').scratched).toBe(false);
-    expect(hqView(p, RULES, STORY).modules[0]!.fallakteScratched).toBe(false);
+    expect(hqOf(p, RULES, STORY).modules[0]!.fallakteScratched).toBe(false);
   });
 });

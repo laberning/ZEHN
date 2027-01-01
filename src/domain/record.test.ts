@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { T0, TEST_COURSE, TEST_RULES, keyStat, mastered, profile, strokes } from '../test/factories.ts';
 import { awardBadges } from './badges.ts';
 import { findModule } from './course.ts';
+import { STANDARD } from './keyboard.ts';
+import { layoutOf } from './keyboards.ts';
+import { dominantHow } from './movement.ts';
 import { BACKDOOR_AFTER } from './exam.ts';
 import { averageApm, caseTrainingKeys, currentLessonId, examCanUseBackdoor, examTraining, isModuleDone, lessonMastery, lessonStatus, weakestKeys } from './progress.ts';
 import { recordArcade, recordExam, recordExercise, takeBackdoor } from './record.ts';
@@ -19,25 +22,33 @@ const fail = { passed: false, inTime: false, accuracyOk: true, progress: 0.8 };
 describe('Übungen auswerten', () => {
   it('ein Auftrag gilt erst nach genug Runden und sicheren Tasten als geschafft', () => {
     const scored = [...strokes('f', 12), ...strokes('j', 12)];
-    const r1 = recordExercise(profile(), { lessonId: 'a1', kind: 'exercise', result: good, scored, now: T0 }, TEST_RULES);
+    const r1 = recordExercise(profile(), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored, now: T0 }, TEST_RULES);
     expect(r1.profile.lessons.a1?.mastered).toBe(false);
     expect(r1.reward.newBadges).toContain('erster-auftrag');
-    const r2 = recordExercise(r1.profile, { lessonId: 'a1', kind: 'exercise', result: good, scored, now: T0 + 1000 }, TEST_RULES);
+    const r2 = recordExercise(r1.profile, { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored, now: T0 + 1000 }, TEST_RULES);
     expect(r2.reward.lessonJustMastered).toBe(true);
     expect(r2.profile.lessons.a1).toMatchObject({ exercises: 2, mastered: true });
     expect(currentLessonId(r2.profile, TEST_COURSE)).toBe('a2');
   });
 
+  it('die Bewegung eines Fehlgriffs liest die Tastatur des Agenten: 4 statt 7 ist auf der Corne eine Reihe daneben, auf der normalen nicht', () => {
+    const slips = Array.from({ length: 8 }, () => ({ expected: '4', correct: false, ms: null, typed: '7' }));
+    const how = (keyboard: 'standard' | 'corne') =>
+      dominantHow(recordExercise(profile({ keyboard }), { layout: layoutOf(profile({ keyboard }), null), lessonId: 'a1', kind: 'exercise', result: good, scored: slips, now: T0 }, TEST_RULES).profile.stats['4']);
+    expect(how('corne')).toBe('up'); // J und U, beide mit Zahlen
+    expect(how('standard')).not.toBe('up');
+  });
+
   it('Aufwärmen zählt nicht als Übungsrunde und gibt halbe EP', () => {
-    const full = recordExercise(profile(), { lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES);
-    const warm = recordExercise(profile(), { lessonId: 'a1', kind: 'warmup', result: good, scored: [], now: T0 }, TEST_RULES);
+    const full = recordExercise(profile(), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES);
+    const warm = recordExercise(profile(), { layout: STANDARD, lessonId: 'a1', kind: 'warmup', result: good, scored: [], now: T0 }, TEST_RULES);
     expect(warm.profile.lessons.a1?.exercises).toBe(0);
     expect(warm.reward.xp).toBeLessThan(full.reward.xp);
     expect(warm.reward.newRecord).toBe(false);
   });
 
   it('merkt Tempo-Rekord, Verlauf und Tastenprofil', () => {
-    const r = recordExercise(profile(), { lessonId: 'a1', kind: 'exercise', result: good, scored: strokes('f', 3), now: T0 }, TEST_RULES);
+    const r = recordExercise(profile(), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: strokes('f', 3), now: T0 }, TEST_RULES);
     expect(r.reward.newRecord).toBe(true);
     expect(r.profile.bestApm).toBe(80);
     expect(r.profile.history).toHaveLength(1);
@@ -49,8 +60,8 @@ describe('Übungen auswerten', () => {
   it('merkt sich offene Riegel; ein Fehler schließt sie nicht, ein deutlicher Abfall schon', () => {
     const sitting = { f: keyStat({ samples: 40, accuracy: 0.9, avgMs: 500 }), j: keyStat({ samples: 40, accuracy: 0.9, avgMs: 500 }) };
     const run = (p: ReturnType<typeof profile>, ch: string, n: number) =>
-      recordExercise(p, { lessonId: 'a1', kind: 'exercise', result: good, scored: strokes(ch, n, { correct: false }), now: T0 }, TEST_RULES).profile;
-    const p0 = recordExercise(profile({ stats: sitting }), { lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES).profile;
+      recordExercise(p, { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: strokes(ch, n, { correct: false }), now: T0 }, TEST_RULES).profile;
+    const p0 = recordExercise(profile({ stats: sitting }), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES).profile;
     expect(p0.latches.f).toEqual(['training', 'precision', 'tempo']);
     const p1 = run(p0, 'f', 1); // 0,9 -> 0,83: unter der Schwelle, aber über 0,8
     expect(p1.stats.f!.accuracy).toBeLessThan(0.9);
@@ -65,7 +76,7 @@ describe('Übungen auswerten', () => {
     const stats = { f: keyStat({ samples: 40, accuracy: 0.85, avgMs: 500 }), j: keyStat({ samples: 40, accuracy: 0.95, avgMs: 500 }) };
     const lessons = { a1: { exercises: 1, bestStars: 1 as const, mastered: false, best: 0 } };
     const last = (latches: Record<string, ('training' | 'precision' | 'tempo')[]>) =>
-      recordExercise(profile({ stats, latches, lessons }), { lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES).profile;
+      recordExercise(profile({ stats, latches, lessons }), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES).profile;
     // 85 % ohne Merker: Riegel waren zu, bleiben zu
     expect(last({}).lessons.a1!.mastered).toBe(false);
     // 85 % mit gemerktem Riegel: bleibt offen, Auftrag geschafft
@@ -78,7 +89,7 @@ describe('Übungen auswerten', () => {
     const almost = { f: keyStat({ samples: 40, accuracy: 0.88, avgMs: 500 }), j: keyStat({ samples: 40, accuracy: 0.95, avgMs: 500 }) };
     const lessons = { a1: { exercises: 1, bestStars: 1 as const, mastered: false, best: 0 } };
     const scored = [...strokes('f', 3), ...strokes('f', 1, { correct: false })]; // 88 % -> über 90 % -> ein Fehler: 83 %
-    const p = recordExercise(profile({ stats: almost, lessons }), { lessonId: 'a1', kind: 'exercise', result: good, scored, now: T0 }, TEST_RULES).profile;
+    const p = recordExercise(profile({ stats: almost, lessons }), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored, now: T0 }, TEST_RULES).profile;
     expect(p.stats.f!.accuracy).toBeLessThan(0.9);
     expect(p.latches.f).toContain('precision');
     expect(p.lessons.a1!.mastered).toBe(true);
@@ -86,7 +97,7 @@ describe('Übungen auswerten', () => {
   });
 
   it('Einsatz-Wertung merkt Riegel ebenfalls', () => {
-    const p = recordExam(profile(), { moduleId: 'a', result: good, evaluation: fail, scored: strokes('f', 40), now: T0 }, TEST_RULES).profile;
+    const p = recordExam(profile(), { layout: STANDARD, moduleId: 'a', result: good, evaluation: fail, scored: strokes('f', 40), now: T0 }, TEST_RULES).profile;
     expect(p.latches.f).toEqual(['training', 'precision', 'tempo']);
   });
 
@@ -150,7 +161,7 @@ describe('Belohnungen', () => {
     expect(nextRank(1e9, RANKS)).toBeNull();
     expect(() => rankFor(0, [])).toThrow();
     const p = profile({ xp: RANKS[1]!.minXp - 1 });
-    expect(recordExercise(p, { lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES).reward.rankUp?.title).toBe('Anwärter');
+    expect(recordExercise(p, { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: [], now: T0 }, TEST_RULES).reward.rankUp?.title).toBe('Anwärter');
   });
 
   it('rankProgress: Anteil des Wegs zum nächsten Rang, beim höchsten Rang voll', () => {
@@ -174,14 +185,14 @@ describe('Einsatz: Hintertür', () => {
     let p = profile({ lessons: mastered('a1', 'a2') });
     for (let i = 0; i < BACKDOOR_AFTER; i++) {
       expect(examCanUseBackdoor(p, 'a')).toBe(false);
-      p = recordExam(p, { moduleId: 'a', result: good, evaluation: fail, scored: [], now: T0 }, TEST_RULES).profile;
+      p = recordExam(p, { layout: STANDARD, moduleId: 'a', result: good, evaluation: fail, scored: [], now: T0 }, TEST_RULES).profile;
     }
     expect(examCanUseBackdoor(p, 'a')).toBe(true);
     p = takeBackdoor(p, 'a', T0, TEST_RULES);
     expect(p.exams.a?.outcome).toBe('backdoor');
     expect(isModuleDone(p, 'a')).toBe(true);
     expect(isModuleDone(p, 'b')).toBe(false);
-    const r = recordExam(p, { moduleId: 'a', result: good, evaluation: pass, scored: [], now: T0 }, TEST_RULES);
+    const r = recordExam(p, { layout: STANDARD, moduleId: 'a', result: good, evaluation: pass, scored: [], now: T0 }, TEST_RULES);
     expect(r.profile.exams.a?.outcome).toBe('passed');
     expect(r.reward.newBadges).toEqual(expect.arrayContaining(['ehrenkodex', 'null-fehler']));
     expect(r.profile.history.at(-1)).toMatchObject({ kind: 'exam', lessonId: 'a2' });

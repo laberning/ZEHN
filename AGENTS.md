@@ -1,6 +1,6 @@
 # AGENTS.md – Arbeitsregeln für ZEHN
 
-Diese Datei gilt für alle, die am Projekt arbeiten – Menschen und KI-Agenten. Sie hält fest, **wie** wir bauen, testen und dokumentieren. Hintergründe: [Architektur](docs/technik/architektur.md), [Tests](docs/technik/tests.md), [Grafik-Pipeline](docs/technik/assets.md), [Wegweiser durch den Code](docs/technik/wegweiser.md), [Pipeline](docs/technik/pipeline.md). Für Story-Texte: [Story-Regeln](docs/design/story-regeln.md).
+Diese Datei gilt für alle, die am Projekt arbeiten – Menschen und KI-Agenten. Sie hält fest, **wie** wir bauen, testen und dokumentieren. Hintergründe: [Architektur](docs/technik/architektur.md), [Tests](docs/technik/tests.md), [Grafik-Pipeline](docs/technik/assets.md), [Wegweiser durch den Code](docs/technik/wegweiser.md), [Tastaturen](docs/technik/tastaturen.md), [Pipeline](docs/technik/pipeline.md). Für Story-Texte: [Story-Regeln](docs/design/story-regeln.md).
 
 ## Projekt in einem Satz
 
@@ -22,9 +22,10 @@ npm test             # alle Unit- und Komponententests (~3 s)
 npm run test:watch   # Tests im Beobachtungsmodus
 npm run check        # Typprüfung + ESLint (0 Warnungen) + Tests mit Coverage-Schwellen (~10 s) – vor jedem Commit
 npm run test:coverage
-npm run e2e          # Playwright-Browser-Tests (Smoke und Layout, Chromium, nebeneinander, ~1 min) – nur vor Meilensteinen
+npm run e2e          # Playwright-Browser-Tests (vier Dateien: Smoke, Funk, Layout, Tastatur; Chromium, nebeneinander, ~1 min) – nur vor Meilensteinen
 npm run build
 npm run assets:lpc   # LPC-Grafiken neu erzeugen (nach Änderungen an scripts/lpc/parts.ts); danach Dev-Server neu starten
+npm run keyboards:check  # Kopien des Ordners share unter layouts/keynik/ prüfen (Prüfsummen des Ausweises, Lesen der drei JSON-Dateien); erzeugt nichts; das Register src/domain/layoutRegistry.ts sagt, welche das Spiel kennt
 npm run ids          # neue gespeicherte IDs (Szenen, Antworten, Dinge …) in src/content/knownIds.ts eintragen; entfernt nie etwas
 npm run pictures:sheet -- <ordner>  # Bogen aller eigenen Bilder (HTML + PNG) in einen Ordner außerhalb des Repositorys
 ```
@@ -38,17 +39,18 @@ Muster: **Functional Core, Imperative Shell** mit **Ports & Adapters**; die Scha
 | `src/domain/` | Regeln **und Abläufe** als reine Funktionen/Reducer | nur `domain/` |
 | `src/content/` | Spielinhalte als Daten (Kurs, Story, Abzeichen, Garderobe …) | `domain/` |
 | `src/app/` | Store-Fabrik mit Aktionen, Ports, Migration, Navigation, Ansichten je Bildschirm (`views/`) | `content/`, `domain/` |
-| `src/platform/` | Adapter: Dexie, Memory, Web Audio, Browser-Umgebung | `app/`, `domain/` |
+| `src/platform/` | Adapter: Dexie, Memory, Web Audio, Browser-Umgebung, WebHID (Tastatur meldet ihre Ebene, ADR-0010) | `app/`, `domain/` |
 | `src/ui/` | geteilte Komponenten, Hooks, LPC-Rendering, Styles, Store-Context | `app/`, `content/`, `domain/` |
 | `src/features/<name>/` | Bildschirm-Container + ihre Tests | `ui/`, `app/`, `content/`, `domain/` – **kein anderes Feature** |
 | `src/shell/` | App-Router (Bildschirm + Hintergrund) | alles außer `platform/` |
-| `src/main.tsx` | Composition Root: verdrahtet echte Adapter | `shell/`, `app/`, `platform/`, `ui/` |
+| `src/dev/` | nur Entwicklung: Adapter für den Tastatur-Emulator ([Emulator-Eingabe](docs/technik/emulator.md)), im gebauten Spiel nicht enthalten | `dev/`, `domain/` |
+| `src/main.tsx` | Composition Root: verdrahtet echte Adapter | `shell/`, `app/`, `platform/`, `ui/`; `dev/` nur dynamisch hinter `import.meta.env.DEV` |
 
 Verbote (prüft `src/architecture.test.ts` automatisch):
 
 - Kein `Date.now()`, `new Date()`, `Math.random()`, `performance.now()`, `crypto.*`, kein Dexie außerhalb von `platform/`. Zeit und Zufall kommen als **Werte** (`now`, `seed`) aus dem Store (`env`) in die reinen Funktionen. Gewollte Ortszeit: der Kalendertag der Agententage (`dayKey`), `formatDate` und Wochentag und Tageszeit der Story (`timeOf`, `domain/daytime.ts`).
 - `domain/`, `content/`, `app/` kennen keinen Browser (`window`, `document`, `navigator`, `globalThis`, `location`, `fetch`, Timer, Storage, IndexedDB, `AudioContext`).
-- Pakete nur nach Positivliste je Schicht (`PACKAGES` im Architektur-Test): `domain/`/`content/` keine, `app/` nur `zustand/vanilla`, `platform/` nur `dexie`, `ui/` `react` und `zustand`, `features/`/`shell/` nur `react`, `main.tsx` zusätzlich `react-dom/client` und `@fontsource/*`.
+- Pakete nur nach Positivliste je Schicht (`PACKAGES` im Architektur-Test): `domain/`/`content/`/`dev/` keine, `app/` nur `zustand/vanilla`, `platform/` nur `dexie`, `ui/` `react` und `zustand`, `features/`/`shell/` nur `react`, `main.tsx` zusätzlich `react-dom/client` und `@fontsource/*`.
 - Kein `getState()` in `features/` und `shell/`. Lesen mit `useGame(selector)`, handeln mit `useActions()` (`ui/app/game.ts`, liefert nur Aktionen).
 - `repo.save` nur in `app/store.ts`.
 - **Inhaltsregel:** `ui/`, `features/` und `shell/` holen aus `content/` nur Oberflächentexte (`texts/`, eine Datei je Thema), `arcadeGames.ts`, `codenames.ts`, `credits.ts` und das LPC-Manifest (Liste `CONTENT_FOR_SCREENS`; reine Typ-Importe sind frei; `story/acts.ts` gehört nicht dazu). `app/` holt echte Inhalte nur in `app/rules.ts` (außer `content/texts/`); Bilderbuch, Beschriftungen, Fallakten und Medaillen-Schwellen liegen in `StoryContent` bzw. `GameRules` und kommen über den Store.
@@ -81,7 +83,7 @@ Jede Regel steht an einer Stelle. Vor dem Hinzufügen von Code im [Wegweiser](do
 - Abläufe testet man über Reducer (Zeit als Wert) oder Store-Szenarien (`createGameStore` mit `memoryRepository`, `fixedEnv`, `soundRecorder`) – nicht im Browser.
 - **Keine Zeitraffer- oder Test-Hooks im Produktcode.** Spielhallen-Zeit wird im Test über die Schritt-Funktionen (`regenTick`, `tresorTick` mit `now`) vorgespult. Einzige Ausnahme: die Entwickler-Abkürzung `SKIP_KEY` (F9) in `useTypingInput` – nur hinter `import.meta.env.DEV`, im fertigen Spiel nicht enthalten.
 - Keine echten Wartezeiten (`waitForTimeout`) – Fake-Timer (`app.wait(ms)`).
-- Playwright nur für den Smoke-Test und den Layout-Test (`e2e/layout.spec.ts`: passt alles auf den Zielgrößen ohne Scrollen ins Fenster); nur ausnahmsweise ein weiterer Browser-Test, wenn etwas nur im echten Browser prüfbar ist (Canvas, echte Tastatur, IndexedDB-Verhalten).
+- Playwright nur für vier Browser-Tests: Smoke (`e2e/smoke.spec.ts`), Funk (`e2e/funk.spec.ts`), Layout (`e2e/layout.spec.ts`: passt alles auf den Zielgrößen ohne Scrollen ins Fenster) und Tastatur (`e2e/keyboard.spec.ts`); gemeinsame Hilfen in `e2e/helpers.ts`. Nur ausnahmsweise ein weiterer Browser-Test, wenn etwas nur im echten Browser prüfbar ist (Canvas, echte Tastatur, IndexedDB-Verhalten).
 - Lange Testläufe nicht mehrfach hintereinander starten; erst gezielt die betroffene Datei (`npx vitest run <pfad>`), dann einmal `npm run check`.
 - Inhaltstests (`src/content/`): `course.test.ts`, `story.test.ts`, `rewards.test.ts` gelten für alle Akte und lesen das Prüfprofil `check` des Bündels; `akt1.test.ts` nur für Besonderheiten von Akt 1. Gemeinsame Hilfen in `src/test/content.ts` (`ALL_ACTS`, `ALL_STORY`; `BUILT_ACTS` nur die Akte mit fertigen Szenen – ein Gerüst ohne Szenen wird für Briefing, Stufen, Fallakte und Szene nach dem Einsatz erst mit seinen Szenen geprüft; Einsatz-Bildschirm eines vorbereiteten Akts: `renderApp` mit `rules` (`ALL_COURSE`) und `story: ALL_STORY`). `knownIds.test.ts` verlangt, dass jede vorhandene ID in `knownIds.ts` steht (`npm run ids`).
 - Ein Bug → zuerst ein Test, der ihn zeigt, dann der Fix.
@@ -98,6 +100,7 @@ Jede Regel steht an einer Stelle. Vor dem Hinzufügen von Code im [Wegweiser](do
 - **Neues Spielhallen-Spiel:** Mechanik als reine Schritt-Funktionen in `domain/arcade/` (mit `events` und `over`), Name im Typ `ArcadeGame` (`domain/profile.ts`), Eintrag in `content/arcadeGames.ts` (mit `levelWord`, `cheer`; Medaillen-Schwellen in `ARCADE_MEDALS` derselben Datei, verdrahtet als `GameRules.arcade`; das Spiel meldet das zuletzt geschaffte Level über `levelsDone`), Bildschirm in `features/arcade/` mit `useArcadeRun` und `ArcadeFrame`, Zuordnung in `ARCADE` (`shell/App.tsx`), Liste in `rewards.test.ts` anpassen; Kern-Test mit vorgespulter Zeit + ein Komponententest.
 - **Neue Bilderbuch-Szene** (nur für große Momente): Zeilen in `book.ts` im Ordner des Akts (`content/story/akt1/`) mit den Helfern aus `builders.ts` (Antworten über `choices` mit `ans`, Hintergrund über `scene`, Tasten zeigen über `keys`), Verweis-Art (`StoryRef`) und Auflösung der Zeilen (`storyLines`) in `domain/book.ts` (liest aus dem Bündel `s.story`).
 - **Neues Bild** (Story-Bild, Gadget-Symbol): als Zeichen-Karte mit Palettennamen zeichnen (`fromPalette(rows, legende)`, `ui/pixel/pixelMap.ts`; Farben nur aus `ui/pixel/palette.ts`), in der Größe seiner Bildart (`Grid` mit `kind`: `gadget` 16×16, `evidence` 32×20, `object` 64×40, `panorama` 96×56; `ui/pixel/pictureKinds.ts`), eintragen in `PICTURES` (`ui/pictures/pictures.tsx`, mit `PictureId`) bzw. `ICONS` (`ui/components/gadgetIcons.ts`). `ui/pixel/pictures.test.ts` prüft jedes registrierte Bild (Größe, Palette, Rand, nur Rechtecke) ohne Ausnahme. Mit `npm run pictures:sheet` ansehen (Regeln in [Grafik](docs/design/grafik.md), „Eigene Bilder“).
+- **Tastatur:** neue Kopien, eine weitere Belegung oder Tastatur: [layouts/keynik/README.md](layouts/keynik/README.md).
 - **Neues Profilfeld:** Typ in `domain/profile.ts`, Standardwert in `createProfile` (ebenfalls `domain/profile.ts`), in `migrateProfile` übernehmen (mit Typprüfung; fehlt es, gilt der Startwert aus `createProfile`), Test in `app/store.test.ts` („alte Spielstände …“ bzw. „kaputte Spielstände …“).
 
 ## Vorgehen bei größeren Änderungen
@@ -140,8 +143,9 @@ Jede Regel steht an einer Stelle. Vor dem Hinzufügen von Code im [Wegweiser](do
 - **Keine Emoji in der Oberfläche** (fehlen ohne Emoji-Schrift). Erlaubt sind einfache Textzeichen wie ★ ♛ ▶ ↓ ● ○ ⏎ ◀; der Architektur-Test prüft alle Quellen außer `content/story/` (`src/test/emoji.ts`). Einzige Ausnahme ist der Agentenfunk (ADR-0006): Emoji nur im Text einer Chat-Zeile einer Figur, aus der Liste ihres Sprechers; Bilderbuch, Fallakte, Dinge, Abzeichen und alle Antworten des Kindes bleiben emoji-frei.
 - **Geschützte Leerzeichen:** In Quelltexten als Escape schreiben (`' '`), nie als echtes Zeichen – manche Editoren/Werkzeuge wandeln es um, ESLint meldet es dann.
 - **IDs** nur über `env.id()` (in Produktion `platform/id.ts`): `crypto.randomUUID` fehlt außerhalb von HTTPS/localhost.
-- **Generierte Dateien nicht von Hand ändern:** `src/content/lpc.generated.json`, `public/assets/lpc/`, `public/assets/CREDITS.csv`.
+- **Generierte Dateien nicht von Hand ändern:** `src/content/lpc.generated.json`, `public/assets/lpc/`, `public/assets/CREDITS.csv` (alle über `npm run assets:lpc`); die Dateien unter `layouts/keynik/` sind unveränderte Kopien des Projekts Keynik (siehe das README dort).
 - **Deutsches Tastaturlayout:** Eingaben über `KeyboardEvent.key`; Umlaute und AltGr beachten (`useTypingInput`). Bei Feststelltaste zählen Buchstaben nicht.
 - **Spielstände je Adresse:** `localhost` und IP-Adresse haben getrennte Datenbanken.
 - **Szenen-IDs sind Speicherformat:** Szenen, Antwort-IDs und Item-IDs stehen in Spielständen – nie umbenennen. Nicht mehr gebrauchte IDs werden ignoriert.
+- **WebHID nur auf Klick** (ADR-0010): `requestDevice` (der Dialog des Browsers) steht nur in `platform/webHid.ts` und wird nur aus einem Klick aufgerufen; der Architektur-Test prüft, dass er sonst nirgends vorkommt. Still wiederfinden geht über `getDevices` und das `connect`-Ereignis; der Klick läuft nur über `connectKeyboard` (Store) aus `KeyboardLink.tsx`, und „Trennen“ gilt (`settings.keyboardDetached`) bis zum nächsten Verbinden.
 - **Prozesse beenden:** nicht mit `pkill -f <muster>`, wenn das Muster in der eigenen Befehlszeile vorkommt.

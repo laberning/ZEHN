@@ -7,7 +7,8 @@ import type { ScoredKeystroke } from './keyStats.ts';
 import { missKind } from './movement.ts';
 import { roundReview } from './roundReview.ts';
 import { roundLabel } from '../content/texts/mission.ts';
-import { KRUEMEL_TIPS, ALL_KRUEMEL_TIPS, tipsFor } from '../content/texts/mission.ts';
+import { KRUEMEL_TIPS, ALL_KRUEMEL_TIPS, capsLockHint, numpadHint, tipsFor } from '../content/texts/mission.ts';
+import { KEYNIK_KEYBOARD } from '../test/keyboard.ts';
 
 const hit = (expected: string): ScoredKeystroke => ({ expected, correct: true, ms: 300 });
 const miss = (expected: string): ScoredKeystroke => ({ expected, correct: false, ms: null });
@@ -29,6 +30,11 @@ describe('roundReview', () => {
     expect(roundReview(STANDARD, [miss('K'), miss('L')])).toEqual({ kind: 'key', unit: SHIFT_LEFT, misses: 2 });
     expect(roundReview(STANDARD, [miss('A'), miss('S')])).toEqual({ kind: 'key', unit: SHIFT_RIGHT, misses: 2 });
     expect(roundReview(STANDARD, [miss('Ä'), miss('Ü')])).toEqual({ kind: 'key', unit: UMLAUTE_GROSS, misses: 2 });
+  });
+
+  it('Corne: Daumentasten (0, Leertaste) zählen zu keiner Hand; Ziffern zur Hand ihrer Taste', () => {
+    expect(roundReview(KEYNIK_KEYBOARD, [miss('a'), miss('0'), miss(' ')])).toBeNull();
+    expect(roundReview(KEYNIK_KEYBOARD, [miss('a'), miss('4'), miss(' ')])).toEqual({ kind: 'spread', misses: 3 });
   });
 
   it('drei Fehler über beide Hände ohne dominierende Taste: Streuung; über eine Hand: nichts', () => {
@@ -182,6 +188,41 @@ describe('Krümels Tipps nach Thema', () => {
     expect(tipsFor(STANDARD, ['f', '4'])).toBe(KRUEMEL_TIPS.digits);
     expect(tipsFor(STANDARD, ['f', '@'])).toBe(KRUEMEL_TIPS.altgr);
     expect(ALL_KRUEMEL_TIPS.length).toBeGreaterThan(10);
+  });
+
+  it('auf der Corne: Zahlen und Sonderzeichen haben eigene Tipps, die die Haltetaste nennen; Umschalt und alles andere bleiben', () => {
+    const numbers = tipsFor(KEYNIK_KEYBOARD, ['f', '4']);
+    const symbols = tipsFor(KEYNIK_KEYBOARD, ['f', '{']);
+    expect(numbers).not.toBe(KRUEMEL_TIPS.digits);
+    expect(numbers.every((t) => t.includes('„Zahlen“'))).toBe(true);
+    expect(numbers[0]).toContain('(linker Daumen)');
+    expect(symbols.every((t) => t.includes('„Symbole“'))).toBe(true);
+    expect(symbols[0]).toContain('(linker Daumen)');
+    expect(tipsFor(KEYNIK_KEYBOARD, ['f', '4', '{'])).toEqual(numbers); // Zahlen vor Sonderzeichen
+    expect(tipsFor(KEYNIK_KEYBOARD, ['f', SHIFT_RIGHT, '4'])).toBe(KRUEMEL_TIPS.shift);
+    for (const t of [...numbers, ...symbols]) expect(ALL_KRUEMEL_TIPS).toContain(t);
+  });
+
+  it('der Tipp zur Leertaste folgt der Tastatur: normal mit einem der Daumen, auf der Corne mit dem linken; die anderen allgemeinen Tipps bleiben', () => {
+    const space = (tips: readonly string[]) => tips.filter((t) => t.includes('Leertaste'));
+    expect(space(tipsFor(STANDARD, ['f', 'j']))).toEqual(['Tipp: Die Leertaste drückst du mit dem Daumen. Mit welchem? Egal – Hauptsache Daumen.']);
+    const corne = tipsFor(KEYNIK_KEYBOARD, ['f', 'j']);
+    expect(space(corne)).toEqual(['Tipp: Die Leertaste drückst du mit dem linken Daumen. Nur er kommt an sie heran.']);
+    const others = (tips: readonly string[]) => tips.filter((t) => !t.includes('Leertaste'));
+    expect(others(corne)).toEqual(others(KRUEMEL_TIPS.allgemein));
+    expect(ALL_KRUEMEL_TIPS).toContain(space(corne)[0]);
+  });
+
+  it('der Hinweis zur Feststelltaste passt zur Tastatur: links neben dem A, oder an einer anderen Tastatur', () => {
+    expect(capsLockHint(STANDARD)).toBe('Die Feststelltaste ist an – alles kommt in GROSSBUCHSTABEN. Drück einmal die Feststelltaste links neben dem A.');
+    expect(capsLockHint(KEYNIK_KEYBOARD)).toMatch(/^Die Feststelltaste ist an – alles kommt in GROSSBUCHSTABEN\. Deine Tastatur hat keine/);
+    expect(capsLockHint(KEYNIK_KEYBOARD)).not.toContain('neben dem A');
+  });
+
+  it('der Hinweis zum Ziffernblock passt zur Tastatur: oben über den Buchstaben, oder die Ebene Zahlen', () => {
+    expect(numpadHint(STANDARD)).toContain('oben über den Buchstaben');
+    expect(numpadHint(KEYNIK_KEYBOARD)).toContain('Ebene „Zahlen“');
+    expect(numpadHint(KEYNIK_KEYBOARD)).not.toContain('oben über den Buchstaben');
   });
 });
 

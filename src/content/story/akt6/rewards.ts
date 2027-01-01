@@ -5,7 +5,7 @@
 // Quelle der Texte: Drehbuch Akt 6 (liegt nicht im Repository), „Belohnungen in der Geschichte“. Die Zettel stehen in content/items.ts (NOTES) und sind emoji-frei.
 
 import type { StoryScene } from '../../../domain/scenes.ts';
-import { ada, jun, unb, wardrobeChoices } from '../builders.ts';
+import { ada, jun, kr, unb, wardrobeChoices } from '../builders.ts';
 import { cloth, gift, packageScene } from '../rewardBuilders.ts';
 
 export const REWARDS: StoryScene[] = [
@@ -21,6 +21,8 @@ export const REWARDS: StoryScene[] = [
   // Paket von Herrn Kringel zum Abzeichen (Krümel kündigt es an)
   packageScene('zahlen', 'Paket für {vorname}. Von der Backstube. Agent Kringel hat es gezählt. Dreimal.', 'socks', undefined, {
     id: 'a6-badge-zahlen',
-    intro: 'Zahlen gesichert! Alle zehn, von 1 bis 0. Beide Hände, einmal hoch. ⚡',
+    intro: kr('Zahlen gesichert! Alle zehn, von 1 bis 0. Beide Hände, einmal hoch. ⚡', {
+      on: { corne: { text: 'Zahlen gesichert! Alle zehn, von 1 bis 0. Links hält das Geheimfach auf, rechts tippt. ⚡' } },
+    }),
   }),
 ];

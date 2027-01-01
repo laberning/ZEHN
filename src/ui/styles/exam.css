@@ -145,35 +145,33 @@
   }
 }
 
-/* Quer und niedrig mit Seitenleiste (Anordnung in typing.css): Baron über dem Spruch, darunter Titel, Ziel, Zeitbalken, Firewall */
-@media (max-height: 759px) and (min-aspect-ratio: 5/4) and (min-width: 700px) {
-  .with-side .exam-top {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .with-side .exam-top.panel {
-    margin-top: 0;
-    padding: 8px 10px;
-  }
-  .with-side .villain {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .with-side .villain canvas,
-  .with-side .villain svg {
-    align-self: center;
-  }
-  .with-side .taunt {
-    max-width: none;
-  }
-  .with-side .firewall {
-    margin: 0;
-  }
-  .with-side > .center.panel,
-  .with-side > .countdown {
-    grid-column: 2;
-    align-self: start;
-  }
+/* Mit Seitenleiste (Anordnung in typing.css): Baron über dem Spruch, darunter Titel, Ziel, Zeitbalken, Firewall */
+.with-side .exam-top {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.with-side .exam-top.panel {
+  margin-top: 0;
+  padding: 8px 10px;
+}
+.with-side .villain {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.with-side .villain canvas,
+.with-side .villain svg {
+  align-self: center;
+}
+.with-side .taunt {
+  max-width: none;
+}
+.with-side .firewall {
+  margin: 0;
+}
+.with-side > .center.panel,
+.with-side > .countdown {
+  grid-column: 2;
+  align-self: start;
 }

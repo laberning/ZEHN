@@ -10,7 +10,9 @@ import type { StoryContent } from '../../domain/storyContent.ts';
 import { RULES, STORY } from '../../app/rules.ts';
 import { ALL_COURSE, ALL_STORY } from '../../test/content.ts';
 import { masteredModule, profile, REAL_BOOK, strokes } from '../../test/factories.ts';
+import { stubMedia } from '../../test/media.ts';
 import { currentText, renderApp } from '../../test/renderApp.tsx';
+import { SIDE_LOW } from '../../ui/hooks/useSideLayout.ts';
 import { STANDARD } from '../../domain/keyboard.ts';
 
 const all = masteredModule(COURSE, 'm1');
@@ -38,6 +40,7 @@ describe('Einsatz', () => {
   });
 
   it('bereit, Countdown und Tippen stehen in derselben Anordnung (Fensterhöhe, Seitenleiste); das Ergebnis ist eine normale Seite', async () => {
+    stubMedia([SIDE_LOW]); // quer und niedrig
     const app = await renderApp(undefined, { profiles: [profile({ lessons: all })], select: 'p1', screen: exam });
     const root = () => app.container.querySelector('.exam-screen');
     expect(root()).toHaveClass('typing-phase', 'with-side');
@@ -325,5 +328,23 @@ describe('Einsatz in Akt 7 (Sonderzeichen, vorbereitet)', () => {
     expect(text).toMatch(/[@€{}[\]\\~|]/);
     await app.type(text);
     expect(await screen.findByRole('heading', { name: m7.won })).toBeInTheDocument();
+  });
+
+  it('Corne: auch im Einsatz erscheint der Hinweis bei eingerasteten Zahlen und geht mit dem richtigen Anschlag; die normale Tastatur sieht ihn nie', async () => {
+    const HINT = 'Sind die Zahlen eingerastet? Tippe einmal die Taste „Zahlen“, dann schreibst du wieder Buchstaben.';
+    for (const keyboard of ['corne', 'standard'] as const) {
+      const app = await renderApp(undefined, { profiles: [profile({ lessons: all, keyboard })], select: 'p1', screen: exam });
+      await app.press('{Enter}');
+      await app.wait(COUNTDOWN_MS);
+      const expected = () => (app.container.querySelector('.ch.cursor')?.textContent ?? '').replace('\u00a0', ' ');
+      const hint = () => [...app.container.querySelectorAll('.warn')].map((e) => e.textContent).filter((t) => t?.includes('eingerastet'));
+      for (let i = 0; i < 80 && expected() !== 'j'; i++) await app.type(expected());
+      expect(expected()).toBe('j');
+      await app.type('444');
+      expect(hint(), keyboard).toEqual(keyboard === 'corne' ? [HINT] : []);
+      await app.type('j');
+      expect(hint()).toEqual([]);
+      app.unmount();
+    }
   });
 });

@@ -71,7 +71,7 @@ export const TRAINING_SCENES: StoryScene[] = [
     lines: [
       jun('PIT-UPDATE: Er tippt jetzt mit drei Fingern. Der dritte ist der Daumen, für die Leertaste. Stolz.'),
       jun('Er fragt, welcher Finger für das P ist. Ich: der rechte kleine. Er: „Der kann doch nichts.“ 😂'),
-      jun('Ich hab gesagt: Frag {vorname}. Der kleine Finger kann das P. Und das Ö. Und das Fragezeichen.'),
+      jun('Ich hab gesagt: Frag {vorname}. Der kleine Finger kann das P. Und das Ö. Und das Fragezeichen.', { on: { corne: { text: 'Ich hab gesagt: Frag {vorname}. Der kleine Finger kann das P. Und das Ö. Und sogar das Ä.' } } }),
     ],
   },
   {

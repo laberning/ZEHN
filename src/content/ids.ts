@@ -33,7 +33,7 @@ const unique = (ids: readonly string[]): string[] => [...new Set(ids)];
 
 /** Alle IDs, die in einem Spielstand stehen können (Akte im Spiel und globale Kataloge) */
 export function presentIds(): PresentIds {
-  const bookLines: Line[][] = ACTS.flatMap((a) => [a.book.prolog ?? [], ...[...Object.values(a.book.lessons), a.book.exam].flatMap((x) => Object.values(x).filter(isLines))]);
+  const bookLines: Line[][] = ACTS.flatMap((a) => [a.book.prolog ?? [], ...Object.values(a.book.handover ?? {}).filter(isLines), ...[...Object.values(a.book.lessons), a.book.exam].flatMap((x) => Object.values(x).filter(isLines))]);
   const answers: Record<string, string[]> = {};
   for (const s of SCENES) {
     const ids = unique(choiceIds(s.lines));

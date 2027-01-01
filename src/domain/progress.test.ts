@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { NUMBER_COURSE, SHIFT_COURSE, T0, TEST_COURSE, TEST_RULES, keyStat, mastered, profile, strokes } from '../test/factories.ts';
-import { SHIFT_RIGHT, learnKeys } from './keyboard.ts';
+import { SHIFT_RIGHT, STANDARD, learnKeys } from './keyboard.ts';
 import { findLesson, findModule, type Module, keysUpTo, lessonOrder, moduleKeys, allWords } from './course.ts';
 import { BACKDOOR_AFTER, NEW_EXAM, applyBackdoor, canUseBackdoor, evaluateExam, recordAttempt } from './exam.ts';
 import { begunLessonId, currentLessonId, examAttempted, examBegun, examDue, examNext, isExamUnlocked, activeLessonId, isLessonUnlocked, lessonMastery, safeKeys, masteredKeys, storyEnd, weakestKeys, examTraining, caseTrainingKeys, slippedOldKey } from './progress.ts';
@@ -88,7 +88,7 @@ describe('Fortschrittswert', () => {
   it('best steigt mit jeder Runde und sinkt nie', () => {
     let p = profile();
     const run = (ch: string, n: number, ms: number) => {
-      p = recordExercise(p, { lessonId: 'a1', kind: 'warmup', result: good, scored: strokes(ch, n, { ms }), now: T0 }, TEST_RULES).profile;
+      p = recordExercise(p, { layout: STANDARD, lessonId: 'a1', kind: 'warmup', result: good, scored: strokes(ch, n, { ms }), now: T0 }, TEST_RULES).profile;
       return p.lessons.a1!.best;
     };
     run('f', 10, 400);
@@ -106,7 +106,7 @@ describe('Fortschrittswert', () => {
     expect(objectPercent({ ...lp, mastered: true })).toBe(1);
     expect(objectPercent(undefined)).toBe(0);
     const stats = { f: stat(10), j: stat(10) };
-    const r = recordExercise(profile({ stats, lessons: { a1: { exercises: 1, bestStars: 1, mastered: false, best: 0.5 } } }), { lessonId: 'a1', kind: 'exercise', result: good, scored: strokes('f', 2), now: T0 }, TEST_RULES);
+    const r = recordExercise(profile({ stats, lessons: { a1: { exercises: 1, bestStars: 1, mastered: false, best: 0.5 } } }), { layout: STANDARD, lessonId: 'a1', kind: 'exercise', result: good, scored: strokes('f', 2), now: T0 }, TEST_RULES);
     expect(r.profile.lessons.a1).toMatchObject({ mastered: true, best: 1 });
   });
 });
@@ -135,7 +135,7 @@ describe('Einsatz', () => {
     expect([examBegun(fresh, 'a'), examAttempted(fresh, 'a')]).toEqual([false, false]);
     const introOnly = markSeen(fresh, seenKey.examIntro('a'));
     expect([examBegun(introOnly, 'a'), examAttempted(introOnly, 'a')]).toEqual([true, false]);
-    const played = recordExam(introOnly, { moduleId: 'a', result: good, evaluation: fail, scored: [], now: T0 }, TEST_RULES).profile;
+    const played = recordExam(introOnly, { layout: STANDARD, moduleId: 'a', result: good, evaluation: fail, scored: [], now: T0 }, TEST_RULES).profile;
     expect([examBegun(played, 'a'), examAttempted(played, 'a')]).toEqual([true, true]);
   });
 

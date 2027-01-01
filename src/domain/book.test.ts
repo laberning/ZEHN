@@ -1,7 +1,7 @@
 // Nachschlagen im Bilderbuch-Bündel: Verweise, Einsatz-Story, Beschriftung, Fallakte – mit einem Bündel aus zwei kleinen Akten.
 
 import { describe, expect, it } from 'vitest';
-import { examStory, fallakte, fallaktenScratched, moduleLabel, storyLines, type BookContent, type ExamStory, type Fallakte } from './book.ts';
+import { examStory, fallakte, fallaktenScratched, handoverLines, moduleLabel, storyLines, type BookContent, type ExamStory, type Fallakte } from './book.ts';
 import type { Line } from './dialog.ts';
 import { storyLog } from '../test/factories.ts';
 
@@ -24,18 +24,26 @@ const story: BookContent = {
 
 describe('Bilderbuch-Bündel', () => {
   it('storyLines: Prolog, Szenen je Auftrag über alle Akte, Einsatz-Story', () => {
-    expect(storyLines(story, { kind: 'prolog' })).toEqual([L('prolog')]);
-    expect(storyLines(story, { kind: 'briefing', lessonId: 'a-l1' })).toEqual([L('a-l1-briefing')]);
-    expect(storyLines(story, { kind: 'mastered', lessonId: 'b-l1' })).toEqual([L('b-l1-mastered')]);
-    expect(storyLines(story, { kind: 'examIntro', moduleId: 'b' })).toEqual([L('b-intro')]);
-    expect(storyLines(story, { kind: 'examSuccess', moduleId: 'a' })).toEqual([L('a-success')]);
-    expect(storyLines(story, { kind: 'examBackdoor', moduleId: 'a' })).toEqual([L('a-tuer')]);
+    expect(storyLines(story, { kind: 'prolog' }, 'standard')).toEqual([L('prolog')]);
+    expect(storyLines(story, { kind: 'briefing', lessonId: 'a-l1' }, 'standard')).toEqual([L('a-l1-briefing')]);
+    expect(storyLines(story, { kind: 'mastered', lessonId: 'b-l1' }, 'standard')).toEqual([L('b-l1-mastered')]);
+    expect(storyLines(story, { kind: 'examIntro', moduleId: 'b' }, 'standard')).toEqual([L('b-intro')]);
+    expect(storyLines(story, { kind: 'examSuccess', moduleId: 'a' }, 'standard')).toEqual([L('a-success')]);
+    expect(storyLines(story, { kind: 'examBackdoor', moduleId: 'a' }, 'standard')).toEqual([L('a-tuer')]);
+  });
+
+  it('Übergabe: nur für die Tastatur, die eine hat; „same“ und die normale Tastatur haben keine', () => {
+    const withHandover: BookContent = { ...story, book: { ...story.book, handover: { corne: [L('übergabe')] } } };
+    expect(storyLines(withHandover, { kind: 'handover' }, 'corne')).toEqual([L('übergabe')]);
+    expect(storyLines(withHandover, { kind: 'handover' }, 'standard')).toEqual([]);
+    expect(handoverLines({ ...story, book: { ...story.book, handover: { corne: 'same' } } }, 'corne')).toEqual([]);
+    expect(handoverLines(story, 'corne')).toEqual([]);
   });
 
   it('storyLines: Aufträge ohne Bilderbuch liefern nichts, ein Modul ohne Einsatz-Story wirft', () => {
-    expect(storyLines(story, { kind: 'mastered', lessonId: 'a-l1' })).toEqual([]);
-    expect(storyLines(story, { kind: 'briefing', lessonId: 'gibt-es-nicht' })).toEqual([]);
-    expect(() => storyLines(story, { kind: 'examIntro', moduleId: 'gibt-es-nicht' })).toThrow();
+    expect(storyLines(story, { kind: 'mastered', lessonId: 'a-l1' }, 'standard')).toEqual([]);
+    expect(storyLines(story, { kind: 'briefing', lessonId: 'gibt-es-nicht' }, 'standard')).toEqual([]);
+    expect(() => storyLines(story, { kind: 'examIntro', moduleId: 'gibt-es-nicht' }, 'standard')).toThrow();
   });
 
   it('examStory, moduleLabel, fallakte: je Modul; fehlt es, gibt es undefined (examStory wirft)', () => {

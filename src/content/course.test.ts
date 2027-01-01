@@ -4,10 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { allWords, findLesson, keysUpTo, lessonOrder, type Course } from '../domain/course.ts';
 import { createRng } from '../domain/rng.ts';
 import { MIN_WORDS_FOR_WORD_MODE, charWeights, generateText, isDigit, isPunctuation, isSpecial, usableWords } from '../domain/textGenerator.ts';
-import { KEYBOARDS, UMLAUTE_GROSS, charsOf, isShiftKey, learnKey, learnKeys, STANDARD } from '../domain/keyboard.ts';
+import { UMLAUTE_GROSS, charsOf, isShiftKey, learnKey, learnKeys, STANDARD } from '../domain/keyboard.ts';
 import { hasEmoji } from '../test/emoji.ts';
 import { NUMBER_COURSE, PUNCT_COURSE, SHIFT_COURSE, SPECIAL_COURSE } from '../test/factories.ts';
 import { ALL_ACTS, ALL_COURSE, ALL_LESSONS, ALL_SCENES, BUILT_ACTS } from '../test/content.ts';
+import { ALL_KEYBOARD_LAYOUTS } from '../domain/keyboards.ts';
 import { COURSE } from './course.ts';
 import { STORY } from '../app/rules.ts';
 import { examStory, moduleLabel } from '../domain/book.ts';
@@ -25,7 +26,7 @@ const NUMBER_LESSONS = NUMBER_COURSE.modules[3]!.lessons.map((l) => l.id);
 const SPECIAL_LESSONS = SPECIAL_COURSE.modules[4]!.lessons.map((l) => l.id);
 
 describe('Lehrplan', () => {
-  it.each(KEYBOARDS.map((k) => [k.id, k] as const))('jedes Zeichen des Kurses ist auf der Tastatur %s tippbar', (_id, layout) => {
+  it.each(ALL_KEYBOARD_LAYOUTS.map((k) => [k.id, k] as const))('jedes Zeichen des Kurses ist auf der Tastatur %s tippbar', (_id, layout) => {
     const chars = keysUpTo(ALL_COURSE, ALL_LESSONS.at(-1)!);
     for (const c of chars) expect(layout.isTypeable(c), c).toBe(true);
   });

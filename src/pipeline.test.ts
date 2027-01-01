@@ -1,5 +1,5 @@
 // Pipeline-Regeln prüfen: Workflow, Node-Version, Veröffentlichung (siehe docs/technik/pipeline.md, ADR-0007),
-// dazu die Issue-Vorlagen, die zu docs/spiel/rueckmeldung.md passen.
+// dazu die Vorschau beim Teilen des Links (index.html) und die Issue-Vorlagen, die zu docs/spiel/rueckmeldung.md passen.
 // Workflow und Vorlagen werden als Text gelesen und mit einfachen Mustern geprüft; es gibt keine YAML-Abhängigkeit.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,6 +34,34 @@ describe('Node-Version', () => {
 
   it('engines.node verlangt dieselbe Hauptversion', () => {
     expect(engines).toBe(`>=${nvmrc}`);
+  });
+});
+
+describe('Vorschau beim Teilen des Links (index.html)', () => {
+  const html = read('index.html');
+  const meta = (name: string): string | undefined => new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`).exec(html)?.[1];
+  /** Die Adresse des Spiels auf GitHub Pages, aus der des Repositorys */
+  const [, owner, repo] = /github\.com\/([^/]+)\/([^/]+?)\/?$/.exec(REPO_URL)!;
+  const site = `https://${owner}.github.io/${repo}/`;
+
+  it('nennt Seite, Titel und Beschreibung', () => {
+    expect(meta('og:url')).toBe(site);
+    expect(meta('og:title')).toBe(/<title>([^<]*)<\/title>/.exec(html)![1]);
+    expect(meta('og:description')).toBe(meta('description'));
+    expect(meta('description')).toMatch(/\S/);
+    expect(meta('og:type')).toBe('website');
+    expect(meta('twitter:card')).toBe('summary_large_image');
+  });
+
+  it('das Bild hat eine vollständige Adresse, liegt unter public/ und hat die genannten Maße', () => {
+    const url = meta('og:image')!;
+    expect(url.startsWith(site), url).toBe(true);
+    const png = readFileSync(resolve(ROOT, 'public', url.slice(site.length)));
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+    // Breite und Höhe stehen im ersten Block der PNG-Datei
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)].map(String)).toEqual([meta('og:image:width'), meta('og:image:height')]);
+    expect(meta('og:image:type')).toBe('image/png');
+    expect(meta('og:image:alt')).toMatch(/\S/);
   });
 });
 
@@ -91,6 +119,15 @@ describe('Workflow ci.yml', () => {
     expect(text).toContain('actions/upload-artifact@v');
     expect(text).toContain('playwright-report/');
     expect(text).toContain('test-results/');
+  });
+
+  it('prüft nach dem Bauen, dass dist/ den Adapter für den Tastatur-Emulator nicht enthält, vor dem Hochladen', () => {
+    const text = job('build');
+    const build = text.indexOf('run: npm run build');
+    const check = text.indexOf('run: REQUIRE_DIST=1 npx vitest run src/dev/emulatorInput.dist.test.ts');
+    expect(build).toBeGreaterThan(-1);
+    expect(check).toBeGreaterThan(build);
+    expect(text.indexOf('actions/upload-pages-artifact@v')).toBeGreaterThan(check);
   });
 
   it('lädt dist/ für Pages hoch', () => {

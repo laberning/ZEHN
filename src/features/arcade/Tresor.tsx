@@ -105,17 +105,19 @@ export function Tresor() {
     >
       <div className="tresor-arena">
         <Vault open={s.openUntil > s.now} step={s.cracked * 5 + s.typed} lamps={s.lamps} />
-        {phase === 'play' && (
-          <div className={`code ${s.shakeUntil > s.now ? 'shake' : ''}`} data-code={s.code}>
-            {Array.from(s.code, (ch, i) => (
-              <span key={i} className={i < s.typed ? 'ok' : i === s.typed ? 'next' : ''}>
-                {ch}
-              </span>
-            ))}
+        <div className="tresor-side">
+          {phase === 'play' && (
+            <div className={`code ${s.shakeUntil > s.now ? 'shake' : ''}`} data-code={s.code}>
+              {Array.from(s.code, (ch, i) => (
+                <span key={i} className={i < s.typed ? 'ok' : i === s.typed ? 'next' : ''}>
+                  {ch}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="timer">
+            <div style={{ width: `${(left / TRESOR_SECONDS) * 100}%` }} />
           </div>
-        )}
-        <div className="timer">
-          <div style={{ width: `${(left / TRESOR_SECONDS) * 100}%` }} />
         </div>
       </div>
     </ArcadeFrame>

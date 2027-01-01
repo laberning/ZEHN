@@ -1,12 +1,16 @@
 // Tastaturen als Daten (ADR-0009): Form (Tasten, Finger) und Belegung (Zeichen) getrennt, zusammengesetzt zu einer `KeyboardLayout`,
 // die ausdrücklich hineingereicht wird. Dazu die Lerneinheiten, die für alle Tastaturen gleich sind.
 
+import type { LayerLock } from './layerLock.ts';
+
 export type Finger =
   | 'lPinky'
   | 'lRing'
   | 'lMiddle'
   | 'lIndex'
   | 'thumb'
+  | 'lThumb'
+  | 'rThumb'
   | 'rIndex'
   | 'rMiddle'
   | 'rRing'
@@ -27,6 +31,16 @@ export interface PhysicalKey {
   bump?: boolean;
   /** Tottaste: erzeugt erst mit dem nächsten Zeichen eine Eingabe */
   dead?: boolean;
+  /** Zeichen auf den Ebenen mit Haltetaste (Kennung der Ebene → Zeichen); nur Tastaturen mit Ebenen */
+  layers?: Readonly<Record<string, string>>;
+  /** Was die Taste auf einer Ebene mit Haltetaste zeigt: ein Name oder auch ihr Zeichen dort (Kennung der Ebene → Text); durchlässige und leere Tasten fehlen */
+  layerNames?: Readonly<Record<string, string>>;
+  /** Die Ebenen (Kennung der Ebene), auf denen diese Taste ihre Ebene einrastet (`layerNames` nennt dort ihr Wort; das Bild setzt ein kleines offenes Schloss dazu) */
+  layerLocks?: readonly string[];
+  /** Freier Platz (nur Tastaturen mit freier Form) */
+  at?: Place;
+  /** Beschriftung einer Taste ohne Zeichen auf der Grundebene (Rücktaste, Pfeile) */
+  label?: string;
 }
 
 export const FINGER_LABELS: Record<Finger, string> = {
@@ -35,24 +49,38 @@ export const FINGER_LABELS: Record<Finger, string> = {
   lMiddle: 'linker Mittelfinger',
   lIndex: 'linker Zeigefinger',
   thumb: 'Daumen',
+  lThumb: 'linker Daumen',
+  rThumb: 'rechter Daumen',
   rIndex: 'rechter Zeigefinger',
   rMiddle: 'rechter Mittelfinger',
   rRing: 'rechter Ringfinger',
   rPinky: 'rechter kleiner Finger',
 };
 
+/** Die Daumen gehören zu keiner Hand im Sinne der Auswertung (die Leertaste liegt auf beiden Seiten); `lThumb` und `rThumb` nennen nur die Seite für Sätze */
 export function handOf(finger: Finger): Hand | 'both' {
-  if (finger === 'thumb') return 'both';
+  if (finger === 'thumb' || finger === 'lThumb' || finger === 'rThumb') return 'both';
   return finger.startsWith('l') ? 'left' : 'right';
 }
 
-/** Derselbe Finger der anderen Hand (linker kleiner Finger und rechter kleiner Finger …); der Daumen hat keinen Spiegel */
+/** Derselbe Finger der anderen Hand (linker kleiner Finger und rechter kleiner Finger …); `thumb` hat keinen Spiegel */
 export function mirrorFinger(finger: Finger): Finger | null {
   if (finger === 'thumb') return null;
+  if (finger === 'lThumb') return 'rThumb';
+  if (finger === 'rThumb') return 'lThumb';
   return (finger.startsWith('l') ? `r${finger.slice(1)}` : `l${finger.slice(1)}`) as Finger;
 }
 
 // ---------- Tastatur = Form + Belegung (ADR-0009) ----------
+
+/** Ein freier Platz in Spaltenabständen von links oben (ein Abstand = 1, die Taste ist `KEY_SIZE` breit): Ecke links oben, Drehung in Grad um die Mitte, Breite und Höhe in Tastenbreiten (fehlt: 1) */
+export interface Place {
+  x: number;
+  y: number;
+  rot?: number;
+  h?: number;
+  w?: number;
+}
 
 /** Eine Taste der Form: Platz (`KeyboardEvent.code`), Reihe, Finger, fühlbare Markierung. Welche Zeichen sie trägt, sagt die Belegung. */
 export interface BoardKey {
@@ -60,12 +88,53 @@ export interface BoardKey {
   row: PhysicalKey['row'];
   finger: Finger;
   bump?: boolean;
+  /** Freier Platz; nur bei Formen mit `shape` */
+  at?: Place;
+  /** Beschriftung, wenn die Taste auf der Grundebene kein Zeichen trägt */
+  label?: string;
 }
 
-/** Die Form einer Tastatur: ihre Tasten und je Finger die Grundstellungstaste (als `code`) */
+/** Eine Taste ohne Zeichen auf einer Form mit freien Plätzen (Tab, Strg, Umschalt …, auch die Haltetasten der Ebenen: ihr `code` ist der der Ebene) */
+export interface Extra {
+  code: string;
+  /** Aufschrift im Bild (`⏎`, „Tab“) */
+  label: string;
+  /** Wie die Taste in Sätzen heißt („Enter“): ruht ein Finger auf ihr, nennt `homeKeyOf` diesen Namen */
+  name: string;
+  at: Place;
+  /** Der Name der Taste je Ebene mit Haltetaste (Kennung der Ebene → Name); fehlt eine Ebene (durchlässige Taste), gilt `label` */
+  layerNames?: Readonly<Record<string, string>>;
+  /** Die Ebenen, auf denen die Taste ihre Ebene einrastet (wie `PhysicalKey.layerLocks`) */
+  layerLocks?: readonly string[];
+}
+
+/** Breite einer Taste einer freien Form in Spaltenabständen */
+export const KEY_SIZE = 0.93;
+
+/** Freie Anordnung: Maße des Bildes in Spaltenabständen und die Tasten ohne Zeichen */
+export interface Shape {
+  width: number;
+  height: number;
+  extras: readonly Extra[];
+  /** Zeichen des längsten Wortes ohne Trennstelle auf einer Taste ohne Zeichen (Beschriftungen und Namen der Ebenen); 0, wenn es keine gibt */
+  nameWord?: number;
+}
+
+/** Die Form einer Tastatur: ihre Tasten und je Finger die Grundstellungstaste (als `code`); eine freie Form nennt dazu `shape` und den Platz jeder Taste */
 export interface Board {
   keys: readonly BoardKey[];
-  home: Readonly<Record<Finger, string>>;
+  home: Readonly<Partial<Record<Finger, string>>>;
+  shape?: Shape;
+}
+
+/** Eine Ebene mit Haltetaste und ihre Zeichen (Kennung des Platzes → Zeichen) */
+export interface LayerChars {
+  layer: Layer;
+  chars: Readonly<Record<string, string>>;
+  /** Was jede Taste auf dieser Ebene zeigt, Zeichen wie Name (Kennung des Platzes → Text); durchlässige und leere Tasten fehlen */
+  names?: Readonly<Record<string, string>>;
+  /** Die Plätze, deren Taste auf dieser Ebene ihre Ebene einrastet (Kennung des Platzes) */
+  locks?: readonly string[];
 }
 
 /** Die Zeichen einer Taste in einer Belegung */
@@ -89,14 +158,14 @@ export interface Layer {
 
 export interface Keystroke {
   key: PhysicalKey;
-  /** Welche Shift-Taste gedrückt werden muss (immer die der Gegenhand). */
+  /** Welche Shift-Taste gedrückt werden muss: bei der normalen Tastatur immer die der Gegenhand, bei einer Belegung mit Griffen aus Daten die Taste, die der Griff nennt */
   shift?: Hand;
   altGr?: boolean;
   /** Welche Haltetaste (Ebene) zusätzlich gehalten wird; bei der normalen Tastatur leer */
   layer?: Layer;
 }
 
-export type KeyboardId = 'standard';
+export type KeyboardId = 'standard' | 'corne';
 
 /** Eine Tastatur: Form und Belegung zusammengesetzt; wird überall ausdrücklich hineingereicht */
 export interface KeyboardLayout {
@@ -105,21 +174,71 @@ export interface KeyboardLayout {
   /** Wie wird dieses Zeichen getippt? `undefined`, wenn es nicht direkt tippbar ist. */
   keystrokeFor(char: string): Keystroke | undefined;
   isTypeable(char: string): boolean;
-  /** Grundstellungstaste des Fingers (A S D F / J K L Ö, Daumen: Leertaste) – wohin er nach jedem Griff zurückkehrt; das Zeichen der Taste */
+  /** Freie Anordnung der Tasten; fehlt sie, zeichnet die Oberfläche die Reihen der normalen Tastatur */
+  shape?: Shape;
+  /** Grundstellungstaste des Fingers (A S D F / J K L Ö, Daumen: Leertaste) – wohin er nach jedem Griff zurückkehrt; das Zeichen der Taste, bei einer Taste ohne Zeichen (Enter) ihr Name */
   homeKeyOf(finger: Finger): string;
+  /**
+   * Zusatztasten zum Wählen von Antworten auf einer Tastatur mit Ebenen: die Zeichen der Grundebene auf den Plätzen von ↑ und ↓ der Pfeil-Ebene
+   * (Kleinbuchstaben); fehlt bei einer Tastatur ohne Ebenen
+   */
+  choiceKeys?: ChoiceKeys;
+  /** Ebenen, die sich einrasten lassen (Tastaturen mit Ebenen, aus den Daten der Belegung); fehlt bei einer Tastatur ohne einrastbare Ebenen */
+  locks?: readonly LayerLock[];
 }
 
-/** Setzt Form und Belegung zusammen; jede Taste der Form braucht einen Eintrag in der Belegung */
-export function createLayout(id: KeyboardId, board: Board, charmap: Charmap): KeyboardLayout {
+/** Die Zeichen der Grundebene, mit denen man Antworten bewegt: `up` hoch, `down` runter */
+export interface ChoiceKeys {
+  up: string;
+  down: string;
+}
+
+/** Ein Griff, wie ihn die Daten einer Belegung nennen: der Platz der Taste (`code`), mit der Umschalttaste dieser Hand (die Daten wählen sie), auf der Ebene, deren Haltetaste diesen `code` hat (fehlt: Grundebene) */
+export interface GripSpec {
+  code: string;
+  shift?: Hand;
+  layer?: string;
+}
+
+/** Was eine Tastatur mit Ebenen über Form und Belegung hinaus hat: die Ebenen mit ihren Zeichen, die Griffe (Zeichen → Griff, aus den Daten der Belegung), Zusatztasten und einrastbare Ebenen */
+export interface LayerExtras {
+  layers: readonly LayerChars[];
+  grips: ReadonlyMap<string, GripSpec>;
+  choiceKeys?: ChoiceKeys;
+  locks?: readonly LayerLock[];
+}
+
+/** Was die Ebenen über eine Taste sagen, ob mit Zeichen oder ohne: je Ebene, was sie zeigt, und wo sie ihre Ebene einrastet */
+function onLayers(layers: readonly LayerChars[], code: string): Pick<PhysicalKey, 'layerNames' | 'layerLocks'> {
+  const names = Object.fromEntries(layers.flatMap((l) => (l.names?.[code] === undefined ? [] : [[l.layer.code, l.names[code]!] as const])));
+  const locks = layers.filter((l) => l.locks?.includes(code)).map((l) => l.layer.code);
+  return { ...(Object.keys(names).length ? { layerNames: names } : {}), ...(locks.length ? { layerLocks: locks } : {}) };
+}
+
+/**
+ * Setzt Form und Belegung zusammen; jede Taste der Form braucht einen Eintrag in der Belegung. Eine Tastatur mit Ebenen nennt ihre Griffe selbst (`extras.grips`):
+ * Dann gelten nur diese und keine Rechnung über Umschalt und Alt Gr. Was die Ebenen zeigen, steht danach an den Tasten und an den Tasten ohne Zeichen (`shape`).
+ */
+export function createLayout(id: KeyboardId, board: Board, charmap: Charmap, extras?: LayerExtras): KeyboardLayout {
+  const { layers = [], grips, choiceKeys, locks = [] }: Partial<LayerExtras> = extras ?? {};
   const keys: PhysicalKey[] = board.keys.map((b) => {
     const chars = charmap[b.code];
     if (!chars) throw new Error(`createLayout(${id}): keine Belegung für ${b.code}`);
-    return { ...b, ...chars };
+    const written = Object.fromEntries(layers.flatMap((l) => (l.chars[b.code] === undefined ? [] : [[l.layer.code, l.chars[b.code]!] as const])));
+    return { ...b, ...chars, ...(Object.keys(written).length ? { layers: written } : {}), ...onLayers(layers, b.code) };
   });
+  const shape = board.shape && { ...board.shape, extras: board.shape.extras.map((x) => ({ ...x, ...onLayers(layers, x.code) })) };
   const byCode = new Map(keys.map((k) => [k.code, k]));
   const byChar = new Map<string, Keystroke>();
-  for (const key of keys) {
-    if (!key.dead) byChar.set(key.base, { key });
+  for (const [char, grip] of grips ?? []) {
+    const key = byCode.get(grip.code);
+    if (!key) throw new Error(`createLayout(${id}): der Griff für „${char}“ nennt die Taste ${grip.code}, die es nicht gibt`);
+    const layer = grip.layer === undefined ? undefined : layers.find((l) => l.layer.code === grip.layer)?.layer;
+    if (grip.layer !== undefined && !layer) throw new Error(`createLayout(${id}): der Griff für „${char}“ nennt die Ebene ${grip.layer}, die es nicht gibt`);
+    byChar.set(char, { key, ...(grip.shift ? { shift: grip.shift } : {}), ...(layer ? { layer } : {}) });
+  }
+  for (const key of grips ? [] : keys) {
+    if (!key.dead && key.base) byChar.set(key.base, { key });
     if (key.shift && !key.dead) {
       const hand = handOf(key.finger);
       byChar.set(key.shift, { key, shift: hand === 'left' ? 'right' : 'left' });
@@ -127,16 +246,22 @@ export function createLayout(id: KeyboardId, board: Board, charmap: Charmap): Ke
     if (key.altGr) byChar.set(key.altGr, { key, altGr: true });
   }
   const home = (finger: Finger): string => {
-    const key = byCode.get(board.home[finger]);
-    if (!key) throw new Error(`createLayout(${id}): Grundstellungstaste ${board.home[finger]} fehlt`);
-    return key.base;
+    const code = board.home[finger];
+    const key = code === undefined ? undefined : byCode.get(code);
+    // Eine Grundstellungstaste ohne Zeichen (etwa Enter auf dem rechten Daumen) nennt ihren Namen
+    const extra = code === undefined ? undefined : board.shape?.extras.find((e) => e.code === code);
+    if (!key && !extra) throw new Error(`createLayout(${id}): Grundstellungstaste für ${finger} fehlt`);
+    return key ? key.base : extra!.name;
   };
   return {
     id,
     keys,
+    ...(shape ? { shape } : {}),
     keystrokeFor: (char) => byChar.get(char),
     isTypeable: (char) => byChar.has(char),
     homeKeyOf: home,
+    ...(choiceKeys ? { choiceKeys } : {}),
+    ...(locks.length ? { locks } : {}),
   };
 }
 
@@ -270,9 +395,6 @@ export const GERMAN: Charmap = {
 /** Die normale Tastatur: ihre Form mit der deutschen Belegung */
 export const STANDARD: KeyboardLayout = createLayout('standard', BOARD_STANDARD, GERMAN);
 
-/** Alle eingebauten Tastaturen (ein Test prüft die Bedingung des Kurses an jeder) */
-export const KEYBOARDS: readonly KeyboardLayout[] = [STANDARD];
-
 // ---------- Lerneinheiten ----------
 // Gezählt, gesiegelt und gewichtet wird eine Lerneinheit: Ein Großbuchstabe A–Z gehört zur Umschalttaste seiner Hand
 // (die Hand, die ihn nicht tippt), die großen Umlaute Ä Ö Ü bilden zusammen eine Lerneinheit (alle drei mit der linken Umschalttaste),
@@ -285,6 +407,18 @@ export const SHIFT_LEFT = 'shift-left';
 export const SHIFT_RIGHT = 'shift-right';
 /** Die großen Umlaute Ä Ö Ü als eine Lerneinheit (ein gemeinsames Siegel, Ring auf den drei Tasten) */
 export const UMLAUTE_GROSS = 'umlaute-gross';
+
+/** Die Umschalttaste jeder Hand als Taste (`KeyboardEvent.code`) */
+export const SHIFT_CODE: Readonly<Record<Hand, string>> = { left: 'ShiftLeft', right: 'ShiftRight' };
+
+/** Welche Hand hält diese Taste als Umschalttaste? `null` für jede andere Taste */
+export const shiftHandOf = (code: string): Hand | null => (code === SHIFT_CODE.left ? 'left' : code === SHIFT_CODE.right ? 'right' : null);
+
+/** Die Lerneinheit der Umschalttaste auf diesem Platz; `undefined` für jede andere Taste */
+export function shiftUnitOf(code: string): string | undefined {
+  const hand = shiftHandOf(code);
+  return hand === null ? undefined : hand === 'left' ? SHIFT_LEFT : SHIFT_RIGHT;
+}
 
 /** Ist das eine Umschalttaste als Lerneinheit? */
 export const isShiftKey = (unit: string): boolean => unit === SHIFT_LEFT || unit === SHIFT_RIGHT;

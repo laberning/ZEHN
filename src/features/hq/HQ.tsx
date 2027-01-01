@@ -23,6 +23,7 @@ import { KruemelSays } from '../../ui/components/KruemelSays.tsx';
 import { LockIcon } from '../../ui/pixel/Pixel.tsx';
 import { Meter, Stars, XpBar } from '../../ui/components/common.tsx';
 import { useKey } from '../../ui/hooks/useKey.ts';
+import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { useKruemelTip } from '../../ui/hooks/useKruemelTip.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
 
@@ -35,7 +36,7 @@ export function HQ() {
   const tip = useKruemelTip();
   const story = useGame((s) => s.story);
   const welcome = useGame((s) => s.welcome);
-  const view = hqView(p, rules, story, time);
+  const view = hqView(p, rules, story, useKeyboardLayout(), time);
   const hasBrille = ownedItems(p, story).has(BLIND_GADGET);
 
   // Enter startet den aktuellen Auftrag (oder den Einsatz, wenn er dran ist)

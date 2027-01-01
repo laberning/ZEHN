@@ -74,6 +74,32 @@ describe('Agentenfunk', () => {
     expect(app.store.getState().current?.story.picks).toEqual({ t1: ['b'] });
   });
 
+  it('normale Tastatur: gleicher Hinweis, I und K tun nichts', async () => {
+    const app = await renderApp(undefined, { profiles: [logged('t1')], select: 'p1', screen: play('t1'), story });
+    await app.press('{Enter}');
+    await app.press('{Enter}');
+    await app.wait(500);
+    expect(screen.getByText('Zahl drücken – oder mit ↑ ↓ wählen und Enter')).toBeInTheDocument();
+    await app.user.keyboard('k');
+    expect(screen.getByRole('button', { name: /Gern/ })).toHaveClass('picked');
+  });
+
+  it('Corne: I und K bewegen die Markierung, Enter wählt, der Hinweis nennt sie', async () => {
+    const p = profile({ keyboard: 'corne', story: storyLog(['t1']) });
+    const app = await renderApp(undefined, { profiles: [p], select: 'p1', screen: play('t1'), story });
+    await app.press('{Enter}');
+    await app.press('{Enter}');
+    await app.wait(500);
+    expect(screen.getByText('Mit I und K wählen, dann Enter ⏎')).toBeInTheDocument();
+    await app.user.keyboard('k');
+    expect(screen.getByRole('button', { name: /Lieber nicht/ })).toHaveClass('picked');
+    await app.user.keyboard('i');
+    await app.user.keyboard('k');
+    await app.press('{Enter}');
+    expect(chatLog().getByText('Lieber nicht, danke.')).toBeInTheDocument();
+    expect(app.store.getState().current?.story.picks).toEqual({ t1: ['b'] });
+  });
+
   it('erscheinen Antworten, zählt ein schnelles Enter nicht als Wahl', async () => {
     const app = await renderApp(undefined, { profiles: [logged('t1')], select: 'p1', screen: play('t1'), story });
     await app.press('{Enter}');
@@ -206,6 +232,25 @@ describe('Agentenfunk', () => {
     expect(chatLog().getByText('ja')).toBeInTheDocument();
     await app.finishChat();
     expect(chatLog().getByText('Du hast selbst geschrieben!')).toBeInTheDocument();
+  });
+
+  it('Corne: in einer selbst getippten Antwort tippen I und K ganz normal und bewegen nichts', async () => {
+    const typedScene: StoryScene = {
+      id: 'tk',
+      chat: 'intern',
+      trigger: { on: 'mastered', lessonId: 'm1-l4' },
+      lines: [{ speaker: 'ada', text: 'Bereit?', choices: [{ id: 'kiki', label: 'kiki', text: 'kiki', typed: 'kiki' }] }],
+    };
+    const p = profile({ keyboard: 'corne', story: storyLog(['tk']) });
+    const app = await renderApp(undefined, { profiles: [p], select: 'p1', screen: play('tk'), story: { version: 1, objects: [], items: [], cases: [], ...REAL_BOOK, scenes: [typedScene] } });
+    await app.press('{Enter}');
+    expect(app.container.querySelector('.typed-answer')).not.toBeNull();
+    await app.type('kiki');
+    expect(app.container.querySelectorAll('.typed-answer .ch.correct')).toHaveLength(4);
+    expect(app.container.querySelector('.typed-answer .miss')).toBeNull();
+    expect(app.store.getState().current?.story.picks).toEqual({});
+    await app.press('{Enter}');
+    expect(app.store.getState().current?.story.picks).toEqual({ tk: ['kiki'] });
   });
 
   it('eine neue Nachricht und „tippt …“ zeichnen den Verlauf nicht neu (Verlauf und Platzhalter bleiben stabil)', async () => {

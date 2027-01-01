@@ -17,6 +17,7 @@ import { TypingPanel } from '../../ui/components/TypingPanel.tsx';
 import { BackButton, RewardSummary, Stars } from '../../ui/components/common.tsx';
 import { useKey } from '../../ui/hooks/useKey.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
+import { useSideLayout } from '../../ui/hooks/useSideLayout.ts';
 import { useInterval } from '../../ui/hooks/useTimer.ts';
 import { useTypingInput } from '../../ui/hooks/useTypingInput.ts';
 
@@ -32,7 +33,12 @@ export function Exam({ moduleId }: { moduleId: string }) {
 
   useInterval(s.phase === 'countdown', COUNTDOWN_STEP_MS, (now) => dispatch({ type: 'countdown', now }));
   useInterval(s.phase === 'run', TICK_MS, (now) => dispatch({ type: 'tick', now }));
-  const { capsLock, numpad } = useTypingInput(s.phase === 'run', (ch, now) => dispatch({ type: 'key', ch, now }), s.typing.text.slice(s.typing.position));
+  const { capsLock, numpad } = useTypingInput(
+    s.phase === 'run',
+    (ch, now) => dispatch({ type: 'key', ch, now }),
+    s.typing.text.slice(s.typing.position),
+    (ch) => dispatch({ type: 'discarded', ch }),
+  );
 
   const segments = firewallSegments(s.typing.text, s.typing.position);
   useEffect(() => {
@@ -58,10 +64,11 @@ export function Exam({ moduleId }: { moduleId: string }) {
   const pctTime = timeLeftMs(s) / s.durationMs;
   // Tippphase des Einsatzes (bereit, Countdown, Tippen): Bildschirm in Fensterhöhe, auf quer-niedrigen Fenstern mit Seitenleiste; das Ergebnis ist eine normale Seite
   const typingPhase = s.phase !== 'result';
+  const side = useSideLayout(0); // der Einsatz hat keine Siegel: nur quer und niedrig
   const taunt = s.phase === 'run' ? tauntFor(s.errors, story.taunts) : story.ready;
 
   return (
-    <div className={`screen exam-screen${typingPhase ? ' typing-phase with-side' : ''}`}>
+    <div className={`screen exam-screen${typingPhase ? ' typing-phase' : ''}${typingPhase && side ? ' with-side' : ''}`}>
       <div className="screen-side">
         {s.phase !== 'run' && s.phase !== 'countdown' && !passed && <BackButton />}
         <div className="exam-top panel">

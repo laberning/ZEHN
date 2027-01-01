@@ -60,6 +60,7 @@ export function storyOf(acts: readonly ActContent[]): StoryContent {
     cases: [...acts.flatMap((a) => a.cases), ...TRAINING.cases],
     book: {
       prolog: acts[0]?.book.prolog ?? [],
+      ...(acts[0]?.book.handover ? { handover: acts[0].book.handover } : {}),
       lessons: Object.assign({}, ...acts.map((a) => a.book.lessons)),
       exams: byModule((a) => a.book.exam),
     },

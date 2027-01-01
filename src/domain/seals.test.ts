@@ -183,7 +183,7 @@ describe('Live-Siegel in der Runde', () => {
         const s = type(missionStart(STANDARD, rounds, startTyping(text), p.stats, p.latches), typed);
         expect(s.phase).toBe('saving');
         const live = liveSeals(s, lesson.newKeys, mastery, p.latches);
-        const saved = recordExercise(p, { lessonId: lesson.id, kind: 'exercise', result: typingResult(s.typing), scored: s.typing.scored, now: T0 }, TEST_RULES).profile;
+        const saved = recordExercise(p, { layout: STANDARD, lessonId: lesson.id, kind: 'exercise', result: typingResult(s.typing), scored: s.typing.scored, now: T0 }, TEST_RULES).profile;
         expect(live).toEqual(lessonStatus(saved, TEST_COURSE, lesson.id).keys);
         // auch in der kurzen Zeit, in der das Profil schon gespeichert ist, die Runde aber noch nicht als eingerechnet gilt
         expect(liveSeals(s, lesson.newKeys, mastery, saved.latches)).toEqual(live);
@@ -305,7 +305,7 @@ describe('Siegel der Umschalttaste', () => {
     const rules = { ...TEST_RULES, course: SHIFT_COURSE };
     const stats = applyKeystrokes(STANDARD, {}, strokes('Q', 40));
     const p = profile({ stats, lessons: { s2a: { exercises: 1, bestStars: 1, mastered: false, best: 0 } } });
-    const done = recordExercise(p, { lessonId: 's2a', kind: 'exercise', result: typingResult(startTyping('Q', 'strict')), scored: strokes('G', 2), now: T0 }, rules);
+    const done = recordExercise(p, { layout: STANDARD, lessonId: 's2a', kind: 'exercise', result: typingResult(startTyping('Q', 'strict')), scored: strokes('G', 2), now: T0 }, rules);
     expect(done.reward.lessonJustMastered).toBe(true);
   });
 });

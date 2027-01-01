@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultAvatar } from '../../content/wardrobe.ts';
 import type { Line } from '../../domain/dialog.ts';
+import { profile } from '../../test/factories.ts';
 import { renderApp } from '../../test/renderApp.tsx';
 import { Dialog } from './Dialog.tsx';
 
@@ -17,12 +18,15 @@ const lines: Line[] = [
   { speaker: 'kruemel', text: 'Los gehts.' },
 ];
 
-const open = (onDone = vi.fn()) => renderApp(<Dialog lines={lines} vars={{}} avatar={defaultAvatar('w')} onDone={onDone} />);
+// der Dialog gehört zur Tastatur des Agenten (Hinweis, Zusatztasten), also braucht er ein Profil
+const open = (onDone = vi.fn(), keyboard: 'standard' | 'corne' = 'standard', dialogLines = lines) =>
+  renderApp(<Dialog lines={dialogLines} vars={{}} avatar={defaultAvatar('w')} onDone={onDone} />, { profiles: [profile({ keyboard })], select: 'p1' });
 
 describe('Bilderbuch-Dialog', () => {
   it('die eingeblendete Tastatur steht neben der Box; ein Klick auf sie blättert nicht weiter', async () => {
     const withKeys: Line[] = [{ speaker: 'ada', text: 'F und J.', keys: ['KeyF', 'KeyJ'] }, { speaker: 'ada', text: 'Weiter so.' }];
-    const app = await renderApp(<Dialog lines={withKeys} vars={{}} avatar={defaultAvatar('w')} onDone={vi.fn()} />);
+    // die Mini-Tastatur gehört zur Tastatur des Agenten, also braucht der Dialog ein Profil
+    const app = await renderApp(<Dialog lines={withKeys} vars={{}} avatar={defaultAvatar('w')} onDone={vi.fn()} />, { profiles: [profile()], select: 'p1' });
     await app.wait(500); // Zeile ganz geschrieben, Tastatur sichtbar
     // die Tastatur steht neben der Box, nicht darin: Die Box rollt innen (overflow) und beschnitte alles über ihrem Rand
     expect(app.container.querySelector('.dialog-dock > .dialog-keys .keyboard')).not.toBeNull();
@@ -86,7 +90,7 @@ describe('Bilderbuch-Dialog', () => {
       { speaker: 'juna', text: 'ICH BIN IM BILDERBUCH.' },
       { speaker: 'benno', text: 'Ohne Hut.' },
     ];
-    const app = await renderApp(<Dialog lines={duo} vars={{}} avatar={defaultAvatar('w')} onDone={vi.fn()} />);
+    const app = await renderApp(<Dialog lines={duo} vars={{}} avatar={defaultAvatar('w')} onDone={vi.fn()} />, { profiles: [profile()], select: 'p1' });
     expect(app.container.querySelector('.actor-juna')).toHaveTextContent('Juna');
     expect(app.container.querySelector('.actor-juna')).toHaveClass('active');
     expect(app.container.querySelector('.actor-benno')).toBeNull(); // Benno spricht erst in der zweiten Zeile
@@ -96,5 +100,54 @@ describe('Bilderbuch-Dialog', () => {
     expect(app.container.querySelector('.actor-benno')).toHaveClass('active');
     expect(app.container.querySelector('.actor-juna')).toHaveClass('dim');
     expect(app.container.querySelector('.dialog-box')).toHaveClass('speaker-benno');
+  });
+
+  it('normale Tastatur: gleicher Hinweis, I und K tun nichts', async () => {
+    const app = await open();
+    await app.press('{Enter}');
+    await app.wait(500);
+    expect(screen.getByText('Zahl drücken – oder mit ↑ ↓ wählen und Enter')).toBeInTheDocument();
+    await app.user.keyboard('k');
+    await app.user.keyboard('i');
+    expect(screen.getByRole('button', { name: /Ja/ })).toHaveClass('picked');
+    expect(screen.getByRole('button', { name: /Nein/ })).not.toHaveClass('picked');
+  });
+
+  it('Corne: I und K bewegen die Markierung, Enter wählt; der Hinweis nennt sie; Ziffern gehen weiter', async () => {
+    const app = await open(vi.fn(), 'corne');
+    await app.press('{Enter}');
+    await app.wait(500);
+    expect(screen.getByText('Mit I und K wählen, dann Enter ⏎')).toBeInTheDocument();
+    await app.user.keyboard('k');
+    expect(screen.getByRole('button', { name: /Nein/ })).toHaveClass('picked');
+    await app.user.keyboard('I'); // Großbuchstabe gilt gleich
+    expect(screen.getByRole('button', { name: /Ja/ })).toHaveClass('picked');
+    await app.user.keyboard('k');
+    await app.press('{Enter}');
+    expect(await app.dialogText()).toContain('Nein, danke.');
+  });
+
+  it('Corne: I und K wählen nie direkt, zählen nicht gehalten, nicht mit Strg und nicht in einem Eingabefeld', async () => {
+    const app = await open(vi.fn(), 'corne');
+    await app.press('{Enter}');
+    await app.wait(500);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', repeat: true }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+    const input = document.createElement('input');
+    document.body.append(input);
+    fireEvent.keyDown(input, { key: 'k' });
+    input.remove();
+    await app.wait(0);
+    expect(screen.getByRole('button', { name: /Ja/ })).toHaveClass('picked');
+    expect(screen.getByRole('button', { name: /Nein/ })).toBeInTheDocument(); // nichts gewählt
+  });
+
+  it('Corne: Bewegen mit K geht sofort, Enter gleich nach dem Erscheinen wählt noch nicht (Sperrzeit)', async () => {
+    const app = await open(vi.fn(), 'corne');
+    await app.press('{Enter}'); // Antworten erscheinen
+    await app.user.keyboard('k');
+    await app.user.keyboard('{Enter}'); // zu schnell
+    expect(screen.getByRole('button', { name: /Nein/ })).toHaveClass('picked');
+    expect(screen.queryByText('Nein, danke.')).toBeNull();
   });
 });

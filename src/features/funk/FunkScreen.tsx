@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { chatEnd, type Screen } from '../../app/navigation.ts';
 import { funkChats } from '../../app/views/funk.ts';
-import { CHAT_FACES, CHAT_SUBTITLES, CHAT_TITLES, CHOICE_HINT } from '../../content/texts/funk.ts';
+import { CHAT_FACES, CHAT_SUBTITLES, CHAT_TITLES, choiceHint } from '../../content/texts/funk.ts';
 import { speakerName } from '../../content/texts/speakers.ts';
 import { chatHistory, currentItem, GAP_MS, isEnd, isTyping, lineTypingMs, offeredChoices, playReducer, playStart, visibleItems } from '../../domain/chat.ts';
 import { fill, type ChatId, type Choice } from '../../domain/dialog.ts';
@@ -18,6 +18,7 @@ import { TypedAnswer } from '../../ui/components/TypedAnswer.tsx';
 import { BackButton } from '../../ui/components/common.tsx';
 import { useChoiceKeys } from '../../ui/hooks/useChoiceKeys.ts';
 import { useKey } from '../../ui/hooks/useKey.ts';
+import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { useTimeout } from '../../ui/hooks/useTimer.ts';
 
 interface Props {
@@ -98,6 +99,7 @@ function ChatView({ play, chat, then, label, again }: Props) {
   const p = useProfile();
   const story = useGame((s) => s.story);
   const { go, readScenes, pickChoice, sfx } = useActions();
+  const layout = useKeyboardLayout();
   const time = useStoryTime();
   // Platzhalter bleiben dasselbe Objekt, solange ihr Inhalt gleich ist (sonst zeichnen sich die gemerkten Blasen neu)
   const freshVars = useStoryVars(undefined, time);
@@ -110,7 +112,7 @@ function ChatView({ play, chat, then, label, again }: Props) {
     const scenes = ids.map((id) => findScene(story, id)).filter((s): s is StoryScene => !!s);
     return { scenes, ids: new Set(scenes.map((s) => s.id)), start: chat ?? scenes[0]?.chat ?? 'intern' };
   });
-  const [s, dispatch] = useReducer(playReducer, undefined, () => playStart(setup.scenes, { owned: ownedItems(p, story), picks: p.story.picks, time }, vars));
+  const [s, dispatch] = useReducer(playReducer, undefined, () => playStart(setup.scenes, { keyboard: p.keyboard, owned: ownedItems(p, story), picks: p.story.picks, time }, vars));
 
   // Takt: „tippt …“ dauert je nach Länge, danach kommt die nächste Nachricht
   const item = currentItem(s);
@@ -142,7 +144,7 @@ function ChatView({ play, chat, then, label, again }: Props) {
     if (c.action) setAction(c.action);
     dispatch({ type: 'choose', index });
   };
-  useChoiceKeys(choices?.length && !typedChoice ? item?.id : null, choices?.length ?? 0, choose, (delta) => dispatch({ type: 'pick', delta }));
+  useChoiceKeys(choices?.length && !typedChoice ? item?.id : null, choices?.length ?? 0, choose, (delta) => dispatch({ type: 'pick', delta }), layout.choiceKeys);
 
   const end = isEnd(s);
   // Am Ende eines abgespielten Stücks: Hauptknopf (Enter) und, bei „Noch eine Runde“ oder Paket, dazu der Weg zurück
@@ -202,7 +204,7 @@ function ChatView({ play, chat, then, label, again }: Props) {
                     <span className="num">{n + 1}</span> {c.label}
                   </button>
                 ))}
-                <p className="choice-hint">{CHOICE_HINT}</p>
+                <p className="choice-hint">{choiceHint(layout)}</p>
               </div>
             )}
             {end && primary && (

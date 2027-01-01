@@ -34,6 +34,7 @@ import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
 import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { useKruemelTip } from '../../ui/hooks/useKruemelTip.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
+import { useSideLayout } from '../../ui/hooks/useSideLayout.ts';
 import { useTypingInput } from '../../ui/hooks/useTypingInput.ts';
 
 export function Mission({ lessonId, training }: { lessonId: string; training?: Training }) {
@@ -70,7 +71,12 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
   };
   const tip = useKruemelTip(lessonId);
 
-  const { capsLock, numpad } = useTypingInput(s.phase === 'typing', (ch, now, o) => dispatch({ type: 'key', ch, now, shift: o?.shift }), s.typing.text.slice(s.typing.position));
+  const { capsLock, numpad } = useTypingInput(
+    s.phase === 'typing',
+    (ch, now, o) => dispatch({ type: 'key', ch, now, shift: o?.shift }),
+    s.typing.text.slice(s.typing.position),
+    (ch) => dispatch({ type: 'discarded', ch }),
+  );
 
   // Runde fertig getippt → speichern, Belohnung in den Ablauf geben
   const saving = s.phase === 'saving';
@@ -92,6 +98,8 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
 
   // Siegel der neuen Tasten – in Aufträgen und Extra-Fällen, nicht im Spezialtraining des Einsatzes
   const seals = showsSeals(training) ? liveSeals(s, lesson.newKeys, module.mastery, p.latches) : null;
+  // Seitenleiste neben dem Text: quer und niedrig, oder breit mit drei und mehr Siegeln (`useSideLayout`)
+  const side = useSideLayout(seals?.length ?? 0);
   // „Noch eine Runde“: nach dem Spezialtraining zurück zum Einsatz, sonst derselbe Auftrag (auch aus dem Funk heraus)
   // Bennos Tippstunde: derselbe Bildschirm (aus dem Funk heraus mit den alten Tasten), der Knopf wählt die Tasten neu
   const tippstunde = training?.kind === 'tippstunde';
@@ -197,7 +205,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
     </div>
   );
   return (
-    <div className={`screen mission-screen${typingPhase ? ' typing-phase' : ''}${typingPhase && seals ? ' with-side' : ''}`}>
+    <div className={`screen mission-screen${typingPhase ? ' typing-phase' : ''}${typingPhase && seals && side ? ' with-side' : ''}`}>
       <div className="screen-side">
         <div className="mission-top">
           <BackButton />

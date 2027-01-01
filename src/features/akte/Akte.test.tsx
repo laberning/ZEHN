@@ -2,10 +2,12 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { START_TEXTS } from '../../content/texts/shell.ts';
 import { parseBackup } from '../../app/backup.ts';
-import { DAY, T0, mastered, profile, strokes } from '../../test/factories.ts';
+import { DAY, T0, mastered, masteredModule, profile, strokes } from '../../test/factories.ts';
 import { applyKeystrokes } from '../../domain/keyStats.ts';
 import { renderApp } from '../../test/renderApp.tsx';
 import { STANDARD } from '../../domain/keyboard.ts';
+import { COURSE } from '../../content/course.ts';
+import { KEYNIK_KEYBOARD } from '../../test/keyboard.ts';
 
 const history = [60, 70, 80].map((apm, i) => ({ t: i, lessonId: 'm1-l1', kind: 'exercise' as const, apm, accuracy: 0.95, chars: 40 }));
 
@@ -41,6 +43,50 @@ describe('Agentenakte', () => {
     expect(f()).not.toHaveClass('heat'); // Großbuchstaben zählen für die Umschalttaste
     await app.user.keyboard('{/Shift}');
     expect(f()).toHaveClass('heat');
+  });
+
+  describe('Wärmekarte der Corne: Ebenen', () => {
+    const done = () => Object.assign({}, ...COURSE.modules.map((m) => masteredModule(COURSE, m.id)));
+    const corne = (stats: ReturnType<typeof applyKeystrokes>) =>
+      renderApp(undefined, { profiles: [profile({ keyboard: 'corne', lessons: done(), stats })], select: 'p1', screen: { name: 'akte' } });
+    const key = (container: HTMLElement, text: string) => [...container.querySelectorAll('.keyboard.heatmap .kb-key')].find((k) => k.textContent === text);
+    const layers = () => within(screen.getByRole('group', { name: 'Ebene der Wärmekarte' })).getAllByRole('button').map((b) => b.textContent);
+
+    it('Knöpfe für Buchstaben und jede Ebene mit gelernten Zeichen; ein Knopf zeigt die Zeichen der Ebene mit ihrer Farbe', async () => {
+      const app = await corne(applyKeystrokes(KEYNIK_KEYBOARD, {}, [...strokes('4', 12, { ms: 400 }), ...strokes('{', 12, { ms: 400 }), ...strokes('f', 12, { ms: 400 })]));
+      expect(layers()).toEqual(['Buchstaben', 'Symbole', 'Zahlen']);
+      expect(screen.getByRole('button', { name: 'Buchstaben' })).toHaveAttribute('aria-pressed', 'true');
+      expect(app.container.querySelector('.keyboard.heatmap.free')).not.toBeNull();
+      expect(key(app.container, '4')).toBeUndefined(); // auf den Buchstaben liegt keine 4
+      await app.user.click(screen.getByRole('button', { name: 'Zahlen' }));
+      expect(screen.getByRole('button', { name: 'Zahlen' })).toHaveAttribute('aria-pressed', 'true');
+      expect(key(app.container, '4')).toHaveClass('heat'); // gemessen
+      expect(key(app.container, '5')).toHaveClass('measuring'); // gelernt, noch ohne Messung
+      await app.user.click(screen.getByRole('button', { name: 'Symbole' }));
+      expect(key(app.container, '{')).toHaveClass('heat');
+      expect(key(app.container, '4')).toBeUndefined();
+      await app.user.click(screen.getByRole('button', { name: 'Buchstaben' }));
+      expect(key(app.container, 'f')).toHaveClass('heat');
+      expect(screen.getByText(/Die Knöpfe zeigen die Ebenen/)).toBeInTheDocument();
+      expect(screen.queryByText(/Alt Gr/)).toBeNull();
+    });
+
+    it('das Zeichen mit Umschalt (! auf der Rücktaste) steht in der Karte, auch ohne Ebene', async () => {
+      const app = await corne(applyKeystrokes(KEYNIK_KEYBOARD, {}, strokes('!', 12, { ms: 400 })));
+      expect(app.container.querySelectorAll('.keyboard.heatmap .kb-key.heat')).toHaveLength(1);
+    });
+
+    it('ohne gelernte Zeichen auf Ebenen gibt es keine Knöpfe; die normale Tastatur hat nie welche', async () => {
+      await renderApp(undefined, { profiles: [profile({ keyboard: 'corne', lessons: mastered('m1-l1'), seen: ['briefing:m1-l2'] })], select: 'p1', screen: { name: 'akte' } });
+      expect(screen.queryByRole('group', { name: 'Ebene der Wärmekarte' })).toBeNull();
+      expect(screen.queryByText(/Alt Gr|Die Knöpfe/)).toBeNull();
+    });
+
+    it('auf der normalen Tastatur bleibt alles wie es war: keine Knöpfe, der Satz zu Umschalt und Alt Gr', async () => {
+      await renderApp(undefined, { profiles: [profile({ lessons: done() })], select: 'p1', screen: { name: 'akte' } });
+      expect(screen.queryByRole('group', { name: 'Ebene der Wärmekarte' })).toBeNull();
+      expect(screen.getByText(/Hältst du Umschalt oder Alt Gr/)).toBeInTheDocument();
+    });
   });
 
   it('Wärmekarte: ohne wacklige Tasten steht der Lob-Satz, ohne Messung kein Satz', async () => {

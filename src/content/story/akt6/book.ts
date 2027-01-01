@@ -46,7 +46,11 @@ export const EXAM: ExamStory = {
     kr('Was eingebaut ist, kommt erst zurück, wenn die Maschine steht. Nicht heute. Aber gesehen. Punkt.', {
       choices: [
         ans('wieder', 'Wir kommen wieder', 'Wir kommen wieder. Wenn die Maschinen stehen.', [ada('Dann stehen sie. Nicht heute. Aber jetzt wissen wir, wo.')]),
-        ans('zahlen', 'Die Zahlen', 'Die Zahlen haben die Tür geöffnet. Alle zehn.', [kr('Alle zehn. Beide Hände, alle Finger, einmal hoch und zurück. (Zehn Finger. Ich bin ZEHN.)')]),
+        ans('zahlen', 'Die Zahlen', 'Die Zahlen haben die Tür geöffnet. Alle zehn.', [
+          kr('Alle zehn. Beide Hände, alle Finger, einmal hoch und zurück. (Zehn Finger. Ich bin ZEHN.)', {
+            on: { corne: { text: 'Alle zehn. Links hast du das Geheimfach aufgehalten, rechts getippt. (Zehn Zahlen, zehn Finger. Ich bin ZEHN.)' } },
+          }),
+        ]),
       ],
     }),
     ada('Die Tür ist offen, das O ist gesehen, die Maschinen laufen. Und Tippi hat jedes Wort gelesen.'),

@@ -1,11 +1,15 @@
 // Ebene der Bildschirmtastatur: Welche Zeichen die Tasten gerade zeigen, je nachdem, ob Umschalt oder Alt Gr gehalten wird.
 
-import type { PhysicalKey } from '../../domain/keyboard.ts';
+import { SHIFT_CODE, type PhysicalKey } from '../../domain/keyboard.ts';
 
-/** Welche Zeichen die Tasten zeigen: die normalen, die mit Umschalt oder die mit Alt Gr */
-export type Level = 'base' | 'shift' | 'altGr';
+/** Welche Zeichen die Tasten zeigen: die normalen, die mit Umschalt oder die mit Alt Gr, oder die einer Ebene mit Haltetaste (`layer:` und ihre Kennung) */
+export type Level = 'base' | 'shift' | 'altGr' | `layer:${string}`;
 
-const SHIFT_CODES: readonly string[] = ['ShiftLeft', 'ShiftRight'];
+/** Die Ebene mit Haltetaste für diese Kennung */
+export const layerLevel = (code: string): Level => `layer:${code}`;
+
+/** Kennung der Ebene mit Haltetaste, wenn diese Ebene gezeigt wird */
+export const heldLayerCode = (level: Level): string | undefined => (level.startsWith('layer:') ? level.slice('layer:'.length) : undefined);
 
 /**
  * Die gezeigte Ebene aus den gehaltenen Tasten (`KeyboardEvent.code`) und den hervorgehobenen Haltetasten eines Dialogs.
@@ -15,7 +19,7 @@ const SHIFT_CODES: readonly string[] = ['ShiftLeft', 'ShiftRight'];
 export function shownLevel(down: ReadonlySet<string>, highlightCodes: readonly string[] = []): Level {
   const held = (code: string) => down.has(code) || highlightCodes.includes(code);
   if (held('AltRight')) return 'altGr';
-  if (SHIFT_CODES.some(held)) return 'shift';
+  if (Object.values(SHIFT_CODE).some(held)) return 'shift';
   return 'base';
 }
 
@@ -35,7 +39,9 @@ export interface KeyLabel {
 export function labelFor(key: PhysicalKey, level: Level): KeyLabel {
   if (level === 'shift') return { main: key.shift ?? '' };
   if (level === 'altGr') return { main: key.altGr ?? '' };
-  const main = key.base === ' ' ? '' : key.base;
+  const layer = heldLayerCode(level);
+  if (layer !== undefined) return { main: key.layers?.[layer] ?? '' };
+  const main = key.base === ' ' ? '' : key.base || key.label || '';
   const letter = /^[a-zäöü]$/.test(key.base);
   return { main, ...(key.shift && !letter ? { shift: key.shift } : {}), ...(key.altGr ? { altGr: key.altGr } : {}) };
 }

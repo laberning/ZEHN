@@ -40,7 +40,7 @@ export const CHAT_SCENES: StoryScene[] = [
           ans('baron', 'Der Baron?', 'Wo ist der Baron?', [ada('Still. Zu still. Die Stadt wird bestohlen, und der Dieb schweigt. Das passt nicht zu ihm.')]),
         ],
       }),
-      ada('Das Kalenderblatt aus dem Turm. Am Rand stehen Zahlen. Vier Tasten, die du noch nie gebraucht hast.'),
+      ada('Das Kalenderblatt aus dem Turm. Am Rand stehen Zahlen. Vier Tasten, die du noch nie gebraucht hast.', { on: { corne: { text: 'Das Kalenderblatt aus dem Turm. Am Rand stehen Zahlen. Sie liegen in deinem zweiten Geheimfach.' } } }),
     ],
   },
 
@@ -51,8 +51,8 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m6-l1'),
     lines: [
       ada('Das Kalenderblatt, im Fach unterm Netz noch ganz. Am Rand, klein: 4 7 6 5. Vier Zahlen. Vier Orte?', obj('m6-l1', 0)),
-      ada('Die Zahlen liegen über den Buchstaben. 4 und 5: linker Zeigefinger, hoch. 6 und 7: der rechte.', { keys: ['Digit4', 'Digit5', 'Digit6', 'Digit7'] }),
-      ada('Keine Umschalttaste. Nur der Griff nach oben, und dann zurück auf F und J.'),
+      ada('Die Zahlen liegen über den Buchstaben. 4 und 5: linker Zeigefinger, hoch. 6 und 7: der rechte.', { keys: ['Digit4', 'Digit5', 'Digit6', 'Digit7'], on: { corne: { text: 'Das Geheimfach heißt „Zahlen“. Der linke Daumen hält die Taste ganz außen und geht danach zurück zur Leertaste.', keys: ['LayerNumbers'] } } }),
+      ada('Keine Umschalttaste. Nur der Griff nach oben, und dann zurück auf F und J.', { on: { corne: { text: 'Der rechte Zeigefinger tippt 4 auf J und 7 auf U, der Mittelfinger 5 auf K, der Ringfinger 6 auf L. Dann zurück auf J.', keys: ['LayerNumbers', 'KeyJ', 'KeyK', 'KeyL', 'KeyU'] } } }),
       kr('Ich habe eine Karte vom Hafen. Ohne Zahlen. Pier, Halle, Tor, Kisten. Alles namenlos. 🔋', {
         choices: [
           ans('orte', 'Vier Orte?', 'Vier Zahlen, vier Orte am Hafen?', [ada('Oder ein Ort mit vier Zahlen. Jede Runde holt eine zurück. Dann sehen wir es.')]),
@@ -113,9 +113,10 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m6-l1'),
     lines: [
-      ada('4, 5, 6 und 7 sitzen. Beide Zeigefinger, einmal hoch und zurück. Die Karte ist ganz.', obj('m6-l1', 1)),
+      ada('4, 5, 6 und 7 sitzen. Beide Zeigefinger, einmal hoch und zurück. Die Karte ist ganz.', { ...obj('m6-l1', 1), on: { corne: { text: '4 und 7 sitzen beim Zeigefinger, 5 beim Mittelfinger, 6 beim Ringfinger. Die Karte ist ganz.' } } }),
       kr('Kiste 5. Pier 4, Halle 7, Tor 6, Kiste 5. Vier Zahlen, ein Weg. Wer ihn tippt, hat die Adresse.'),
       ada('Tipp die vier in der Reihe des Wegs. Zeigefinger hoch, der Rest bleibt unten. Blick zum Schirm.', {
+        on: { corne: { text: 'Tipp die vier in der Reihe des Wegs. Die linke Hand hält, die rechte tippt. Blick zum Schirm.' } },
         choices: [code('code4765', '4765', [kr('Adresse gespeichert. Hafen, Pier 4, Halle 7, Tor 6, Kiste 5. Das Tor … steht offen. (Seit wann?)')])],
       }),
       ada('Ein Lager mit offenem Tor. Entweder ist jemand drin. Oder jemand war es und hatte es eilig.'),
@@ -129,7 +130,7 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m6-l2'),
     lines: [
       kr('Halle 7, Tor 6, Kiste 5. Die Kiste: leer. Dahinter ein Tresor, groß wie ein Ofen. Mit Zahlenschloss.', obj('m6-l2', 0)),
-      ada('Vier Rädchen, vier Zahlen. 3 und 8 sind neu: Mittelfinger, links und rechts, einmal hoch und zurück auf D und K.', { keys: ['Digit3', 'Digit8'] }),
+      ada('Vier Rädchen, vier Zahlen. 3 und 8 sind neu: Mittelfinger, links und rechts, einmal hoch und zurück auf D und K.', { keys: ['Digit3', 'Digit8'], on: { corne: { text: 'Neu sind 3 und 8. Die 8 tippt der Mittelfinger auf I, die 3 der Ringfinger auf dem Punkt. Dann zurück auf K und L.', keys: ['LayerNumbers', 'KeyI', 'Period'] } } }),
       jun('EIN TRESOR IM DIEBESLAGER. Und drumherum: nichts. Keine Kiste voll. Nur Staub. Goldstaub!!!'),
       kr('Goldstaub auf jedem Regal. Hier stand seine ganze Sammlung. Hüte, Karten, Roboter. Jetzt: Glitzer. 📡', {
         choices: [
@@ -193,9 +194,10 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m6-l2'),
     lines: [
-      ada('3 und 8 sitzen. Mittelfinger hoch und zurück, links und rechts. Vier Zahlen für vier Rädchen.', obj('m6-l2', 1)),
+      ada('3 und 8 sitzen. Mittelfinger hoch und zurück, links und rechts. Vier Zahlen für vier Rädchen.', { ...obj('m6-l2', 1), on: { corne: { text: '3 und 8 sitzen. Der Ringfinger kann die 3, der Mittelfinger die 8. Vier Zahlen für vier Rädchen.' } } }),
       kr('3 8 6, und das vierte hat der Baron geflüstert: 7. Sein Tresor, sein Code. Wir dürfen.'),
       ada('Mittelfinger auf 3 und 8, die anderen beiden kennst du. Rücken gerade, Blick auf den Schirm.', {
+        on: { corne: { text: 'Die 3 tippt der Ringfinger, die 8 der Mittelfinger. Die anderen beiden kennst du. Blick zum Schirm.' } },
         choices: [code('code3867', '3867', [kr('Klick. Klick. Klick. Klick. Offen. Drinnen: nichts. Sogar der Tresor. Nur Staub und ein Lolli-Stiel.')])],
       }),
       ada('Und im Briefkasten der Backstube, gerade eben: Goldrand. Er will reden. Worüber?', {
@@ -212,7 +214,7 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m6-l3'),
     lines: [
       ada('Die Spurenwand. Junas Liste, alle Zettel seit dem Werbefoto. Fünf Spuren, kein Faden. Noch.', obj('m6-l3', 0)),
-      ada('1 und 0: die kleinen Finger, ganz außen, ganz hoch, zurück auf A und Ö. Links die 1, rechts die 0. Jede Runde ein Faden.', { keys: ['Digit1', 'Digit0'] }),
+      ada('1 und 0: die kleinen Finger, ganz außen, ganz hoch, zurück auf A und Ö. Links die 1, rechts die 0. Jede Runde ein Faden.', { keys: ['Digit1', 'Digit0'], on: { corne: { text: 'Die 1 tippt der Zeigefinger auf M, zurück auf J. Die 0 liegt neben Enter, für den rechten Daumen. Jede Runde ein Faden.', keys: ['LayerNumbers', 'KeyM', 'ThumbArrows'] } } }),
       sys('Tippi ist dem Chat beigetreten.'),
       tip('Jede Runde ein Lolli! Gratis! Ich bin Tippi. Ich verbessere.', { strike: 'Jede Runde ein Faden' }),
       jun('WAS. Die korrigiert ADA? Wer hat die reingelassen? Krümel, wirf sie raus!!! 😱', {
@@ -303,8 +305,9 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m6-l3'),
     lines: [
-      ada('1 und 0 sitzen. Beide kleinen Finger, ganz außen oben. Die Wand ist ganz, nur die Nadel fehlt.', obj('m6-l3', 1)),
+      ada('1 und 0 sitzen. Beide kleinen Finger, ganz außen oben. Die Wand ist ganz, nur die Nadel fehlt.', { ...obj('m6-l3', 1), on: { corne: { text: '1 und 0 sitzen, mit Zeigefinger und Daumen. Die Wand ist ganz, nur die Nadel fehlt.' } } }),
       ada('Die Hausnummer am Markt: weg wie alle. Krümel weiß sie: zehn, wie Finger. Grundstellung, außen hoch.', {
+        on: { corne: { text: 'Die Hausnummer am Markt: weg wie alle. Krümel weiß sie: zehn, wie Finger. Geheimfach auf und tippen.' } },
         choices: [code('code10', '10', [kr('Marktplatz 10. TIPPNIX. Nadel drin. Spurenwand: fertig. (Juna, deine Liste war gut.) ⚡', { picture: 'spurenwand-nadel' })])],
       }),
       // die Vertrauens-Wahl: ihr Echo kommt in `a6-l4-s25` und in Akt 7 (Antwort-IDs `ja` und `beweisen` nie umbenennen)
@@ -326,6 +329,7 @@ export const CHAT_SCENES: StoryScene[] = [
       ada('Post vom Baron. Kein Goldrand, ein Buch. Vorn steht: „Mein Konto bei O.“ Ottis Lieferbuch.', obj('m6-l4', 0)),
       unb('Jede Lieferung hat sie aufgeschrieben, meine Lieben. Mit Durchschlag. Ich bekam das Blaue. Lesen.'),
       ada('Alle Zahlen fehlen, auch hier. Seiten, Mengen, Daten. 2 und 9: Ringfinger links und rechts, hoch und zurück auf S und L.', {
+        on: { corne: { text: 'Auch hier fehlen die Zahlen. Die 2 tippt der Mittelfinger auf dem Komma, die 9 der Ringfinger auf O. Zurück auf K und L.', keys: ['LayerNumbers', 'Comma', 'KeyO'] } },
         keys: ['Digit2', 'Digit9'],
         choices: [
           ans('beweis', 'Ein Beweis', 'Das ist sein Beweis. Er zeigt uns alles.', [ada('Fast alles. Eine Seite hat er umgeknickt. Die lesen wir, wenn ihre Zahl zurück ist.')]),
@@ -392,9 +396,10 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m6-l4'),
     lines: [
-      ada('2 und 9 sitzen. Beide Ringfinger, hoch und zurück. Damit kannst du jede Zahl. Das Buch ist ganz.', obj('m6-l4', 1)),
+      ada('2 und 9 sitzen. Beide Ringfinger, hoch und zurück. Damit kannst du jede Zahl. Das Buch ist ganz.', { ...obj('m6-l4', 1), on: { corne: { text: '2 und 9 sitzen, mit Mittelfinger und Ringfinger. Jetzt kannst du jede Zahl. Das Buch ist ganz.' } } }),
       kr('Letzte Seite, letzte Zeile: „Zahlen: selbst geholt.“ Otti braucht keinen Baron mehr. Nur Maschinen.'),
       ada('Buch ins Beweisfach. Jetzt der Code. Ringfinger auf die 2, der Rest kennt sich. Blick zum Schirm.', {
+        on: { corne: { text: 'Buch ins Beweisfach. Jetzt der Code. Mittelfinger für die 2, den Rest kennst du. Blick zum Schirm.' } },
         choices: [code('code1234', '1234', [kr('Gespeichert. 1234. Der Code zu Ottis Tresor. (Sie tippt nie. Wir schon.)')])],
       }),
       ada('Heute Nacht, Marktplatz 10. Der Baron kennt den Hintereingang. Hupf will mit, Hubbel hütet das HQ.'),

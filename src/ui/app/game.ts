@@ -1,6 +1,6 @@
 // Store-Context und Hooks (ohne JSX, damit Hot Reload für die Provider-Komponente funktioniert).
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore } from 'react';
 import { useStore } from 'zustand';
 import { storyVars } from '../../app/views/common.ts';
 import type { GameActions, GameState, GameStore } from '../../app/store.ts';
@@ -18,6 +18,17 @@ export function useGameStore(): GameStore {
 /** Ausschnitt aus dem Zustand abonnieren (nur neu zeichnen, wenn er sich ändert) */
 export function useGame<T>(selector: (s: GameState) => T): T {
   return useStore(useGameStore(), selector);
+}
+
+const NO_SUBSCRIBE = () => () => undefined;
+
+/**
+ * Wie `useGame`, aber auch außerhalb eines Spiels nutzbar (einzelne Komponententests und Bilder ohne Store): dort gilt `without`.
+ * `select` liefert einen Wert aus dem Zustand, keinen neu gebauten.
+ */
+export function useOptionalGame<T>(select: (s: GameState) => T, without: T): T {
+  const store = useContext(GameContext);
+  return useSyncExternalStore(store ? store.subscribe : NO_SUBSCRIBE, () => (store ? select(store.getState()) : without));
 }
 
 /** Aktionen des Stores (stabil, lösen kein Neuzeichnen aus). Daten nur über useGame lesen. */

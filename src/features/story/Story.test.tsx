@@ -33,3 +33,41 @@ describe('Bilderbuch mit echter Tageszeit', () => {
     expect(await app.dialogText()).toContain('Das Brötchen kriegst du auch.');
   });
 });
+
+describe('Bilderbuch mit Tastatur des Agenten', () => {
+  it('Corne: der Prolog nennt den rechten Daumen für Enter, die kleine Tastatur zeigt die Corne', async () => {
+    vi.setSystemTime(new Date(2026, 10, 3, 8, 0));
+    const app = await renderApp(undefined, { profiles: [profile({ firstName: 'Lena', keyboard: 'corne' })], select: 'p1' });
+    app.store.getState().go({ name: 'story', story: { kind: 'prolog' }, then: { name: 'hq' } });
+    expect(await app.dialogText()).toContain('(Weiter mit Enter ⏎, rechter Daumen.)');
+    expect(document.querySelector('.dialog-keys .keyboard.free')).not.toBeNull();
+  });
+
+  it('normale Tastatur: der Prolog bleibt, wie er war', async () => {
+    vi.setSystemTime(new Date(2026, 10, 3, 8, 0));
+    const app = await renderApp(undefined, { profiles: [profile({ firstName: 'Lena' })], select: 'p1' });
+    app.store.getState().go({ name: 'story', story: { kind: 'prolog' }, then: { name: 'hq' } });
+    expect(await app.dialogText()).toContain('(Weiter mit Enter ⏎, der großen Taste rechts.)');
+    expect(document.querySelector('.dialog-keys .keyboard.free')).toBeNull();
+  });
+
+  it('Übergabe: Ada erklärt die geteilte Tastatur, die Antworten führen weiter, danach das HQ', async () => {
+    const app = await renderApp(undefined, { profiles: [profile({ firstName: 'Lena', keyboard: 'corne' })], select: 'p1' });
+    app.store.getState().go({ name: 'story', story: { kind: 'handover' }, then: { name: 'hq' } });
+    expect(await app.dialogText()).toContain('Deckname: Hörnchen.');
+    await app.press('{Enter}');
+    expect(await app.dialogText()).toContain('Tastatur durchgesägt');
+    await app.press('{Enter}');
+    expect(await app.dialogText()).toContain('Eine Hälfte für jede Hand.');
+    expect(document.querySelector('.dialog-keys .keyboard.free')).not.toBeNull();
+    // die Tastatur steht neben der Box, nicht in ihr: deren Rand beschnitte sie
+    expect(document.querySelector('.dialog-box .dialog-keys')).toBeNull();
+    await app.press('{Enter}');
+    expect(await app.dialogText()).toContain('Dann knicken die Handgelenke nicht ab');
+    expect(document.querySelector('.dialog-keys .keyboard.free')).not.toBeNull();
+    await app.press('{Enter}');
+    await app.dialogText();
+    await app.press('1');
+    expect(await app.dialogText()).toContain('Und wo sind die Zahlen?');
+  });
+});

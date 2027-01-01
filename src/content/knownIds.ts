@@ -264,6 +264,7 @@ export const KNOWN_IDS = {
     'senden', 'fuerjuna', 'notfunk', 'alle', 'zeichen',
     'drehen', 'mitdir', 'monokel', 'wieder', 'zahlen',
     'abschalten', 'staedte', 'brille', 'schild', 'maschine4',
+    'hoernchen',
   ] as readonly string[],
   /** Gadgets und Kleidung (Merker „schon gesehen“) */
   items: [

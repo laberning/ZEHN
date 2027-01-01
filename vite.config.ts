@@ -21,6 +21,9 @@ export default defineConfig({
   test: {
     // vi.stubGlobal (z. B. confirm) nach jedem Test zurücksetzen
     unstubGlobals: true,
+    // Lange Tests (Bildschirme, Durchläufe aller Akte, alle Übungstexte) brauchen auf einer ruhigen Maschine bis 2 s; laufen mehrere Checks
+    // gleichzeitig, reißen sie die üblichen 5 s. Großzügig, damit Last allein keinen Test scheitern lässt.
+    testTimeout: 20_000,
     projects: [
       {
         extends: true,
@@ -39,9 +42,6 @@ export default defineConfig({
           environment: 'happy-dom',
           include: ['src/**/*.test.tsx'],
           setupFiles: ['src/test/setup-dom.tsx'],
-          // Lange Bildschirm-Tests brauchen auf einer ruhigen Maschine bis 2 s; laufen mehrere Checks gleichzeitig,
-          // reißen sie die üblichen 5 s. Großzügig, damit Last allein keinen Test scheitern lässt.
-          testTimeout: 20_000,
         },
       },
     ],

@@ -1,6 +1,10 @@
 // Tippen: unveränderliche Zustandsmaschine. Jeder Tastendruck liefert einen neuen Zustand.
 
 import type { ScoredKeystroke } from './keyStats.ts';
+import type { Attempt } from './layerLock.ts';
+
+/** So viele letzte Anschläge merkt sich `TypingState.recent` */
+export const RECENT_KEPT = 20;
 
 /**
  * strict: Bei einem Fehler geht es erst mit der richtigen Taste weiter.
@@ -18,6 +22,8 @@ export interface TypingState {
   /** Erster Versuch je Textstelle – Grundlage für das Tastenprofil */
   readonly scored: readonly ScoredKeystroke[];
   readonly missedHere: boolean;
+  /** Die letzten Anschläge, richtige und falsche (höchstens `RECENT_KEPT`); zählt nicht in die Statistik, nur für den Hinweis auf eine eingerastete Ebene */
+  readonly recent: readonly Attempt[];
   readonly startTime: number | null;
   readonly lastTime: number | null;
   readonly lastCorrectTime: number | null;
@@ -55,6 +61,7 @@ export function startTyping(text: string, mode: ErrorMode = 'strict'): TypingSta
     position: 0,
     scored: [],
     missedHere: false,
+    recent: [],
     startTime: null,
     lastTime: null,
     lastCorrectTime: null,
@@ -74,7 +81,8 @@ export function typeChar(s: TypingState, char: string, now: number, shift?: 'lef
   const ms = s.lastCorrectTime === null ? null : now - s.lastCorrectTime;
   const stroke: ScoredKeystroke = { expected, correct, ms, typed: char, shift, prev: s.text[s.position - 1] };
   const scored = s.missedHere ? s.scored : [...s.scored, stroke];
-  const base = { ...s, scored, startTime: s.startTime ?? now, lastTime: now };
+  const recent = remember(s.recent, { expected, typed: char, at: s.position });
+  const base = { ...s, scored, recent, startTime: s.startTime ?? now, lastTime: now };
 
   if (!correct && s.mode === 'strict') return { state: { ...base, missedHere: true }, status: 'wrong' };
 
@@ -90,6 +98,23 @@ export function typeChar(s: TypingState, char: string, now: number, shift?: 'lef
     endTime: position >= s.text.length ? now : null,
   };
   return { state, status: correct ? 'correct' : 'wrong' };
+}
+
+/**
+ * Ein Anschlag, den die Eingabe verwirft (der Ziffernblock, siehe `useTypingInput`): Er zählt nirgends (keine Fehler, keine Statistik, die
+ * Marke bleibt stehen), nur `recent` merkt ihn sich als `discarded`, für den Hinweis auf eine eingerastete Ebene (auf der Zahlen-Ebene der
+ * Keynik-Tastatur sendet ein Platz die `/` des Ziffernblocks).
+ */
+export function noteDiscarded(s: TypingState, char: string): TypingState {
+  if (isDone(s) || char.length !== 1) return s;
+  return { ...s, recent: remember(s.recent, { expected: s.text[s.position] as string, typed: char, at: s.position, discarded: true }) };
+}
+
+/** Hängt einen Anschlag an `recent` (höchstens `RECENT_KEPT`) und zählt die verworfenen der Runde weiter (`Attempt.skipped`) */
+function remember(recent: readonly Attempt[], a: Attempt): readonly Attempt[] {
+  const last = recent.at(-1);
+  const skipped = last ? (last.skipped ?? 0) + (last.discarded ? 1 : 0) : 0;
+  return [...recent, skipped ? { ...a, skipped } : a].slice(-RECENT_KEPT);
 }
 
 /** Anteil der Stellen, die beim ersten Versuch richtig waren; 1, solange noch nichts getippt ist */

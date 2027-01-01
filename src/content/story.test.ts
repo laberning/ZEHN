@@ -5,10 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import { keysUpTo, lessonOrder } from '../domain/course.ts';
 import { timeOf, timeVars, type TimeInfo } from '../domain/daytime.ts';
-import { availableLines, fillLine, type ChatId, type Line } from '../domain/dialog.ts';
-import { SHIFT_RIGHT, charsOf, isCapitalLetter, isShiftKey, learnKeys, type Finger, STANDARD } from '../domain/keyboard.ts';
-import type { StoryRef } from '../domain/book.ts';
-import { ALL_ACTS, BUILT_ACTS, ALL_CASES as EXTRA_CASES, ALL_COURSE, ALL_LESSONS, ALL_SCENES as SCENES, EXAM_STORY, LESSON_STORY, OBJECTS, actScenes, isMain, mainRank, masteredRank, sceneLines } from '../test/content.ts';
+import { availableLines, fillLine, forKeyboard, linesForKeyboard, type ChatId, type Line } from '../domain/dialog.ts';
+import { SHIFT_RIGHT, charsOf, isCapitalLetter, isShiftKey, learnKeys, type Finger, type KeyboardLayout, STANDARD } from '../domain/keyboard.ts';
+import { handoverLines, type StoryRef } from '../domain/book.ts';
+import { ALL_ACTS, BUILT_ACTS, ALL_CASES as EXTRA_CASES, ALL_COURSE, ALL_LESSONS, ALL_SCENES as SCENES, EXAM_STORY, KEYBOARD_IDS, LESSON_STORY, OBJECTS, actScenes, isMain, mainRank, masteredRank, sceneLines, scenesFor } from '../test/content.ts';
 import { emojisIn, hasEmoji } from '../test/emoji.ts';
 import { choiceIds } from './ids.ts';
 import { ARCADE_GAMES } from './arcadeGames.ts';
@@ -26,6 +26,8 @@ import { fallakte, storyLines } from '../domain/book.ts';
 import { caseCardHint } from './texts/hq.ts';
 import { ALL_KRUEMEL_TIPS } from './texts/mission.ts';
 import { SPEAKER_NAMES } from './texts/speakers.ts';
+import { KEYNIK_KEYBOARD } from '../test/keyboard.ts';
+import { BUILT_LAYOUTS } from '../domain/keynikBoard.ts';
 
 /** Fallakte: kein Datum, kein Countdown, nichts, was `check.spoilers` des Akts nennt (Wörter späterer Akte) */
 const fallakteSpoiler = (spoilers: readonly string[]): RegExp =>
@@ -94,19 +96,25 @@ describe('Fallakte', () => {
 
 });
 
+/** Die Taste, die man für ein Zeichen hält: Umschalt (die der Gegenhand), Alt Gr oder die Haltetaste einer Ebene; `undefined`, wenn man nichts hält */
+function holdOf(layout: KeyboardLayout, c: string): string | undefined {
+  const k = layout.keystrokeFor(c)!;
+  if (k.layer) return k.layer.code;
+  if (k.altGr) return 'AltRight';
+  return k.shift ? (k.shift === 'left' ? 'ShiftLeft' : 'ShiftRight') : undefined;
+}
+
 /**
  * Tasten, die das Briefing zeigt: je neues Zeichen seine Taste; Großbuchstaben A–Z zeigen nur die Umschalttaste, die man dafür hält (je Hand einmal),
  * Ä Ö Ü und jedes andere Zeichen, das mit Umschalttaste getippt wird (Satzzeichen), die Umschalttaste und ihre Taste (je Umschalttaste einmal);
- * ein Zeichen der AltGr-Ebene (@ € { } [ ] \ ~ |) Alt Gr und seine Taste (Alt Gr einmal je Briefing)
+ * ein Zeichen der AltGr-Ebene (@ € { } [ ] \ ~ |) Alt Gr und seine Taste (Alt Gr einmal je Briefing); ein Zeichen einer Ebene mit Haltetaste (Corne)
+ * die Haltetaste und seine Taste (die Haltetaste einmal je Briefing; dass jede Zeile sie zeigt, prüft ein eigener Test)
  */
-const briefingKeys = (chars: readonly string[]): string[] => [
+const briefingKeys = (chars: readonly string[], layout: KeyboardLayout): string[] => [
   ...new Set(
     chars.flatMap((c) => {
-      const k = STANDARD.keystrokeFor(c)!;
-      const shift = k.shift === 'left' ? 'ShiftLeft' : 'ShiftRight';
-      if (isCapitalLetter(c)) return [shift];
-      if (k.altGr) return ['AltRight', k.key.code];
-      return k.shift ? [shift, k.key.code] : [k.key.code];
+      const hold = holdOf(layout, c);
+      return isCapitalLetter(c) ? [hold!] : hold ? [hold, layout.keystrokeFor(c)!.key.code] : [layout.keystrokeFor(c)!.key.code];
     }),
   ),
 ];
@@ -122,57 +130,108 @@ const FINGER_WORD: Record<Finger, RegExp> = {
   lIndex: /Zeigefinger/i,
   rIndex: /Zeigefinger/i,
   thumb: /Daumen/i,
+  lThumb: /Daumen/i,
+  rThumb: /Daumen/i,
 };
 
 /** Nennt der Text den Finger der Lerneinheit? Bei mehreren Zeichen einer Einheit genügt ein Treffer; eine Umschalttaste tippt der kleine Finger */
-function mentionsFingerOf(text: string, unit: string, newKeys: readonly string[]): boolean {
-  const fingers: Finger[] = isShiftKey(unit) ? [unit === SHIFT_RIGHT ? 'rPinky' : 'lPinky'] : charsOf(unit, newKeys).map((c) => STANDARD.keystrokeFor(c)!.key.finger);
+function mentionsFingerOf(text: string, unit: string, newKeys: readonly string[], layout: KeyboardLayout): boolean {
+  const fingers: Finger[] = isShiftKey(unit) ? [unit === SHIFT_RIGHT ? 'rPinky' : 'lPinky'] : charsOf(unit, newKeys).map((c) => layout.keystrokeFor(c)!.key.finger);
   return fingers.some((f) => FINGER_WORD[f].test(text));
 }
 
 /** Der Abschluss erinnert an die Hand, die hält, mit „hält“ oder „gehalten“ oder mit dem kleinen Finger */
 const HOLD_WORD = /hält|gehalten|kleine[rn]? Finger/i;
 
+/** Die normale Tastatur und jede Belegung des Registers, je mit ihrer Kennung für den Testnamen */
+const EVERY_LAYOUT: readonly { name: string; layout: KeyboardLayout }[] = [{ name: 'standard', layout: STANDARD }, ...BUILT_LAYOUTS.map((b) => ({ name: b.data.id, layout: b.layout }))];
+
 describe('Mini-Tastatur in den Briefings', () => {
   it('Zeichen der AltGr-Ebene zeigen Alt Gr (einmal je Briefing) und ihre Taste', () => {
-    expect(briefingKeys(['@', '€'])).toEqual(['AltRight', 'KeyQ', 'KeyE']);
-    expect(briefingKeys(['{', '[', ']', '}'])).toEqual(['AltRight', 'Digit7', 'Digit8', 'Digit9', 'Digit0']);
-    expect(briefingKeys(['\\', '~', '|'])).toEqual(['AltRight', 'Minus', 'BracketRight', 'IntlBackslash']);
+    expect(briefingKeys(['@', '€'], STANDARD)).toEqual(['AltRight', 'KeyQ', 'KeyE']);
+    expect(briefingKeys(['{', '[', ']', '}'], STANDARD)).toEqual(['AltRight', 'Digit7', 'Digit8', 'Digit9', 'Digit0']);
+    expect(briefingKeys(['\\', '~', '|'], STANDARD)).toEqual(['AltRight', 'Minus', 'BracketRight', 'IntlBackslash']);
   });
 
-  it('zeigt genau die Tasten (KeyboardEvent.code) der neuen Zeichen des Auftrags, in QWERTZ: z ist KeyY, y ist KeyZ, - ist Slash', () => {
-    for (const act of BUILT_ACTS) {
-      for (const l of act.module.lessons) {
-        const keys = act.chat.filter((s) => s.trigger.on === 'briefing' && s.trigger.lessonId === l.id).flatMap((s) => s.lines.flatMap((x) => x.keys ?? []));
-        if (keys.length) expect(keys, l.id).toEqual(briefingKeys(l.newKeys));
+  it('Zeichen einer Ebene der Corne zeigen die Haltetaste (einmal je Briefing) und ihre Taste', () => {
+    expect(briefingKeys(['@', '€'], KEYNIK_KEYBOARD)).toEqual(['LayerSymbols', 'KeyQ', 'BracketLeft']);
+    expect(briefingKeys([...'4567'], KEYNIK_KEYBOARD)).toEqual(['LayerNumbers', 'KeyJ', 'KeyK', 'KeyL', 'KeyU']);
+    expect(briefingKeys(['?', '!'], KEYNIK_KEYBOARD)).toEqual(['ShiftLeft', 'Minus', 'Backspace']);
+  });
+
+  /** Szenen des Briefings eines Auftrags in der Fassung der Tastatur */
+  const briefingLines = (act: (typeof ALL_ACTS)[number], lessonId: string, keyboard: KeyboardLayout['id']): Line[] =>
+    act.chat.filter((s) => s.trigger.on === 'briefing' && s.trigger.lessonId === lessonId).flatMap((s) => linesForKeyboard(s.lines, keyboard));
+
+  for (const { name, layout } of EVERY_LAYOUT) {
+    it(`${name}: zeigt genau die Tasten (KeyboardEvent.code) der neuen Zeichen des Auftrags, in QWERTZ: z ist KeyY, y ist KeyZ, - ist Slash`, () => {
+      for (const act of BUILT_ACTS) {
+        for (const l of act.module.lessons) {
+          // eine Zeile, die nur F und J zeigt, schickt die Finger zurück in die Grundstellung („zurück auf F und J“): kein neues Zeichen
+          const homeOnly = (x: Line) => x.keys?.length === 2 && x.keys.includes('KeyF') && x.keys.includes('KeyJ') && !l.newKeys.some((k) => k === 'f' || k === 'j');
+          const keys = briefingLines(act, l.id, layout.id).filter((x) => !homeOnly(x)).flatMap((x) => x.keys ?? []);
+          // welche Taste zuerst leuchtet, ist egal: verglichen werden die Tasten
+          if (keys.length) expect([...new Set(keys)].sort(), l.id).toEqual(briefingKeys(l.newKeys, layout).sort());
+        }
       }
-    }
-  });
+    });
 
-  it('Briefing nennt je neuer Lerneinheit den Finger (Umschalttasten: „hält“), der Abschluss wiederholt ihn (Story-Regel 13)', () => {
+    it(`${name}: jede gezeigte Taste gibt es auf der Tastatur`, () => {
+      const codes = new Set([...layout.keys.map((k) => k.code), ...(layout.shape?.extras.map((e) => e.code) ?? []), 'ShiftLeft', 'ShiftRight', 'AltRight']);
+      const problems: string[] = [];
+      for (const s of scenesFor(layout.id)) for (const { line } of sceneLines(s.lines, s.chat)) for (const k of line.keys ?? []) if (!codes.has(k)) problems.push(`${s.id}: ${k}`);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  it.each(BUILT_LAYOUTS.map((b) => [b.data.id, b.layout] as const))('%s: jede Zeile eines Briefings zeigt die Haltetaste der Zeichen, deren Taste sie zeigt (Umschalt, Symbole, Zahlen)', (_, layout) => {
     const problems: string[] = [];
     for (const act of BUILT_ACTS) {
       for (const l of act.module.lessons) {
-        const textOf = (on: 'briefing' | 'mastered', book: Line[] | undefined): string =>
-          [...act.chat.filter((s) => s.trigger.on === on && s.trigger.lessonId === l.id).flatMap((s) => allTexts(s.lines)), ...allTexts(book ?? [])].join(' ');
-        const briefing = textOf('briefing', LESSON_STORY[l.id]?.briefing);
-        const done = textOf('mastered', LESSON_STORY[l.id]?.mastered);
-        for (const unit of learnKeys(l.newKeys)) {
-          const shift = isShiftKey(unit);
-          if (shift ? !briefing.includes('hält') : !mentionsFingerOf(briefing, unit, l.newKeys)) problems.push(`${l.id} Briefing: ${unit}`);
+        const chars = learnKeys(l.newKeys).flatMap((u) => (isShiftKey(u) ? [] : charsOf(u, l.newKeys))).filter((c) => !isCapitalLetter(c));
+        const holds = new Set(chars.map((c) => holdOf(layout, c)).filter((h): h is string => !!h));
+        for (const line of briefingLines(act, l.id, layout.id)) {
+          for (const code of (line.keys ?? []).filter((k) => !holds.has(k))) {
+            for (const c of chars.filter((x) => layout.keystrokeFor(x)!.key.code === code)) {
+              const hold = holdOf(layout, c);
+              if (hold && !line.keys!.includes(hold)) problems.push(`${l.id}: ${c} auf ${code} ohne ${hold} – ${line.text}`);
+            }
+          }
         }
-        // der Abschluss nennt den Finger jeder neuen Lerneinheit des Auftrags
-        const units = learnKeys(l.newKeys);
-        for (const u of units) if (!(isShiftKey(u) ? HOLD_WORD.test(done) : mentionsFingerOf(done, u, l.newKeys))) problems.push(`${l.id} Abschluss: ${u}`);
       }
     }
     expect(problems).toEqual([]);
   });
+
+  for (const { name, layout } of EVERY_LAYOUT) {
+    it(`${name}: Briefing nennt je neuer Lerneinheit den Finger (Umschalttasten: „hält“), der Abschluss wiederholt ihn (Story-Regel 13)`, () => {
+      const problems: string[] = [];
+      for (const act of BUILT_ACTS) {
+        for (const l of act.module.lessons) {
+          const textOf = (on: 'briefing' | 'mastered', book: Line[] | undefined): string =>
+            [
+              ...act.chat.filter((s) => s.trigger.on === on && s.trigger.lessonId === l.id).flatMap((s) => allTexts(linesForKeyboard(s.lines, layout.id))),
+              ...allTexts(linesForKeyboard(book ?? [], layout.id)),
+            ].join(' ');
+          const briefing = textOf('briefing', LESSON_STORY[l.id]?.briefing);
+          const done = textOf('mastered', LESSON_STORY[l.id]?.mastered);
+          for (const unit of learnKeys(l.newKeys)) {
+            const shift = isShiftKey(unit);
+            if (shift ? !briefing.includes('hält') : !mentionsFingerOf(briefing, unit, l.newKeys, layout)) problems.push(`${l.id} Briefing: ${unit}`);
+          }
+          // der Abschluss nennt den Finger jeder neuen Lerneinheit des Auftrags
+          for (const u of learnKeys(l.newKeys)) if (!(isShiftKey(u) ? HOLD_WORD.test(done) : mentionsFingerOf(done, u, l.newKeys, layout))) problems.push(`${l.id} Abschluss: ${u}`);
+        }
+      }
+      expect(problems).toEqual([]);
+    });
+  }
 });
 
 describe('Story', () => {
   const refs: StoryRef[] = [
     { kind: 'prolog' },
+    { kind: 'handover' },
     ...COURSE.modules.flatMap((m): StoryRef[] => [
       { kind: 'examIntro', moduleId: m.id },
       { kind: 'examSuccess', moduleId: m.id },
@@ -185,17 +244,27 @@ describe('Story', () => {
   ];
 
   it('alle Szenen lösen auf; keine Emoji; Antworten haben Text', () => {
-    for (const ref of refs) {
-      const lines = storyLines(STORY, ref);
-      // Aufträge, die der Chat erzählt, haben kein Bilderbuch
-      if ((ref.kind === 'briefing' || ref.kind === 'mastered') && lines.length === 0) continue;
-      expect(lines.length, JSON.stringify(ref)).toBeGreaterThan(0);
-      for (const l of lines) {
-        expect(hasEmoji(l.text), l.text).toBe(false);
-        for (const c of l.choices ?? []) expect(c.text.length).toBeGreaterThan(0);
+    for (const keyboard of KEYBOARD_IDS) {
+      for (const ref of refs) {
+        const lines = linesForKeyboard(storyLines(STORY, ref, keyboard), keyboard);
+        // Aufträge, die der Chat erzählt, haben kein Bilderbuch; die Übergabe gibt es nur für andere Tastaturen als die normale
+        if (((ref.kind === 'briefing' || ref.kind === 'mastered') && lines.length === 0) || (ref.kind === 'handover' && keyboard === 'standard')) continue;
+        expect(lines.length, `${JSON.stringify(ref)} (${keyboard})`).toBeGreaterThan(0);
+        for (const l of lines) {
+          expect(hasEmoji(l.text), l.text).toBe(false);
+          for (const c of l.choices ?? []) expect(c.text.length).toBeGreaterThan(0);
+        }
       }
     }
-    expect(storyLines(STORY, { kind: 'briefing', lessonId: 'gibt-es-nicht' })).toEqual([]);
+    expect(storyLines(STORY, { kind: 'handover' }, 'standard')).toEqual([]);
+    expect(storyLines(STORY, { kind: 'briefing', lessonId: 'gibt-es-nicht' }, 'standard')).toEqual([]);
+  });
+
+  it('jede andere Tastatur hat eine Übergabe oder nennt ausdrücklich „same“; die normale hat keine', () => {
+    const handover = AKT1.book.handover!;
+    expect(Object.keys(handover).sort()).toEqual(KEYBOARD_IDS.filter((k) => k !== 'standard').sort());
+    expect(handoverLines(STORY, 'standard')).toEqual([]);
+    for (const k of KEYBOARD_IDS.filter((x) => x !== 'standard')) expect(handoverLines(STORY, k), k).toEqual(handover[k as keyof typeof handover] === 'same' ? [] : handover[k as keyof typeof handover]);
   });
 
   it('wer im Bilderbuch funkt („FUNK: …“), steht nicht auf der Bühne (offstage); Chat-Zeilen kennen das Feld nicht', () => {
@@ -242,13 +311,16 @@ describe('Chat-Szenen', () => {
     const ids = SCENES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     const eachChoice = (lines: readonly Line[]): { id: string; label: string }[] => lines.flatMap((l) => (l.choices ?? []).flatMap((c) => [c, ...eachChoice(c.reply ?? [])]));
-    for (const s of SCENES) {
-      const cs = eachChoice(s.lines);
-      expect(new Set(cs.map((c) => c.id)).size, s.id).toBe(cs.length);
-      for (const c of cs) expect(c.label.trim().split(/\s+/).length, `${s.id}: ${c.label}`).toBeLessThanOrEqual(3);
-    }
-    for (const l of Object.values(LESSON_STORY).flatMap((x) => [...(x.briefing ?? []), ...(x.mastered ?? [])])) {
-      for (const c of l.choices ?? []) expect(c.label.trim().split(/\s+/).length, c.label).toBeLessThanOrEqual(3);
+    // für jede eingebaute Tastatur: auch die Antworten in den Fassungen ihrer Zeilen
+    for (const keyboard of KEYBOARD_IDS) {
+      for (const s of scenesFor(keyboard)) {
+        const cs = eachChoice(s.lines);
+        expect(new Set(cs.map((c) => c.id)).size, s.id).toBe(cs.length);
+        for (const c of cs) expect(c.label.trim().split(/\s+/).length, `${s.id} (${keyboard}): ${c.label}`).toBeLessThanOrEqual(3);
+      }
+      for (const l of linesForKeyboard(Object.values(LESSON_STORY).flatMap((x) => [...(x.briefing ?? []), ...(x.mastered ?? [])]), keyboard)) {
+        for (const c of l.choices ?? []) expect(c.label.trim().split(/\s+/).length, `${keyboard}: ${c.label}`).toBeLessThanOrEqual(3);
+      }
     }
   });
 
@@ -271,7 +343,7 @@ describe('Chat-Szenen', () => {
       }
       expect(perScene, `${id}: Emoji je Szene`).toBeLessThanOrEqual(2);
     };
-    for (const s of SCENES) checkLines(s.id, s.lines);
+    for (const keyboard of KEYBOARD_IDS) for (const s of scenesFor(keyboard)) checkLines(`${s.id} (${keyboard})`, s.lines);
   });
 
   it('nur erlaubte Sprecher; in den privaten Chats (Krümel, Juna) schreibt kein Erwachsener', () => {
@@ -575,9 +647,97 @@ function tooLong(lines: readonly Line[], limit: number): string[] {
 const isLineList = (v: unknown): v is Line[] => Array.isArray(v) && v.every((l) => typeof l === 'object' && l !== null && 'speaker' in l);
 const BOOK: [string, readonly Line[]][] = [
   ...ALL_ACTS.flatMap((a) => (a.book.prolog ? [['Prolog', a.book.prolog] as [string, Line[]]] : [])),
+  ...ALL_ACTS.flatMap((a) => Object.entries(a.book.handover ?? {}).flatMap(([keyboard, lines]) => (lines === 'same' ? [] : [[`Übergabe ${keyboard}`, lines] as [string, readonly Line[]]]))),
   ...Object.entries(LESSON_STORY).flatMap(([id, x]) => Object.entries(x).map(([k, v]) => [`${id} ${k}`, v] as [string, Line[]])),
   ...Object.entries(EXAM_STORY).flatMap(([id, x]) => Object.entries(x).filter(([, v]) => isLineList(v)).map(([k, v]) => [`${id} ${k}`, v as Line[]] as [string, Line[]])),
 ];
+
+/** Eine Kopie ohne die genannten Felder */
+const omit = <T extends object>(o: T, ...fields: string[]): Record<string, unknown> => Object.fromEntries(Object.entries(o).filter(([k]) => !fields.includes(k)));
+/** Eine Zeile ohne die Fassungen (`on`), samt Reaktionen – so sieht die normale Tastatur sie */
+const withoutOn = (lines: readonly Line[]): unknown[] =>
+  lines.map((l) => ({ ...omit(l, 'on', 'choices'), ...(l.choices ? { choices: l.choices.map((c) => ({ ...omit(c, 'on', 'reply'), ...(c.reply ? { reply: withoutOn(c.reply) } : {}) })) } : {}) }));
+/** Die Zeilen mit Fassungen, samt Reaktionen */
+const withOn = (lines: readonly Line[]): Line[] => lines.flatMap((l) => [...(l.on ? [l] : []), ...withOn((l.choices ?? []).flatMap((c) => c.reply ?? []))]);
+/** Bauplan einer Zeile, der sich je Tastatur nie ändern darf: alles außer Text und Tasten, samt Antworten und Reaktionen */
+const skeleton = (lines: readonly Line[]): unknown[] =>
+  lines.map((l) => ({ ...omit(l, 'text', 'keys', 'on', 'choices'), choices: l.choices?.map((c) => ({ ...omit(c, 'text', 'label', 'on', 'reply'), reply: c.reply && skeleton(c.reply) })) }));
+const placeholders = (t: string): string[] => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
+
+describe('Fassungen je Tastatur (Line.on)', () => {
+  const ALL_LINES: [string, readonly Line[]][] = [...SCENES.map((s): [string, readonly Line[]] => [s.id, s.lines]), ...BOOK];
+
+  it('für die normale Tastatur ändert sich nichts: jede Zeile bleibt, wie sie steht – Text, Tasten, Antworten und Kennungen', () => {
+    for (const [name, lines] of ALL_LINES) {
+      const standard = linesForKeyboard(lines, 'standard');
+      expect(standard, name).toEqual(withoutOn(lines));
+      // Zeilen ohne Fassung kommen unverändert zurück
+      for (const l of lines.filter((x) => !x.on)) expect(forKeyboard(l, 'standard'), `${name}: ${l.text}`).toEqual(l);
+    }
+  });
+
+  it('jede andere Tastatur ändert nur Text und Tasten: Sprecher, Hintergrund, Chat, Zeit, Echo und alle Antworten samt Kennungen bleiben', () => {
+    for (const keyboard of KEYBOARD_IDS) for (const [name, lines] of ALL_LINES) expect(skeleton(linesForKeyboard(lines, keyboard)), `${name} (${keyboard})`).toEqual(skeleton(lines));
+  });
+
+  it('eine Fassung füllt dieselben Platzhalter wie die normale Zeile; Zeilen ohne Fassung bleiben für alle gleich', () => {
+    for (const [name, lines] of ALL_LINES) {
+      for (const l of withOn(lines)) {
+        for (const keyboard of KEYBOARD_IDS.filter((k) => k !== 'standard')) {
+          const v = forKeyboard(l, keyboard);
+          expect(placeholders(v.text), `${name} (${keyboard}): ${l.text}`).toEqual(placeholders(l.text));
+        }
+      }
+    }
+    for (const keyboard of KEYBOARD_IDS) for (const [name, lines] of ALL_LINES) for (const [i, l] of linesForKeyboard(lines, keyboard).entries()) if (!lines[i]!.on) expect(l.text, name).toBe(lines[i]!.text);
+  });
+
+  it('Corne: alle 46 Zeilen des Drehbuchs sind eingebaut, jede mit eigenem Text (die Tasten prüfen die Briefing-Tests); eine Fassung ohne Text ändert die Tasten', () => {
+    const lines = ALL_LINES.flatMap(([, ls]) => withOn(ls));
+    expect(lines.filter((l) => l.on!.corne !== 'same' && l.on!.corne.text !== undefined).length).toBeGreaterThanOrEqual(46);
+    for (const l of lines) {
+      const v = l.on!.corne;
+      if (v === 'same') continue;
+      if (v.text === undefined) expect(v.keys, l.text).not.toEqual(l.keys);
+      else expect(v.text, l.text).not.toBe(l.text);
+    }
+  });
+
+  it('Corne: wer zum Handeln mit einer Taste beim Namen auffordert („Finger auf F und J“), zeigt sie auf der kleinen Tastatur – die Tasten haben oft keine Schrift', () => {
+    const asks = /(Finger|Zeigefinger) auf [A-ZÄÖÜ]\b|zurück auf F und J/;
+    const problems: string[] = [];
+    for (const [name, lines] of ALL_LINES) for (const { line } of sceneLines(linesForKeyboard(lines, 'corne'), 'intern')) if (asks.test(line.text) && !line.keys?.length) problems.push(`${name}: ${line.text}`);
+    expect(problems).toEqual([]);
+    // auf der normalen Tastatur bleiben diese Zeilen ohne kleine Tastatur
+    const scene = SCENES.find((x) => x.id === 'a7-l3-done')!;
+    const ask = (k: 'corne' | 'standard') => linesForKeyboard(scene.lines, k).find((l) => l.text.startsWith('Antworte du.'))!;
+    expect(ask('corne').keys).toEqual(['KeyF', 'KeyJ']);
+    expect(ask('standard').keys).toBeUndefined();
+  });
+
+  /** Alle Texte der Corne-Fassung: Zeilen, Antworten und ihre Erwiderungen */
+  const texts = (lines: readonly Line[]): string[] => lines.flatMap((l) => [l.text, ...(l.choices ?? []).flatMap((c) => [c.label, c.text, ...texts(c.reply ?? [])])]);
+  const corneTexts = (): string[] => [...SCENES.map((s) => s.lines), ...BOOK.map(([, l]) => l)].flatMap((ls) => texts(linesForKeyboard(ls, 'corne')));
+
+  it.each(BUILT_LAYOUTS.map((b) => [b.data.id, b.layout] as const))('%s: wer Leertaste oder Enter mit einem Daumen nennt, nennt dessen Seite aus der Belegung (Leertaste links, Enter rechts)', (_, layout) => {
+    const sideOf = (home: string): string | undefined => (layout.homeKeyOf('lThumb') === home ? 'link' : layout.homeKeyOf('rThumb') === home ? 'recht' : undefined);
+    const [space, enter] = [sideOf(' '), sideOf('Enter')];
+    expect([space, enter]).toEqual(['link', 'recht']);
+    const named = corneTexts().flatMap((t) => {
+      const thumb = /\b(link|recht)(?:e|er|en) Daumen/.exec(t)?.[1];
+      const want = /Enter/.test(t) ? enter : /Leertaste/.test(t) ? space : undefined;
+      return thumb && want ? [{ t, ok: thumb === want }] : [];
+    });
+    expect(named.filter((n) => !n.ok).map((n) => n.t)).toEqual([]);
+    expect(named.length).toBeGreaterThanOrEqual(6); // Prolog (3), Briefing Auftrag 1 (2), die 0 in Akt 6
+  });
+
+  it('der Satz vor dem Zahlen-Paket gibt es in der Fassung der Corne', () => {
+    const scene = SCENES.find((x) => x.id === 'a6-badge-zahlen')!;
+    expect(scene.lines[0]!.text).toMatch(/Beide Hände/);
+    expect(forKeyboard(scene.lines[0]!, 'corne').text).toMatch(/Geheimfach/);
+  });
+});
 
 describe('Längen (Story-Regeln)', () => {
   it('eine korrigierte Nachricht zählt den durchgestrichenen Teil, ein Leerzeichen und den Text zusammen', () => {
@@ -586,11 +746,14 @@ describe('Längen (Story-Regeln)', () => {
 
   it(`Chat-Szenen: höchstens ${LIMITS.chatScene} Nachrichten (Nebenszenen ${LIMITS.sideScene}), je höchstens ${LIMITS.chatText} Zeichen (Zeilen mit Mini-Tastatur ${LIMITS.briefingKeysText})`, () => {
     const problems: string[] = [];
-    for (const s of SCENES) {
-      const max = s.trigger.on === 'side' || s.trigger.on === 'training' ? LIMITS.sideScene : LIMITS.chatScene;
-      const n = longestPath(s.lines).length;
-      if (n > max) problems.push(`${s.id}: ${n} Nachrichten (höchstens ${max})`);
-      for (const t of tooLong(s.lines, LIMITS.chatText)) problems.push(`${s.id}: ${[...t].length} Zeichen – ${t}`);
+    // für jede eingebaute Tastatur: ihre Fassungen der Zeilen gelten dieselben Grenzen
+    for (const keyboard of KEYBOARD_IDS) {
+      for (const s of scenesFor(keyboard)) {
+        const max = s.trigger.on === 'side' || s.trigger.on === 'training' ? LIMITS.sideScene : LIMITS.chatScene;
+        const n = longestPath(s.lines).length;
+        if (n > max) problems.push(`${s.id} (${keyboard}): ${n} Nachrichten (höchstens ${max})`);
+        for (const t of tooLong(s.lines, LIMITS.chatText)) problems.push(`${s.id} (${keyboard}): ${[...t].length} Zeichen – ${t}`);
+      }
     }
     expect(problems).toEqual([]);
   });
@@ -607,10 +770,13 @@ describe('Längen (Story-Regeln)', () => {
 
   it(`Bilderbuch: höchstens ${LIMITS.bookLines} Zeilen je Stück, je höchstens ${LIMITS.bookText} Zeichen`, () => {
     const problems: string[] = [];
-    for (const [name, lines] of BOOK) {
-      const n = longestPath(lines).length;
-      if (n > LIMITS.bookLines) problems.push(`${name}: ${n} Zeilen`);
-      for (const t of allTexts(lines)) if ([...t].length > LIMITS.bookText) problems.push(`${name}: ${[...t].length} Zeichen – ${t}`);
+    for (const keyboard of KEYBOARD_IDS) {
+      for (const [name, book] of BOOK) {
+        const lines = linesForKeyboard(book, keyboard);
+        const n = longestPath(lines).length;
+        if (n > LIMITS.bookLines) problems.push(`${name} (${keyboard}): ${n} Zeilen`);
+        for (const t of allTexts(lines)) if ([...t].length > LIMITS.bookText) problems.push(`${name} (${keyboard}): ${[...t].length} Zeichen – ${t}`);
+      }
     }
     expect(problems).toEqual([]);
   });
@@ -622,7 +788,7 @@ describe('Tageszeit (ifTime)', () => {
   const timed = (lines: readonly Line[]): Line[] => lines.flatMap((l) => [...(l.ifTime ? [l] : []), ...(l.choices ?? []).flatMap((c) => timed(c.reply ?? []))]);
   /** Form einer Szene für eine Zeit: Zeilenzahl, bei jeder Wahl die Form der Reaktion */
   const shape = (lines: readonly Line[], time: TimeInfo): unknown =>
-    availableLines(lines, { owned: new Set(), picks: {}, time }).map((l) => (l.choices ?? []).map((c) => shape(c.reply ?? [], time)));
+    availableLines(lines, { keyboard: 'standard', owned: new Set(), picks: {}, time }).map((l) => (l.choices ?? []).map((c) => shape(c.reply ?? [], time)));
   const ALL: [string, readonly Line[]][] = [...SCENES.map((s): [string, readonly Line[]] => [s.id, s.lines]), ...BOOK];
 
   it('Zeilen mit Zeitbedingung tragen keine eigenen Antworten', () => {
@@ -639,7 +805,7 @@ describe('Tageszeit (ifTime)', () => {
   it('Baron grüßt nach Tageszeit, Ada sagt sonntags, dass keine Post kommt', () => {
     const at = (day: number, hour: number) => timeOf(new Date(2026, 10, day, hour).getTime()); // 2026-11-01: Sonntag
     const text = (id: string, i: number, time: TimeInfo) =>
-      fillLine(availableLines(SCENES.find((s) => s.id === id)!.lines, { owned: new Set(), picks: {}, time })[i]!, timeVars(time)).text;
+      fillLine(availableLines(SCENES.find((s) => s.id === id)!.lines, { keyboard: 'standard', owned: new Set(), picks: {}, time })[i]!, timeVars(time)).text;
     expect(text('l3-s75', 1, at(3, 8))).toMatch(/^Guten Morgen, meine Lieben\./);
     expect(text('l3-s75', 1, at(3, 15))).toMatch(/^Guten Tag, meine Lieben\./);
     expect(text('l3-s75', 1, at(3, 19))).toMatch(/^Guten Abend, meine Lieben\./);

@@ -13,5 +13,5 @@ export function StoryScreen({ story, then }: { story: StoryRef; then: Screen }) 
   const owned = ownedItems(p, content);
   const time = useStoryTime();
   const vars = useStoryVars(undefined, time);
-  return <Dialog lines={storyLines(content, story)} vars={vars} avatar={p.avatar} context={{ owned, picks: p.story.picks, time }} onDone={() => go(then)} />;
+  return <Dialog lines={storyLines(content, story, p.keyboard)} vars={vars} avatar={p.avatar} context={{ keyboard: p.keyboard, owned, picks: p.story.picks, time }} onDone={() => go(then)} />;
 }

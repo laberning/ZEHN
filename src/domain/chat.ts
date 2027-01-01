@@ -2,7 +2,8 @@
 // Reine Funktionen; den Takt („tippt …“) gibt die Oberfläche vor.
 
 import { matchesTime, NEUTRAL_TIME, type TimeInfo } from './daytime.ts';
-import { availableLines, fillLine, matchesPicks, type ChatId, type Choice, type Line, type LineContext, type Picks } from './dialog.ts';
+import { availableLines, fillLine, forKeyboard, matchesPicks, type ChatId, type Choice, type Line, type LineContext, type Picks } from './dialog.ts';
+import type { KeyboardId } from './keyboard.ts';
 import type { Profile } from './profile.ts';
 import { unread } from './story.ts';
 import { findScene, type StoryScene } from './scenes.ts';
@@ -19,17 +20,26 @@ export interface ChatMessage {
 
 type Scenes = Pick<StoryContent, 'scenes'>;
 
+/** Wie eine Szene für diesen Agenten erscheint: `keyboard` wählt die Fassung jeder Zeile, `allPicks` sind die Antworten aller Szenen (Echo-Zeilen), `time` gilt für Zeilen mit ifTime */
+export interface SceneView {
+  keyboard: KeyboardId;
+  allPicks?: Picks;
+  time?: TimeInfo;
+}
+
 /**
- * Alle Nachrichten einer Szene in allen Chats; gewählte Antworten erscheinen mit ganzem Text und Reaktion.
- * `allPicks`: Antworten aller Szenen, für Echo-Zeilen (ifPicked) – wie beim Abspielen. `time`: für Zeilen mit ifTime.
+ * Alle Nachrichten einer Szene in allen Chats; gewählte Antworten erscheinen mit ganzem Text und Reaktion – in der Fassung der Tastatur (`view`),
+ * wie beim Abspielen.
  */
-export function sceneMessages(scene: StoryScene, picks: readonly string[], allPicks: Picks = {}, time: TimeInfo = NEUTRAL_TIME): ChatMessage[] {
+export function sceneMessages(scene: StoryScene, picks: readonly string[], view: SceneView): ChatMessage[] {
+  const { keyboard, allPicks = {}, time = NEUTRAL_TIME } = view;
   const out: ChatMessage[] = [];
   let cursor = 0;
   // Zeilen ohne eigenen Chat stehen im Chat der Szene; Antwort und Reaktion im Chat der fragenden Zeile
   const walk = (lines: readonly Line[], fallback: ChatId) => {
-    for (const line of lines) {
-      if (!matchesPicks(line, allPicks) || !matchesTime(line.ifTime, time)) continue;
+    for (const original of lines) {
+      if (!matchesPicks(original, allPicks) || !matchesTime(original.ifTime, time)) continue;
+      const line = forKeyboard(original, keyboard);
       const chat = line.chat ?? fallback;
       out.push({ key: `${scene.id}:${out.length}`, sceneId: scene.id, chat, line: { ...line, choices: undefined } });
       if (!line.choices?.length) continue;
@@ -49,7 +59,7 @@ export function chatHistory(p: Profile, story: Scenes, chat: ChatId, exclude: Re
   return p.story.log.flatMap((l) => {
     const scene = findScene(story, l.id);
     if (!scene || exclude.has(l.id)) return [];
-    return sceneMessages(scene, p.story.picks[l.id] ?? [], p.story.picks, time).filter((m) => m.chat === chat);
+    return sceneMessages(scene, p.story.picks[l.id] ?? [], { keyboard: p.keyboard, allPicks: p.story.picks, time }).filter((m) => m.chat === chat);
   });
 }
 
@@ -65,7 +75,7 @@ const isPreview = (m: ChatMessage) => m.line.speaker !== 'system' && !!m.line.te
 export function incomingMessage(p: Profile, story: Scenes, chat?: ChatId, time: TimeInfo = NEUTRAL_TIME): ChatMessage | null {
   for (const id of unread(p, story, chat)) {
     const scene = findScene(story, id);
-    const m = scene && sceneMessages(scene, [], p.story.picks, time).find((m) => (!chat || m.chat === chat) && isPreview(m));
+    const m = scene && sceneMessages(scene, [], { keyboard: p.keyboard, allPicks: p.story.picks, time }).find((m) => (!chat || m.chat === chat) && isPreview(m));
     if (m) return m;
   }
   return null;

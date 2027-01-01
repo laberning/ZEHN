@@ -6,6 +6,7 @@ import { SHIFT_LEFT, SHIFT_RIGHT, STANDARD } from './keyboard.ts';
 import { ALPHA, applyKeystrokes, updateKeyStat, type ScoredKeystroke } from './keyStats.ts';
 import { applyLatched } from './mastery.ts';
 import { HOW_KINDS, dominantHow, missKind, strokeHow, type HowShares } from './movement.ts';
+import { KEYNIK_KEYBOARD } from '../test/keyboard.ts';
 
 const slip = (expected: string, typed: string, extra: Partial<ScoredKeystroke> = {}): ScoredKeystroke => ({ expected, correct: false, ms: null, typed, ...extra });
 const hit = (expected: string, extra: Partial<ScoredKeystroke> = {}): ScoredKeystroke => ({ expected, correct: true, ms: 300, typed: expected, ...extra });
@@ -123,5 +124,23 @@ describe('Umschalt-Muster verblasst', () => {
     stats = applyKeystrokes(STANDARD, stats, capitals(5, 'left'));
     expect(dominantHow(stats[SHIFT_LEFT])).toBeNull(); // 5 von 15: verblasst
     expect(stats[SHIFT_LEFT]?.howSamples).toBe(15);
+  });
+});
+
+describe('missKind auf der Corne: Haltetaste', () => {
+  it('eine Reihe daneben auf derselben Ebene bleibt zu hoch / zu tief', () => {
+    expect(missKind(KEYNIK_KEYBOARD, slip('4', '7'))).toBe('up'); // J → U, beide mit Zahlen
+    expect(missKind(KEYNIK_KEYBOARD, slip('7', '4'))).toBe('down');
+  });
+
+  it('vergessene oder falsche Haltetaste ist keine Nachbarreihe und keine andere Hand', () => {
+    expect(missKind(KEYNIK_KEYBOARD, slip('4', 'u'))).toBeNull(); // ohne Zahlen
+    expect(missKind(KEYNIK_KEYBOARD, slip('u', '4'))).toBeNull();
+    expect(missKind(KEYNIK_KEYBOARD, slip('"', '4'))).toBeNull(); // Symbole statt Zahlen
+    expect(missKind(KEYNIK_KEYBOARD, slip('e', '2'))).toBeNull();
+  });
+
+  it('vorgegriffen gilt weiter', () => {
+    expect(missKind(KEYNIK_KEYBOARD, slip('4', '5'), '5')).toBe('ahead');
   });
 });

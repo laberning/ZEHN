@@ -286,6 +286,7 @@ export const CHAT_SCENES: StoryScene[] = [
       hub('Er ist noch drin. Im Archiv. Er zieht Akten. Alte. Ich kann ihn hören. Zwei Finger.'),
       ada('Die Station hat eine Sperre. Codewort. Benno hat alles mit Vanille gesichert. Immer.'),
       ada('Tipp es. Zeigefinger auf F, dann runter aufs V. Der Rest liegt daneben.', {
+        on: { corne: { keys: ['KeyF', 'KeyV'] } },
         choices: [ans('vanille', 'vanille', 'vanille', [kr('Vanille. Mit V aus der unteren Reihe. Die Station ist aus. Sein Gerät lädt heute nicht mehr. 🔋')], { typed: 'vanille' })],
       }),
       kr('Zwei Finger im Archiv. Was sucht er in alten Akten? Und warum ausgerechnet heute Nacht?'),

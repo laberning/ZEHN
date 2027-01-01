@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { encodeBackup } from '../../app/backup.ts';
 import { REPO_URL, START_TEXTS } from '../../content/texts/shell.ts';
+import { DEFAULT_LAYOUT } from '../../domain/layoutRegistry.ts';
 import { defaultAvatar } from '../../content/wardrobe.ts';
 import { profile } from '../../test/factories.ts';
 import { renderApp } from '../../test/renderApp.tsx';
@@ -128,6 +129,32 @@ describe('Profile', () => {
     expect(screen.queryByRole('button', { name: /Strickjacke/ })).toBeNull(); // gesperrt: bei der Rekrutierung ausgeblendet
   });
 
+  it('Rekrutierung: zwei Ausrüstungen, die normale Tastatur ist vorgewählt; darunter ein Satz zur gewählten Tastatur, nichts zur Corne', async () => {
+    const app = await renderApp(undefined, { screen: { name: 'create' } });
+    const equipment = within(screen.getByText('Ausrüstung').closest('.field') as HTMLElement);
+    expect(equipment.getAllByRole('button').map((b) => b.textContent)).toEqual(['Normale Tastatur', 'Corne46-Tastatur (experimentell)']);
+    expect(equipment.getByRole('button', { name: 'Normale Tastatur' })).toHaveAttribute('aria-pressed', 'true');
+    expect(equipment.getByRole('button', { name: /Corne/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(equipment.getByText('QWERTZ-Tastatur mit deutscher Tastenbelegung.')).toBeInTheDocument();
+    expect(equipment.queryByText(/Corne mit 46 Tasten/)).toBeNull();
+    await app.user.type(screen.getByPlaceholderText('Wie heißt du?'), 'Lena');
+    await app.press('{Enter}');
+    expect(app.store.getState().current?.keyboard).toBe('standard');
+  });
+
+  it('Rekrutierung: die Corne wählen legt einen Agenten mit der Corne an', async () => {
+    const app = await renderApp(undefined, { screen: { name: 'create' } });
+    await app.user.click(screen.getByRole('button', { name: /Corne46-Tastatur/ }));
+    expect(screen.getByRole('button', { name: /Corne46-Tastatur/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Normale Tastatur' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(`Dafür brauchst du eine Corne mit 46 Tasten und der Belegung ${DEFAULT_LAYOUT.name}.`)).toBeInTheDocument();
+    expect(screen.queryByText('QWERTZ-Tastatur mit deutscher Tastenbelegung.')).toBeNull();
+    await app.user.type(screen.getByPlaceholderText('Wie heißt du?'), 'Lena');
+    await app.press('{Enter}');
+    expect(app.store.getState().current?.keyboard).toBe('corne');
+    expect((await app.repo.list())[0]?.keyboard).toBe('corne');
+  });
+
   it('Rekrutierung: Esc führt zurück zur Startseite', async () => {
     const app = await renderApp(undefined, { screen: { name: 'create' } });
     await app.press('{Escape}');
@@ -153,6 +180,14 @@ describe('Profile', () => {
       expect(app.store.getState().screen).toEqual(create);
       await app.user.keyboard('{Escape}');
       expect(app.store.getState().screen).toEqual({ name: 'profiles' });
+    });
+
+    it('eine andere Tastatur gewählt: Esc fragt ebenfalls nach', async () => {
+      const app = await open();
+      await app.user.click(screen.getByRole('button', { name: /Corne46-Tastatur/ }));
+      await app.press('{Escape}');
+      expect(screen.getByText(ROW)).toBeInTheDocument();
+      expect(app.store.getState().screen).toEqual(create);
     });
 
     it('nur Leerzeichen im Vornamen zählen nicht als Eingabe', async () => {

@@ -9,21 +9,24 @@
 
 import type { Line } from '../../../domain/dialog.ts';
 import { ada, ans, bar, erz, kr } from '../builders.ts';
-import type { ExamStory, LessonStory, ModuleLabel } from '../../../domain/book.ts';
+import type { ExamStory, Handover, LessonStory, ModuleLabel } from '../../../domain/book.ts';
 
 export const PROLOG: Line[] = [
   // Wochentag und Tageszeit sind echt ({jetzt}); der Satz danach hat drei Fassungen, zu jeder Zeit gilt genau eine
   erz('Bad Qwertz, {jetzt}. Über Nacht ist etwas verschwunden. Nur was? (Weiter mit Enter ⏎, der großen Taste rechts.)', {
+    on: { corne: { text: 'Bad Qwertz, {jetzt}. Über Nacht ist etwas verschwunden. Nur was? (Weiter mit Enter ⏎, rechter Daumen.)', keys: ['Enter'] } },
     scene: 'backstube',
     keys: ['Enter'],
     ifTime: { daypart: ['morgen'] },
   }),
   erz('Bad Qwertz, {jetzt}. Heute ist etwas verschwunden. Nur was? (Weiter mit Enter ⏎, der großen Taste rechts.)', {
+    on: { corne: { text: 'Bad Qwertz, {jetzt}. Heute ist etwas verschwunden. Nur was? (Weiter mit Enter ⏎, rechter Daumen.)', keys: ['Enter'] } },
     scene: 'backstube',
     keys: ['Enter'],
     ifTime: { daypart: ['mittag', 'nachmittag', 'abend'] },
   }),
   erz('Bad Qwertz, {jetzt}. Mitten in der Nacht ist etwas verschwunden. Nur was? (Weiter mit Enter ⏎, der großen Taste rechts.)', {
+    on: { corne: { text: 'Bad Qwertz, {jetzt}. Mitten in der Nacht ist etwas verschwunden. Nur was? (Weiter mit Enter ⏎, rechter Daumen.)', keys: ['Enter'] } },
     scene: 'backstube',
     keys: ['Enter'],
     ifTime: { daypart: ['nacht'] },
@@ -54,20 +57,48 @@ export const PROLOG: Line[] = [
   }),
 ];
 
+/**
+ * Die Übergabe für andere Tastaturen: ein eigenes Bilderbuch-Stück nach dem Prolog, vor dem Hauptquartier, nur für neue Agenten.
+ * Je eingebaute Tastatur außer der normalen ein Eintrag; `'same'` heißt: keine Übergabe. Quelle der Texte: Drehbuch Projekt Hörnchen (liegt nicht im Repository).
+ */
+export const HANDOVER: Handover = {
+  corne: [
+    ada('Bevor es losgeht: Du bekommst eine Spezialausrüstung. Streng geheim. Deckname: Hörnchen.', { scene: 'keller' }),
+    kr('Ada! Jemand hat die Tastatur durchgesägt! Genau in der Mitte! Sabotage!'),
+    ada('Das gehört so, Krümel. Eine Hälfte für jede Hand. Du stellst sie so weit auseinander, wie deine Schultern breit sind.', { keys: ['KeyF', 'KeyJ'] }),
+    ada('Dann knicken die Handgelenke nicht ab, und die Schultern bleiben locker. Das ist entspannter, auch nach langem Tippen.', {
+      keys: ['KeyF', 'KeyJ'],
+      choices: [
+        ans('zahlen', 'Und die Zahlen?', 'Und wo sind die Zahlen?', [
+          kr('Geklaut! Ich wusste es!'),
+          ada('Nein. Sie liegen in einem Geheimfach. Taste halten, und sie sind da. Das zeige ich dir, wenn du es brauchst.'),
+        ]),
+        ans('hoernchen', 'Warum Hörnchen?', 'Warum heißt sie Hörnchen?', [ada('Sie heißt Corne. Das ist Französisch für Horn. Und ich bin Bäckerin.')]),
+      ],
+    }),
+    ada('Fast alle Buchstaben liegen unter denselben Fingern wie auf jeder anderen Tastatur. Der Rest ist Übung.'),
+    kr('46 Tasten. Ich habe nachgezählt. Und in der ganzen Stadt weiß niemand davon. Piep!'),
+  ],
+};
+
 // Bilderbuch-Szenen eines Auftrags. Alles andere erzählt der Chat (chat.ts):
 // nur das Briefing von Auftrag 1 (der Einstieg mit Tastatur) und der Auftritt des Barons am Ende von Auftrag 6.
 export const LESSON_STORY: Record<string, LessonStory> = {
   'm1-l1': {
     briefing: [
-      ada('Erste Lektion: die Grundstellung. Leg deine Zeigefinger auf F und J.', { keys: ['KeyF', 'KeyJ'] }),
+      ada('Erste Lektion: die Grundstellung. Leg deine Zeigefinger auf F und J.', {
+        keys: ['KeyF', 'KeyJ'],
+        on: { corne: { text: 'Erste Lektion: die Grundstellung. Die Zeigefinger liegen in der mittleren Reihe, auf der zweiten Taste von innen.', keys: ['KeyF', 'KeyJ'] } },
+      }),
       ada('Spürst du die kleinen Hubbel? Damit findest du die Tasten, ohne hinzuschauen.', {
+        on: { corne: { text: 'Spürst du die kleinen Hubbel? Das sind F und J. Steht auf deinen Tasten nichts, hilft die Tastatur auf dem Bildschirm.', keys: ['KeyF', 'KeyJ'] } },
         choices: [
           ans('spuer', 'Ich spür sie!', 'Ich spür sie!', [kr('Piep! Hubbel gefunden. Und ab jetzt: nicht auf die Tastatur gucken!')]),
           ans('huckel', 'Welche Hubbel?', 'Welche Hubbel?', [ada('Fühl mal unten auf F und J. Kleine Striche.'), kr('Brille putzen hilft nicht. Finger benutzen!')]),
         ],
       }),
-      ada('Die Daumen liegen auf der Leertaste, dem langen Balken unten. Sie macht die Lücke zwischen zwei Wörtern.', { keys: ['Space'] }),
-      ada('Enter ⏎ ist die große Taste rechts, für den rechten kleinen Finger. Damit geht es überall weiter.', { keys: ['Enter'] }),
+      ada('Die Daumen liegen auf der Leertaste, dem langen Balken unten. Sie macht die Lücke zwischen zwei Wörtern.', { keys: ['Space'], on: { corne: { text: 'Der linke Daumen liegt auf der Leertaste, ganz innen. Sie macht die Lücke zwischen zwei Wörtern.', keys: ['Space'] } } }),
+      ada('Enter ⏎ ist die große Taste rechts, für den rechten kleinen Finger. Damit geht es überall weiter.', { keys: ['Enter'], on: { corne: { text: 'Enter ⏎ liegt gegenüber, für den rechten Daumen. Damit geht es überall weiter.', keys: ['Enter'] } } }),
       ada("Krümel muss sich erst auf deine Finger einstellen. Jede Runde macht sein Auge schärfer. Ist es scharf, geht's weiter.", {
         choices: [
           ans('fehlt', 'Was fehlt noch?', 'Und woher weiß ich, was noch fehlt?', [kr('Das zeige ich dir beim Tippen: Jede neue Taste bekommt ein Siegel mit drei Riegeln. Ich liebe Siegel.')]),
