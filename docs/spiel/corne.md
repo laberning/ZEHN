@@ -39,6 +39,7 @@ Wo genau, zeigt die Bildschirmtastatur: Die Taste zum Halten und die Zieltaste l
 - **Antworten wählen:** Mit **I** (hoch) und **K** (runter) bewegst du die Markierung, mit Enter wählst du. So brauchst du keine Ebene; später liegen auf denselben Plätzen die Pfeile. Der Hinweis unter den Antworten nennt die Tasten.
 - **Spielhalle:** Im Tresorknacker kommen die Codes in Blöcken. Zeichen, für die du dieselbe Taste hältst, stehen beieinander, und ein Code wechselt höchstens einmal die Ebene. Im Buchstabenregen liegen die beiden Zeichen eines Paares immer auf derselben Ebene.
 - **Agentenakte:** Die Wärmekarte schaltest du mit Knöpfen zwischen den Ebenen um.
+- **Krümels Lampen:** Die drei Lampen sitzen nur auf der linken Hälfte, oben neben dem T.
 
 ## Tastatur verbinden
 

@@ -15,6 +15,7 @@ import type { Reward } from './record.ts';
 import type { Rank } from './rewards.ts';
 import { roundReview, type RoundReview } from './roundReview.ts';
 import { createRng } from './rng.ts';
+import { streakAfter } from './streak.ts';
 import { generateText, lengthForDuration } from './textGenerator.ts';
 import { applyKey, expectedChar, isDone, layoutMismatch, noteDiscarded, startTyping, typingResult, type ErrorMode, type KeyPress, type SessionResult, type TypingState } from './typing.ts';
 
@@ -118,6 +119,8 @@ export interface MissionState {
   typing: TypingState;
   done: RoundDone[];
   press: KeyPress | null;
+  /** Richtige Anschläge in Folge über die Runden des Durchgangs (Krümels Lampen, `streak.ts`) */
+  streak: number;
   layoutHint: boolean;
   /** Tastenprofil ohne die Anschläge der laufenden Runde (wächst mit jeder gespeicherten Runde) */
   baseStats: KeyStats;
@@ -138,7 +141,7 @@ export type MissionAction =
 
 export function missionStart(layout: KeyboardLayout, rounds: Round[], first: TypingState, stats: KeyStats = {}, latches: Latches = {}): MissionState {
   if (rounds.length === 0) throw new Error('missionStart: keine Runden');
-  return { layout, rounds, index: 0, phase: 'typing', typing: first, done: [], press: null, layoutHint: false, baseStats: stats, runStartStats: stats, runStartLatches: latches, story: NO_STORY };
+  return { layout, rounds, index: 0, phase: 'typing', typing: first, done: [], press: null, streak: 0, layoutHint: false, baseStats: stats, runStartStats: stats, runStartLatches: latches, story: NO_STORY };
 }
 
 export const currentRound = (s: MissionState): Round => s.rounds[s.index]!;
@@ -154,6 +157,7 @@ export function missionReducer(s: MissionState, a: MissionAction): MissionState 
         ...s,
         typing: k.typing,
         press: k.press,
+        streak: streakAfter(s.streak, s.typing, k.typing),
         layoutHint: s.layoutHint || layoutMismatch(expectedChar(s.typing), a.ch),
         phase: isDone(k.typing) ? 'saving' : 'typing',
       };

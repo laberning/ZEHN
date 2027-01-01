@@ -209,6 +209,7 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: mastered('m7-l2'),
     lines: [
       ada('Die Klammern sitzen. Vier Finger rechts, ganz hoch, Daumen hält Alt Gr. Der Plan ist ganz.', { ...obj('m7-l2', 1), on: { corne: { text: 'Die Klammern sitzen. Der Mittelfinger macht auf, der Zeigefinger macht zu. Der Plan ist ganz.' } } }),
+      kr('Ottis Maschinen laufen mit geklauten Buchstaben. Deine Lampen mit deinen eigenen.'),
       kr('Maschine 4: Chat rein, lernt, Tippi raus. Sie hört auf Klammern: {stopp} hält sie eine Minute an.'),
       ada('Klammer auf, Wort, Klammer zu. Zeigefinger 7, Mittelfinger 8, Ringfinger 9, kleiner Finger 0.', {
         on: { corne: { text: 'Halt das Geheimfach auf und tipp { auf E. Lass los und tipp das Wort. Dann wieder auf und } auf R.' } },

@@ -43,6 +43,8 @@ Jeder Auftrag bringt dir neue Tasten bei.
 
 **Fehler:** Bei einem Fehler geht es erst mit der richtigen Taste weiter. Mit dem **Flow-Chip** (Knopf im Hauptquartier, neben „Sound“) leuchten Fehler nur rot, und du tippst weiter. Du kannst jederzeit umschalten. Der Chip gilt für Übungen, Einsätze und Spielhalle haben eigene Regeln.
 
+**Krümels Lampen:** Bald nach dem Start lötet Krümel dir drei runde Lampen an die Tastatur auf dem Bildschirm. Sie heißen: „Meine Finger treffen gerade sicher.“ Nach 10, 25 und 50 richtigen Tasten hintereinander geht je eine an, und der Rand der Tastatur leuchtet heller. Bei einem Fehler geht genau eine aus, die anderen bleiben. Die Lampen zählen über die Runden weiter, bis der Auftrag für diesmal vorbei ist; im Einsatz beginnt jeder Versuch mit ausgeschalteten Lampen. Ohne Tastaturbild (Blind tippen) gibt es keine Lampen.
+
 **Blind tippen:** Wenn du magst, blendest du die Tastatur auf dem Bildschirm aus (Knopf „Tastatur: an“ im Hauptquartier und oben am Schreibtisch; mit der Blindflug-Brille aus Akt 7 heißt er „Blindflug“). Text, Siegel und die Zeile mit dem nächsten Finger bleiben. Hast du in der Runde noch keine Taste getippt (oder stehst du zwischen zwei Runden), wirkt der Knopf sofort. Ist schon getippt, gilt er ab der nächsten Runde: Dann steht an der Stelle der Tastatur eine Zeile („Die Tastatur verschwindet ab der nächsten Runde.“ bzw. „Die Tastatur kommt ab der nächsten Runde zurück.“), und die laufende Runde bleibt, wie sie ist. Du kannst jederzeit zurückschalten, und nach der Runde sagt Krümel einen Satz dazu. Er gilt in Aufträgen, im Training und in Bennos Tippstunde, nicht im Einsatz.
 
 ### Die Siegel: Wann ist ein Auftrag geschafft?

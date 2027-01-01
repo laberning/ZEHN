@@ -46,6 +46,8 @@ interface Props {
   target?: string;
   /** Letzter Anschlag (für Treffer-/Fehler-Animation) */
   press?: KeyPress | null;
+  /** Krümels Lampen im Gehäuse: wie viele an sind (0 bis 3); ohne die Angabe hat es keine */
+  lamps?: number;
   /** Wärmekarte statt Fingerfarben (Akte): Taste → 0..1, null = misst noch, fehlt = nicht gelernt */
   heat?: Readonly<Record<string, number | null>>;
   /** Kleinere Höchstgröße (Spielhalle, Wärmekarte, Mini-Tastatur der Gespräche) */
@@ -66,7 +68,7 @@ interface Props {
   corner?: React.ReactNode;
 }
 
-export function Keyboard({ layout: given, learned, target, press, heat, small, layer, rings, highlightCodes = [], state, corner }: Props) {
+export function Keyboard({ layout: given, learned, target, press, lamps, heat, small, layer, rings, highlightCodes = [], state, corner }: Props) {
   const own = useKeyboardLayout();
   const layout = given ?? own;
   const shape = layout.shape;
@@ -159,13 +161,13 @@ export function Keyboard({ layout: given, learned, target, press, heat, small, l
     <div className={`keyboard ${heat ? 'heatmap' : ''} ${shape ? 'free' : ''}`} aria-hidden="true">
       {shape ? (
         <div className="kb-free" style={{ aspectRatio: `${shape.width} / ${shape.height}` }}>
-          <KeyboardCase layout={layout} />
+          <KeyboardCase layout={layout} lamps={lamps} />
           {layout.keys.map((k) => cap(k, boxOf(k.at as Place, shape)))}
           {shape.extras.map((x) => cap(x, boxOf(x.at, shape)))}
         </div>
       ) : (
         <>
-          <KeyboardCase layout={layout} />
+          <KeyboardCase layout={layout} lamps={lamps} />
           {rows.map((row, ri) => (
             <div className="kb-row" key={ri}>
               {row.cells.map((c) => cap(c))}

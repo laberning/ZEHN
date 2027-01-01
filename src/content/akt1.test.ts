@@ -2,6 +2,8 @@
 // Alles, was für jeden Akt gilt, steht in course.test.ts, story.test.ts und rewards.test.ts und liest das Prüfprofil `check` des Bündels.
 
 import { describe, expect, it } from 'vitest';
+import { STORY } from '../app/rules.ts';
+import { LAMP_SCENE } from '../domain/streak.ts';
 import { AKT1 } from './story/akt1/index.ts';
 
 describe('Akt 1', () => {
@@ -15,5 +17,12 @@ describe('Akt 1', () => {
     ]);
     expect(f.firewall.backdoor).toBe('Firewall: wackelig – Einsatz nachholen');
     expect(f.closing).toBe('Den Rest knacken wir als Nächstes. Bis dahin: Spielhalle und Training.');
+  });
+});
+
+describe('Akt 1: Krümels Lampen', () => {
+  it('Krümel erklärt sie in einer eigenen Szene bei 25 % von Auftrag 1, direkt nach `l1-s25`', () => {
+    const at = STORY.scenes.findIndex((s) => s.id === 'l1-s25');
+    expect(STORY.scenes[at + 1]).toMatchObject({ id: LAMP_SCENE, chat: 'kruemel', trigger: { on: 'stage', lessonId: 'm1-l1', at: 0.25 } });
   });
 });

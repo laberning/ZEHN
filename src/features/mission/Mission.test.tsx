@@ -5,6 +5,7 @@ import type { StoryScene } from '../../domain/scenes.ts';
 import type { StoryContent } from '../../domain/storyContent.ts';
 import { COURSE } from '../../content/course.ts';
 import { STORY } from '../../app/rules.ts';
+import { LAMP_SCENE, lampsOn } from '../../domain/streak.ts';
 import { STANDARD } from '../../domain/keyboard.ts';
 import { keyStat, mastered, masteredModule, PUNCT_COURSE, REAL_BOOK, SHIFT_COURSE, TEST_RULES, profile, storyLog, T0 } from '../../test/factories.ts';
 import { stubMedia } from '../../test/media.ts';
@@ -26,6 +27,27 @@ describe('Auftrag', () => {
     expect(app.store.getState().current?.history).toHaveLength(1);
     await app.press('{Enter}');
     expect(screen.getByText(/Kalibrierung 2\/2/)).toBeInTheDocument();
+  });
+
+  it('Tastentöne: Klick, tieferer Klick der Leertaste, Fehlerton; Krümels Lampen bleiben über die Runden an', async () => {
+    const app = await renderApp(undefined, { profiles: [profile({ story: storyLog([LAMP_SCENE]) })], select: 'p1', screen: mission });
+    const on = () => app.container.querySelectorAll('.kb-lamp.on').length;
+    const text = currentText(app.container);
+    const space = text.indexOf(' ');
+    await app.type(text.slice(0, space));
+    expect(app.sound.played.at(-1)).toBe('key');
+    await app.type(' ');
+    expect(app.sound.played.at(-1)).toBe('space');
+    await app.type('q');
+    expect(app.sound.played.at(-1)).toBe('error');
+    await app.type(text.slice(space + 1));
+    await screen.findByText(/Kalibrierung 1\/2 geschafft/);
+    // die Runde ist lang genug für zwei Lampen ohne Fehler nach dem einen
+    expect(app.sound.played).toContain('lamp1');
+    const lit = lampsOn(text.length - space - 1);
+    expect(lit).toBeGreaterThan(0);
+    await app.press('{Enter}');
+    expect(on()).toBe(lit);
   });
 
   it('Tippphase in Fensterhöhe: mit Siegeln mit Seitenleiste, im Zwischenergebnis und in der Nachbesprechung normale Seite', async () => {

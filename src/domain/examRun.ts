@@ -5,6 +5,7 @@ import { findModule, keysUpTo, lastLessonOf, moduleKeys, allWords, type Course, 
 import { examTextLength, type ExamEvaluation } from './exam.ts';
 import type { Reward } from './record.ts';
 import { createRng } from './rng.ts';
+import { streakAfter } from './streak.ts';
 import { generateText } from './textGenerator.ts';
 import { applyKey, isDone, noteDiscarded, startTyping, type KeyPress, type SessionResult, type TypingState } from './typing.ts';
 
@@ -30,6 +31,8 @@ export interface ExamRunState {
   now: number;
   errors: number;
   press: KeyPress | null;
+  /** Richtige Anschläge in Folge (Krümels Lampen, `streak.ts`); ein neuer Versuch beginnt bei 0 */
+  streak: number;
   outcome: ExamOutcome | null;
 }
 
@@ -58,7 +61,7 @@ export function examTyping(course: Course, moduleId: string, seed: number): Typi
 }
 
 export function examRunStart(module: Module, typing: TypingState): ExamRunState {
-  return { phase: 'ready', count: COUNTDOWN_FROM, typing, durationMs: module.exam.durationSec * 1000, startedAt: 0, now: 0, errors: 0, press: null, outcome: null };
+  return { phase: 'ready', count: COUNTDOWN_FROM, typing, durationMs: module.exam.durationSec * 1000, startedAt: 0, now: 0, errors: 0, press: null, streak: 0, outcome: null };
 }
 
 export const timeLeftMs = (s: ExamRunState): number => (s.phase === 'run' || s.phase === 'saving' ? Math.max(0, s.durationMs - (s.now - s.startedAt)) : s.durationMs);
@@ -82,6 +85,7 @@ export function examReducer(s: ExamRunState, a: ExamAction): ExamRunState {
         now: a.now,
         errors: s.errors + (k.ok ? 0 : 1),
         press: k.press,
+        streak: streakAfter(s.streak, s.typing, k.typing),
         phase: isDone(k.typing) ? 'saving' : 'run',
       };
     }
@@ -96,7 +100,7 @@ export function examReducer(s: ExamRunState, a: ExamAction): ExamRunState {
       return s.phase === 'saving' ? { ...s, phase: 'result', outcome: a.outcome } : s;
     case 'retry':
       return s.phase === 'result'
-        ? { ...s, phase: 'countdown', count: COUNTDOWN_FROM, typing: a.typing, errors: 0, press: null, outcome: null }
+        ? { ...s, phase: 'countdown', count: COUNTDOWN_FROM, typing: a.typing, errors: 0, press: null, streak: 0, outcome: null }
         : s;
   }
 }

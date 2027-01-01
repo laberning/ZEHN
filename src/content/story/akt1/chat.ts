@@ -32,6 +32,20 @@ export const CHAT_SCENES: StoryScene[] = [
       ada('Weiter so. Und Krümel: keine Fotos von Kunden.'),
     ],
   },
+  // Krümels Lampen an der Tastatur (`domain/streak.ts`): eine eigene Szene am selben Auslöser, `l1-s25` ist voll
+  {
+    id: 'l1-lampen',
+    chat: 'kruemel',
+    trigger: stage('m1-l1', 0.25),
+    lines: [
+      kr('Ich hab drei Lampen an deine Tastatur gelötet. Triffst du sicher, machen deine Finger Strom.', {
+        choices: [
+          ans('strom', 'Strom?', 'Strom aus Fingern?', [kr('Frag nicht. Ada lädt damit schon ihr Handy.')]),
+          ans('fehler', 'Und bei Fehlern?', 'Und wenn ich danebentippe?', [kr('Dann geht eine aus. Nur eine. Ich bin ja kein Unmensch. Ich bin eine Drohne.')]),
+        ],
+      }),
+    ],
+  },
   {
     id: 'l1-s50',
     chat: 'intern',

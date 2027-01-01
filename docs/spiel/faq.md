@@ -12,8 +12,11 @@ Weil ein Auftrag erst geschafft ist, wenn die neuen Tasten sicher sitzen. Die Si
 **Muss ich jeden Fehler korrigieren?**
 In den Übungen ja: Es geht erst mit der richtigen Taste weiter, damit sich keine falschen Griffe einschleichen. Im Hauptquartier kannst du den **Flow-Chip** einschalten. Dann leuchten Fehler nur rot, und du tippst weiter. Du kannst jederzeit umschalten. Einsätze und Spielhalle haben ihre eigenen Regeln.
 
+**Was sind die Lampen an der Tastatur?**
+Krümels Lampen zeigen, dass deine Finger gerade sicher treffen: nach 10, 25 und 50 richtigen Tasten hintereinander geht je eine an. Ein Fehler schaltet nur eine aus. Punkte bringen sie keine, und für die Siegel zählen sie nicht.
+
 **Gibt es Ton?**
-Ja, kurze und leise Effekte: Tastenklick, ein sanfter Fehlerton, eine kleine Melodie bei Erfolgen. Musik gibt es bewusst nicht. Im Hauptquartier schaltest du den Ton ab.
+Ja, kurze und leise Effekte: ein weicher Tastenklick (die Leertaste klingt tiefer), ein freundlicher Fehlerton, ein kurzer Zweiklang, wenn eine von Krümels Lampen angeht, und eine kleine Melodie bei Erfolgen. Musik gibt es bewusst nicht. Im Hauptquartier schaltest du den Ton ab.
 
 **Ich habe den letzten Akt geschafft. Wie geht es weiter?**
 Dann kommt ein Bildschirm, auf dem die Geschichte zu Ende geht: Du hast alle sieben Akte gespielt. Üben geht weiter: Aufträge wiederholen, in der Spielhalle spielen, Extra-Fälle lösen und dich umziehen. Auch Bennos Tippstunde wartet im Hauptquartier: eine Runde mit allen Tasten, deinen Schwächen und Sätzen aus der Geschichte, so oft du willst. Dabei melden sich die Figuren mit kleinen Nachrichten, und nach der zweiten Runde schickt die Stadt die Fälle der Woche (fünf kleine Fälle unter „Extra“, ohne Gadget). Danach siehst du, wie viel schneller und genauer du seit Akt 1 geworden bist. Und [sag uns Bescheid](rueckmeldung.md), dass du so weit gekommen bist.

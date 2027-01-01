@@ -233,7 +233,7 @@ export function Mission({ lessonId, training }: { lessonId: string; training?: T
           </button>
         </div>
       ) : (
-        <TypingPanel typing={s.typing} learned={learned} frame={label(round)} press={s.press} layoutHint={s.layoutHint} capsLock={capsLock} numpad={numpad} rings={seals ?? undefined} showKeyboard={!blind} notice={p.settings.blind !== blind ? blindPending(p.settings.blind) : undefined} />
+        <TypingPanel typing={s.typing} learned={learned} frame={label(round)} press={s.press} streak={s.streak} layoutHint={s.layoutHint} capsLock={capsLock} numpad={numpad} rings={seals ?? undefined} showKeyboard={!blind} notice={p.settings.blind !== blind ? blindPending(p.settings.blind) : undefined} />
       )}
       {escAgain && <EscapeAgain text={ESC_AGAIN.round} />}
     </div>

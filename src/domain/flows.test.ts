@@ -56,6 +56,16 @@ describe('Auftrag', () => {
     expect(seen('training').some((t) => t.includes(sentence))).toBe(false);
   });
 
+  it('Krümels Lampen: die Serie läuft über die Runden eines Durchgangs weiter', () => {
+    const rounds = planRounds(TEST_COURSE, 'a1');
+    let s = typeAll(missionStart(STANDARD, rounds, roundTyping(TEST_COURSE, 'a1', rounds[0]!, learner, 1)));
+    const first = s.typing.text.length;
+    expect(s.streak).toBe(first);
+    s = missionReducer(missionReducer(s, { type: 'recorded', reward: reward() }), { type: 'next', typing: roundTyping(TEST_COURSE, 'a1', rounds[1]!, learner, 2) });
+    expect(s.streak).toBe(first);
+    expect(typeAll(s).streak).toBe(first + s.typing.text.length);
+  });
+
   it('durchläuft typing → saving → between → typing → saving → debrief', () => {
     const rounds = planRounds(TEST_COURSE, 'a1');
     let s = missionStart(STANDARD, rounds, startTyping('fj'));
@@ -171,6 +181,17 @@ describe('Einsatz-Ablauf', () => {
     s = examReducer(s, { type: 'key', ch: 'j', now: 10_090 }); // Grenze: 10 000 ms nach dem Start bei 0
     expect(s.phase).toBe('saving');
     expect(s.typing.position).toBe(1);
+  });
+
+  it('Krümels Lampen: die Serie wächst im Einsatz, ein Fehler kostet eine Lampe, ein neuer Versuch beginnt bei 0', () => {
+    const running = (state: ExamRunState) => examReducer(examReducer(examReducer(examReducer(state, { type: 'countdown', now: 0 }), { type: 'countdown', now: 0 }), { type: 'countdown', now: 0 }), { type: 'tick', now: 1 });
+    let s = running(examReducer(start('f'.repeat(40)), { type: 'begin' }));
+    for (let i = 0; i < 25; i++) s = examReducer(s, { type: 'key', ch: 'f', now: 10 });
+    expect(s.streak).toBe(25);
+    s = examReducer(s, { type: 'key', ch: 'x', now: 10 });
+    expect(s.streak).toBe(10);
+    s = { ...s, phase: 'result' };
+    expect(examReducer(s, { type: 'retry', typing: startTyping('ff') }).streak).toBe(0);
   });
 
   it('Sprüche des Gegners wechseln alle zwei Fehler', () => {

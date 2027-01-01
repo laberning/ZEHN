@@ -24,7 +24,7 @@ async function setup(opts: { keyboard?: 'corne' | 'standard'; supported?: boolea
   keepConnected(store, device, opts.env ?? STILL);
   const view = render(
     <GameProvider store={store}>
-      <TypingPanel typing={startTyping('jjj')} learned={new Set(['j'])} press={null} showKeyboard={!opts.blind} />
+      <TypingPanel typing={startTyping('jjj')} learned={new Set(['j'])} press={null} streak={0} showKeyboard={!opts.blind} />
     </GameProvider>,
   );
   await act(async () => undefined);

@@ -75,6 +75,42 @@ describe('caseOf: normale Form', () => {
   });
 });
 
+describe('caseOf: Krümels Lampen', () => {
+  /** Halber Durchmesser der Fassung einer Lampe in Tastengrößen (`.kb-lamp-socket`) */
+  const R = 0.126;
+  const around = ([x, y]: Point): Point[] => [[x - R, y], [x + R, y], [x, y - R], [x, y + R]];
+  const onKey = (layout: KeyboardLayout, p: Point) => placesOf(layout).some((at) => inside({ kind: 'rect', x: at.x / KEY_SIZE, y: at.y / KEY_SIZE, w: at.w ?? 1, h: at.h ?? 1, r: 0 }, p));
+
+  it('drei im Gehäuse, keine ragt über den Rand', () => {
+    for (const layout of ALL_KEYBOARD_LAYOUTS) {
+      const { lamps, shapes } = caseOf(layout);
+      expect(lamps, layout.id).toHaveLength(3);
+      for (const p of lamps.flatMap(around)) expect(shapes.some((s) => inside(s, p)), `${layout.id} ${p.join()}`).toBe(true);
+    }
+  });
+
+  it('normale Form: oben in der Mitte, über den Tasten', () => {
+    const { lamps, cols } = caseOf(STANDARD_LAYOUT);
+    expect(lamps[1]![0]).toBeCloseTo(cols / 2);
+    for (const [, y] of lamps) expect(y + R).toBeLessThan(0);
+  });
+
+  it('freie Form: nur auf der linken Hälfte, mittig in ihrer Erhöhung, auf keiner Taste', () => {
+    const { lamps, cols, shapes } = caseOf(SPLIT);
+    const left = (shapes as Rect[]).slice(placesOf(SPLIT).length)[0]!;
+    expect(lamps[1]![0]).toBeCloseTo(left.x + left.w / 2, 2);
+    for (const p of lamps.flatMap(around)) {
+      expect(p[0]).toBeLessThan(cols / 2);
+      expect(onKey(SPLIT, p)).toBe(false);
+    }
+  });
+
+  it('eine freie Form ohne gerade Taste links hat keine', () => {
+    const layout: KeyboardLayout = { ...SPLIT, keys: [], shape: { width: 10, height: 3, extras: [{ code: 'a', label: 'a', name: 'a', at: { x: 7, y: 1 } }] } };
+    expect(caseOf(layout).lamps).toEqual([]);
+  });
+});
+
 describe('caseOf: freie Form', () => {
   it('jede eingebaute freie Form umschließt alle Tasten und hat keine Schrauben', () => {
     for (const layout of ALL_KEYBOARD_LAYOUTS.filter((l) => l.shape)) {

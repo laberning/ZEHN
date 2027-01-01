@@ -736,6 +736,45 @@ describe('Keyboard: Gehäuse und Treffer', () => {
     }
   });
 
+  const lampsOf = (c: HTMLElement) => [...c.querySelectorAll('.kb-lamp')].map((l) => l.classList.contains('on'));
+  const power = (c: HTMLElement) => c.querySelector<SVGElement>('.kb-case')!.style.getPropertyValue('--kb-power');
+
+  it('ohne `lamps` hat das Gehäuse keine Lampen, keinen Schein und kein laufendes Licht', () => {
+    for (const layout of ALL_KEYBOARD_LAYOUTS) {
+      const { container, unmount } = render(<Keyboard layout={layout} />);
+      expect(container.querySelectorAll('.kb-lamp, .kb-case-aura, .kb-case-run, mask'), layout.id).toHaveLength(0);
+      unmount();
+    }
+  });
+
+  it('mit `lamps` leuchten so viele der drei Lampen, und die Kante wird mit jeder heller', () => {
+    for (const layout of ALL_KEYBOARD_LAYOUTS) {
+      const { container, rerender, unmount } = render(<Keyboard layout={layout} lamps={0} />);
+      expect(lampsOf(container), layout.id).toEqual([false, false, false]);
+      expect(power(container)).toBe('0');
+      for (const [lamps, on, bright] of [[1, [true, false, false], '0.3'], [2, [true, true, false], '0.6'], [3, [true, true, true], '1']] as const) {
+        rerender(<Keyboard layout={layout} lamps={lamps} />);
+        expect(lampsOf(container)).toEqual(on);
+        expect(power(container)).toBe(bright);
+      }
+      unmount();
+    }
+  });
+
+  it('ein Licht läuft nur, wenn eine Lampe angeht, und bei jeder neuen von vorn', () => {
+    const run = (c: HTMLElement) => c.querySelector('.kb-case-run');
+    const { container, rerender } = render(<Keyboard lamps={1} />);
+    expect(run(container)).toBeNull(); // schon beim Erscheinen an: kein Licht
+    rerender(<Keyboard lamps={2} />);
+    const first = run(container);
+    expect(first).not.toBeNull();
+    rerender(<Keyboard lamps={1} />);
+    expect(run(container)).toBe(first); // eine Lampe weniger startet nichts
+    rerender(<Keyboard lamps={2} />);
+    expect(run(container)).not.toBeNull();
+    expect(run(container)).not.toBe(first);
+  });
+
   it('mehrere Bilder auf einer Seite haben keine doppelten IDs, und jede Schicht verweist auf den eigenen Umriss', () => {
     const { container } = render(
       <>

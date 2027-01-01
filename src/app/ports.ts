@@ -9,7 +9,7 @@ export interface ProfileRepository {
   remove(id: string): Promise<void>;
 }
 
-export type Sfx = 'key' | 'error' | 'done' | 'badge' | 'segment' | 'fail' | 'message';
+export type Sfx = 'key' | 'space' | 'lamp1' | 'lamp2' | 'lamp3' | 'error' | 'done' | 'badge' | 'segment' | 'fail' | 'message';
 
 export interface SoundPort {
   play(s: Sfx): void;

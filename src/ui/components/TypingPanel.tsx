@@ -3,10 +3,14 @@
 
 import { capsLockHint, lockHint, numpadHint } from '../../content/texts/mission.ts';
 import { describeKey, percent } from '../../domain/format.ts';
+import { isLogged } from '../../domain/scenes.ts';
+import { LAMP_SCENE, lampsOn } from '../../domain/streak.ts';
 import type { Seal } from '../../domain/mastery.ts';
 import { expectedChar, liveAccuracy, type KeyPress, type TypingState } from '../../domain/typing.ts';
+import { useGame } from '../app/game.ts';
 import { useKeyboardState } from '../hooks/useKeyboardState.ts';
 import { useKeyboardLayout } from '../hooks/useKeyboardLayout.ts';
+import { useLampSound } from '../hooks/useLampSound.ts';
 import { useLockHint } from '../hooks/useLockHint.ts';
 import { useMonitorFloor } from '../hooks/useMonitorFloor.ts';
 import { usePressSound } from '../hooks/usePressSound.ts';
@@ -20,6 +24,8 @@ interface Props {
   /** Überschrift, z. B. "Kalibrierung 1/2" */
   frame?: string;
   press: KeyPress | null;
+  /** Richtige Anschläge in Folge: Krümels Lampen (`streak.ts`) */
+  streak: number;
   layoutHint?: boolean;
   /** Feststelltaste ist an (Buchstaben werden dann nicht gezählt) */
   capsLock?: boolean;
@@ -32,10 +38,14 @@ interface Props {
   rings?: readonly Seal[];
 }
 
-export function TypingPanel({ typing, learned, frame, press, layoutHint, capsLock, numpad, showKeyboard = true, notice, rings }: Props) {
+export function TypingPanel({ typing, learned, frame, press, streak, layoutHint, capsLock, numpad, showKeyboard = true, notice, rings }: Props) {
   const layout = useKeyboardLayout();
   const keyboardState = useKeyboardState();
   usePressSound(press);
+  // Lampen gibt es erst mit Krümels Szene im Funk und nur mit sichtbarer Tastatur (nicht im Blindflug)
+  const explained = useGame((s) => !!s.current && isLogged(s.current, LAMP_SCENE));
+  const lamps = explained && showKeyboard ? lampsOn(streak) : undefined;
+  useLampSound(lamps);
   const scroll = useTextScroll(typing.text, typing.position);
   const monitor = useMonitorFloor();
 
@@ -92,6 +102,7 @@ export function TypingPanel({ typing, learned, frame, press, layoutHint, capsLoc
             learned={learned}
             target={next}
             press={press}
+            lamps={lamps}
             state={keyboardState}
             rings={rings && Object.fromEntries(rings.map((r) => [r.key, r]))}
             corner={<KeyboardLink />}

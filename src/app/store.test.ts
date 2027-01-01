@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { COURSE } from '../content/course.ts';
 import { keysUpTo, lessonOrder } from '../domain/course.ts';
 import { dayKey } from '../domain/days.ts';
+import { LAMP_SCENE } from '../domain/streak.ts';
 import { defaultAvatar } from '../content/wardrobe.ts';
 import { learnerOf } from '../domain/mission.ts';
 import { startTyping } from '../domain/typing.ts';
@@ -1080,6 +1081,7 @@ describe('Sicherung und Migration', () => {
     expect(p.story.v).toBeGreaterThan(0);
     expect(p.story.log.length).toBeGreaterThan(0);
     expect(p.story.read).toEqual(p.story.log.map((l) => l.id));
+    expect(p.story.read).toContain(LAMP_SCENE); // steht gelesen im Funk, also gibt es die Lampen sofort
     expect(p.cases).toEqual({});
     // zweites Laden ändert nichts mehr
     expect(migrateProfile(p)).toEqual(p);
@@ -1092,6 +1094,20 @@ describe('Sicherung und Migration', () => {
     for (const id of ['polo', 'colors-neon']) expect(owned.has(id), id).toBe(true); // Szene war schon dran bzw. Rang erreicht
     expect(owned.has('headband')).toBe(false); // Auftrag 3 noch nicht geschafft
     expect(unread(p, STORY)).toEqual([]);
+  });
+
+  it('alte Spielstände mitten im Spiel bekommen Krümels Lampen-Szene beim nächsten Speichern, genau einmal und ungelesen', async () => {
+    const done = ['l1-s25', 'l1-s50', 'l1-s75', 'l1-done'];
+    const old = profile({ lessons: mastered('m1-l1'), story: storyLog(done, { v: STORY.version, read: done }) });
+    const { s } = setup([old]);
+    await s().init();
+    s().selectProfile('p1');
+    const count = () => s().current!.story.log.filter((l) => l.id === LAMP_SCENE).length;
+    expect(count()).toBe(0);
+    await s().readScenes(['l1-done']);
+    await s().readScenes(['l1-done']);
+    expect(count()).toBe(1);
+    expect(unread(s().current!, STORY, 'kruemel')).toContain(LAMP_SCENE);
   });
 
   it('alte Spielstände mit Abzeichen und Rängen: keine Paket-Flut, aber alles im Besitz', () => {

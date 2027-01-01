@@ -9,10 +9,11 @@ import { applyKeystrokes } from '../../domain/keyStats.ts';
 import type { StoryContent } from '../../domain/storyContent.ts';
 import { RULES, STORY } from '../../app/rules.ts';
 import { ALL_COURSE, ALL_STORY } from '../../test/content.ts';
-import { masteredModule, profile, REAL_BOOK, strokes } from '../../test/factories.ts';
+import { masteredModule, profile, REAL_BOOK, storyLog, strokes } from '../../test/factories.ts';
 import { stubMedia } from '../../test/media.ts';
 import { currentText, renderApp } from '../../test/renderApp.tsx';
 import { SIDE_LOW } from '../../ui/hooks/useSideLayout.ts';
+import { LAMP_SCENE } from '../../domain/streak.ts';
 import { STANDARD } from '../../domain/keyboard.ts';
 
 const all = masteredModule(COURSE, 'm1');
@@ -37,6 +38,15 @@ describe('Einsatz', () => {
     await app.press('{Enter}');
     await screen.findByRole('dialog');
     expect(await app.dialogText()).toContain('unerhört');
+  });
+
+  it('Krümels Lampen gibt es auch im Einsatz', async () => {
+    const app = await renderApp(undefined, { profiles: [profile({ lessons: all, story: storyLog([LAMP_SCENE]) })], select: 'p1', screen: exam });
+    await app.press('{Enter}');
+    await app.wait(COUNTDOWN_MS);
+    await app.type(currentText(app.container).slice(0, 12));
+    expect(app.container.querySelectorAll('.kb-lamp.on')).toHaveLength(1);
+    expect(app.sound.played).toContain('lamp1');
   });
 
   it('bereit, Countdown und Tippen stehen in derselben Anordnung (Fensterhöhe, Seitenleiste); das Ergebnis ist eine normale Seite', async () => {

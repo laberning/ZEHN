@@ -66,9 +66,40 @@
   stroke: #05070d;
   stroke-width: calc(var(--kb-unit) * 0.196);
 }
-.kb-case-rim {
+.kb-case-rim,
+.kb-case-ring {
   stroke-width: calc(var(--kb-unit) * 0.13);
+}
+.kb-case-rim {
   opacity: calc(0.35 + 0.65 * var(--kb-power, 0));
+  transition: opacity 0.5s;
+}
+/* Krümels Lampen: Mit jeder wird ein Schein um das Gehäuse stärker (er liegt darunter und reicht nur bis auf den Tisch) */
+.kb-case-aura {
+  stroke-width: calc(var(--kb-unit) * 0.43);
+  opacity: calc(0.7 * var(--kb-power, 0));
+  filter: blur(0.35px); /* in Einheiten des SVG: Tastengrößen */
+  transition: opacity 0.5s;
+}
+/* Das Licht, das beim Angehen einer Lampe einmal über die Kante läuft; es ruht links außerhalb des Bildes */
+.kb-case-ring {
+  fill: #fff;
+  stroke: #fff;
+}
+.kb-case-run {
+  animation: kb-run 0.8s linear;
+}
+@keyframes kb-run {
+  to {
+    transform: translateX(calc((var(--kb-cols) + 6) * 1px)); /* px: Einheiten des SVG */
+  }
+}
+.kb-light-end {
+  stop-color: #fff;
+  stop-opacity: 0;
+}
+.kb-light-mid {
+  stop-color: #fff;
 }
 .kb-case-groove {
   fill: #0a0e19;
@@ -93,6 +124,36 @@
 .kb-case-screw > :last-child {
   stroke: #1b2238;
   stroke-width: calc(var(--kb-unit) * 0.03);
+}
+.kb-lamp {
+  fill: none;
+  stroke-linecap: round;
+}
+.kb-lamp-halo {
+  stroke: var(--cyan);
+  stroke-width: calc(var(--kb-unit) * 0.42);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.kb-lamp.on .kb-lamp-halo {
+  opacity: 0.3;
+}
+.kb-lamp-socket {
+  stroke: #070a13;
+  stroke-width: calc(var(--kb-unit) * 0.252);
+}
+.kb-lamp-led {
+  stroke: #16384a;
+  stroke-width: calc(var(--kb-unit) * 0.183);
+  transition: stroke 0.2s;
+}
+.kb-lamp.on .kb-lamp-led {
+  stroke: var(--cyan);
+}
+.kb-lamp-shine {
+  stroke: #fff;
+  stroke-width: calc(var(--kb-unit) * 0.051);
+  opacity: 0.6;
 }
 .kb-key {
   --finger: var(--f-thumb);

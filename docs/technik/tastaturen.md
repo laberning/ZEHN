@@ -156,6 +156,8 @@ Das Gehäuse zeichnet `KeyboardCase` als SVG hinter den Tasten. Den Umriss rechn
 
 Die Flächen werden nicht vereinigt, sondern mehrfach übereinander gezeichnet, jedes Mal etwas kleiner (Schatten, Leuchtkante, Fuge, Metall; Strichbreiten in `keyboard.css`). Die Helligkeit der Kante steuert die Variable `--kb-power` (0 bis 1).
 
+**Krümels Lampen.** Mit der Prop `lamps` (0 bis 3) von `Keyboard` hat das Gehäuse drei runde Lampen, ohne sie keine. `caseOf` legt die Plätze fest: bei Reihen in der Erhebung, bei einer freien Form in der Erhöhung der linken Hälfte. Die Lampen sind wie die Schrauben Striche der Länge null und bleiben so auch im gestreckten Bild rund. Mit jeder Lampe steigt `--kb-power`, ein Schein um das Gehäuse wird stärker, und geht eine an, läuft einmal ein Licht über die Kante (ein Rechteck hinter einer Maske aus dem Umriss; nur `transform` wird bewegt). Wann wie viele leuchten, rechnet `domain/streak.ts` aus der Serie richtiger Anschläge (`MissionState.streak`, `ExamRunState.streak`, nicht gespeichert); `TypingPanel` gibt `lamps` nur weiter, wenn Krümels Szene `l1-lampen` im Story-Log steht und die Tastatur zu sehen ist, und `useLampSound` spielt den Ton dazu.
+
 Eine Kappe ist rundum um `--kb-inset` kleiner als ihr Platz; die Mitte der Taste bleibt am selben Ort. Zur Mindestgröße hin geht der Einzug auf null. `--kb-space` ist der Zwischenraum, und jedes Leuchten nach außen ist daraus berechnet, damit es nie die Nachbartaste erreicht.
 
 ## Tests mit abgewandelten Daten

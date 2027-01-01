@@ -54,6 +54,7 @@ export const KNOWN_IDS = {
     'tr-case-hupfs-dankesbrief-intro', 'tr-case-hupfs-dankesbrief-outro', 'tr-case-elster-zieht-um-open', 'tr-case-elster-zieht-um-intro',
     'tr-case-elster-zieht-um-outro', 'tr-case-nachbarstadt-fragt-open', 'tr-case-nachbarstadt-fragt-intro', 'tr-case-nachbarstadt-fragt-outro',
     'tr-case-maschine-4-fragt-open', 'tr-case-maschine-4-fragt-intro', 'tr-case-maschine-4-fragt-outro',
+    'l1-lampen',
   ] as readonly string[],
   /** Antwort-IDs je Szene (stehen in `story.picks`) */
   answers: {
@@ -253,6 +254,7 @@ export const KNOWN_IDS = {
     'a7-gift-agentenstiefel': ['garderobe', 'spaeter'],
     'a7-gift-gold': ['garderobe', 'spaeter'],
     'a7-badge-sonderzeichen': ['garderobe', 'spaeter'],
+    'l1-lampen': ['strom', 'fehler'],
   } as Record<string, readonly string[]>,
   /** Antwort-IDs der Bilderbuch-Szenen */
   book: [

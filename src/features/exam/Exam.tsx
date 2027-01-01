@@ -104,7 +104,7 @@ export function Exam({ moduleId }: { moduleId: string }) {
           {s.count}
         </div>
       )}
-      {s.phase === 'run' && <TypingPanel typing={s.typing} learned={learned} frame={story.frame} press={s.press} capsLock={capsLock} numpad={numpad} />}
+      {s.phase === 'run' && <TypingPanel typing={s.typing} learned={learned} frame={story.frame} press={s.press} streak={s.streak} capsLock={capsLock} numpad={numpad} />}
       {s.phase === 'result' && outcome && (
         <div className="center exam-result panel">
           {outcome.evaluation.passed ? (

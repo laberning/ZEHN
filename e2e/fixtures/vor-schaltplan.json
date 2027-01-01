@@ -24,6 +24,7 @@
    "accessory": "none",
    "accessoryColor": "blue"
   },
+  "keyboard": "standard",
   "schema": 1,
   "createdAt": 1790859600000,
   "xp": 3252,
@@ -1990,7 +1991,8 @@
   "settings": {
    "flow": false,
    "sound": true,
-   "blind": false
+   "blind": false,
+   "keyboardDetached": false
   },
   "arcade": {},
   "seen": [
@@ -2030,6 +2032,10 @@
    "log": [
     {
      "id": "l1-s25",
+     "t": 1790946000000
+    },
+    {
+     "id": "l1-lampen",
      "t": 1790946000000
     },
     {
@@ -2788,6 +2794,7 @@
    "picks": {},
    "read": [
     "l1-s25",
+    "l1-lampen",
     "l1-s50",
     "l1-s75",
     "l1-done",
