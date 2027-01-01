@@ -41,7 +41,12 @@
 .arcade-keys {
   margin-top: 12px;
 }
-.arcade-keys .keyboard {
+/* Der Platz des Bildes: ein Container der Breite für den Platzhalter (`keyboard.css`, „Platz und Einheit“); das Bild ist höchstens 720 px breit */
+.arcade-board {
+  container-type: inline-size;
+}
+.arcade-board .kb-slot {
+  --kb-slot-w: min(100cqi, 720px);
   max-width: 720px;
 }
 .arcade-overlay {
@@ -54,6 +59,10 @@
   align-items: center;
   gap: 6px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+/* Gruppen der Ergebniskarte: sonst eine Spalte wie ohne Gruppen, auf niedrigen Fenstern nebeneinander (unten) */
+.arcade-overlay.result > div {
+  display: contents;
 }
 .arcade-intro p {
   margin: 4px 0;
@@ -159,6 +168,13 @@
   animation: shake-code 0.3s;
   border-color: var(--red);
 }
+.tresor-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
 .tresor-arena .timer {
   width: min(520px, 90%);
 }
@@ -208,5 +224,130 @@
 @media (prefers-reduced-motion: reduce) {
   .arcade-cheer {
     animation: none;
+  }
+}
+
+/* Wenig Höhe (kleine Laptops, Tablets quer): Die Spielhalle füllt genau das Fenster. Spielfeld und Tastaturbild teilen sich, was Kopf und
+   Anzeige übrig lassen: Das Spielfeld wünscht sich alles, behält aber mindestens 260 px; das Bild (Platzhalter, `keyboard.css`) gibt zuerst nach,
+   von der Höchstgröße bis zur Mindestgröße. Reicht es dann nicht, rollt die Seite. Die Karte vor dem Spiel liegt quer (Bild, Text, Start), und der
+   Tresor liegt neben seinem Code. */
+@media (max-height: 759px) {
+  .screen.arcade {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    box-sizing: border-box;
+  }
+  .arcade-top,
+  .arcade-hud {
+    flex: none;
+  }
+  /* Kopf und Anzeige knapp: kleinere Abstände, damit dem Spielfeld und dem Bild mehr bleibt (breit steht der Zurück-Knopf in einer Zeile, nächster Block) */
+  .arcade-top {
+    margin-bottom: 8px;
+  }
+  .arcade-top h1,
+  .arcade-top .back-btn {
+    margin-bottom: 0;
+  }
+  .arcade-top .back-btn {
+    padding: 6px 14px;
+  }
+  .arcade-hud {
+    margin-bottom: 8px;
+    padding: 6px 16px;
+  }
+  .arcade-stage {
+    flex: 1 1 0;
+    min-height: 260px;
+  }
+  /* Die Kette gibt nach: Umschlag → Platz → Platzhalter; jedes Glied darf schrumpfen (Mindestmaß hat nur der Platzhalter) */
+  .arcade-keys {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .arcade-board {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .regen-arena {
+    height: 100%;
+  }
+  .tresor-arena {
+    flex-direction: row;
+    justify-content: center;
+    gap: 28px;
+    padding: 8px 0;
+    min-height: 0;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .tresor-arena .vault {
+    width: auto;
+    height: 100%;
+    max-height: 230px;
+  }
+  .tresor-side {
+    width: min(520px, 60%);
+    gap: 14px;
+  }
+  .arcade-overlay {
+    inset: 4px 4% auto;
+    max-height: calc(100% - 8px);
+    overflow: auto;
+    padding: 10px 18px;
+  }
+  /* Ergebnis: zwei Spalten (Punkte links, Belohnung und Knöpfe rechts), damit „Nochmal“ und „Zurück“ auch nach einem neuen
+     Abzeichen im Fenster bleiben. Es wird nicht mehr getippt: Die Karte darf über das Tastaturbild reichen. */
+  .arcade-overlay.result {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 28px;
+    max-height: calc(100dvh - 160px);
+  }
+  .arcade-overlay.result > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .arcade-overlay.ready {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 18px;
+    text-align: left;
+  }
+  .arcade-overlay.ready > :first-child {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .arcade-overlay.ready h2 {
+    grid-column: 2;
+    margin: 0;
+  }
+  .arcade-overlay.ready .arcade-intro {
+    grid-column: 2;
+  }
+  .arcade-overlay.ready .level-pick,
+  .arcade-overlay.ready > button {
+    grid-column: 3;
+  }
+  .arcade-overlay.ready .level-pick {
+    grid-row: 1;
+  }
+  .arcade-overlay.ready > button {
+    grid-row: 2;
+  }
+}
+/* breit genug: Der Zurück-Knopf steht in einer Zeile (schmaler schöbe er Titel und Bestwert aus dem Fenster). */
+@media (max-height: 759px) and (min-width: 1000px) {
+  .arcade-top .back-btn {
+    white-space: nowrap;
   }
 }

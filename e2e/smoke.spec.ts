@@ -1,5 +1,5 @@
-// Browser-Test 1 von 2 (Smoke): Läuft die App im echten Browser? Echte Tastatur, echtes Canvas, echte IndexedDB.
-// Das Layout auf den Zielgrößen prüft layout.spec.ts; alles Weitere die Unit- und Komponententests (npm test).
+// Browser-Test (Smoke): Läuft die App im echten Browser? Echte Tastatur, echtes Canvas, echte IndexedDB.
+// Das Layout auf den Zielgrößen prüfen layout.spec.ts und keyboard.spec.ts; alles Weitere die Unit- und Komponententests (npm test).
 
 import { expect, test } from '@playwright/test';
 import { createProfile, finishDialog } from './helpers.ts';

@@ -79,6 +79,11 @@
   fill: var(--cyan);
 }
 
+/* Wärmekarte: Das Bild liegt in einem Platzhalter (`keyboard.css`), dessen Spalte ein Container der Breite ist */
+.heat-board {
+  container-type: inline-size;
+}
+
 /* Wärmekarte: Legende und Liste */
 .heat-legend {
   max-width: 860px;

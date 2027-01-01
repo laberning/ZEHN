@@ -16,7 +16,7 @@ import type { Rank } from './rewards.ts';
 import { roundReview, type RoundReview } from './roundReview.ts';
 import { createRng } from './rng.ts';
 import { generateText, lengthForDuration } from './textGenerator.ts';
-import { applyKey, expectedChar, isDone, layoutMismatch, startTyping, typingResult, type ErrorMode, type KeyPress, type SessionResult, type TypingState } from './typing.ts';
+import { applyKey, expectedChar, isDone, layoutMismatch, noteDiscarded, startTyping, typingResult, type ErrorMode, type KeyPress, type SessionResult, type TypingState } from './typing.ts';
 
 export type RoundKind = Exclude<ExerciseKind, 'exam'>;
 
@@ -131,6 +131,8 @@ export interface MissionState {
 
 export type MissionAction =
   | { type: 'key'; ch: string; now: number; shift?: 'left' | 'right' }
+  /** ein verworfener Anschlag (Ziffernblock): zählt nicht, nur für den Hinweis auf eine eingerastete Ebene (`noteDiscarded`) */
+  | { type: 'discarded'; ch: string }
   | { type: 'recorded'; reward: Reward; story?: StoryResult }
   | { type: 'next'; typing: TypingState };
 
@@ -156,6 +158,8 @@ export function missionReducer(s: MissionState, a: MissionAction): MissionState 
         phase: isDone(k.typing) ? 'saving' : 'typing',
       };
     }
+    case 'discarded':
+      return s.phase === 'typing' ? { ...s, typing: noteDiscarded(s.typing, a.ch) } : s;
     case 'recorded': {
       if (s.phase !== 'saving') return s;
       const done = [...s.done, { round: currentRound(s), result: typingResult(s.typing), reward: a.reward, review: roundReview(s.layout, s.typing.scored) }];

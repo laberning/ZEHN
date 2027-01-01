@@ -25,5 +25,5 @@ SOFTWARE.
 Die MIT-Lizenz gilt für den Code, die Spieltexte und die im Code gezeichneten
 Pixelgrafiken. Ausnahmen (siehe README, Abschnitt „Lizenz“):
 
-- Die Grafiken in public/assets/ stammen von anderen Urhebern und stehen unter
-  ihren eigenen Lizenzen, siehe public/assets/LIZENZEN.md.
+- Die Grafiken in public/assets/ stammen ganz oder teilweise von anderen Urhebern
+  und stehen unter eigenen Lizenzen, siehe public/assets/LIZENZEN.md.

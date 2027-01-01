@@ -160,10 +160,22 @@
   left: 50%;
   translate: -50% 0;
   width: min(560px, 100%);
+  container-type: inline-size; /* der Platzhalter des Tastaturbilds rechnet mit dieser Breite (`keyboard.css`) */
   font-size: 1rem;
   line-height: normal;
   cursor: default;
   animation: rise 0.25s ease-out;
+  /* Platz-Regel (keyboard.css): Der Platz über der Box (`--keys-room`, setzt Dialog.tsx) ist die Höchsthöhe; der Platzhalter gibt nach und das Bild wird
+     kleiner, statt oben aus dem Fenster zu ragen. Ohne Angabe (vor der ersten Messung) gilt keine Grenze. */
+  display: flex;
+  flex-direction: column;
+  max-height: var(--keys-room, none);
+}
+/* Das Bilderbuch kann nicht rollen: Reicht der Platz nicht einmal für die Mindestgröße (Fenster unter etwa 400 px Höhe), gibt das Bild weiter nach,
+   die Zeichen behalten ihre Untergrenzen. Fiele eine Taste unter `KEYS_MIN_UNIT` (18 px, stage.ts), blendet Dialog.tsx das Bild aus. Auf den Zielgrößen
+   bleibt der Platz über der Mindestgröße. */
+.dialog-keys .kb-slot {
+  min-height: 0;
 }
 
 /* Unter den Antworten: wie man wählt */

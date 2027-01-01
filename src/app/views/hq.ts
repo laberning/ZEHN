@@ -1,7 +1,7 @@
 // Ansicht des HQ: Missionskarte, Extra-Fälle, Hinweise, nächstes Geschenk. Rein, aus Profil und Regeln berechnet.
 
 import { findLesson } from '../../domain/course.ts';
-import { learnKeys } from '../../domain/keyboard.ts';
+import { learnKeys, type KeyboardLayout } from '../../domain/keyboard.ts';
 import { keyList, keyRuleText, lessonTodo } from '../../domain/format.ts';
 import type { Profile } from '../../domain/profile.ts';
 import type { ExamState } from '../../domain/exam.ts';
@@ -131,7 +131,7 @@ function missionMap(p: Profile, rules: GameRules, story: Pick<StoryContent, 'sce
   });
 }
 
-export function hqView(p: Profile, rules: GameRules, story: Pick<StoryContent, 'scenes' | 'items' | 'cases' | 'fallaktenDamage'>, time?: TimeInfo): HqView {
+export function hqView(p: Profile, rules: GameRules, story: Pick<StoryContent, 'scenes' | 'items' | 'cases' | 'fallaktenDamage'>, layout: KeyboardLayout, time?: TimeInfo): HqView {
   // ein Auftrag im nächsten Modul ist erst nach dem Einsatz davor dran (bis dahin steht der Einsatz an)
   const current = activeLessonId(p, rules.course);
   const owned = ownedItems(p, story);
@@ -146,8 +146,8 @@ export function hqView(p: Profile, rules: GameRules, story: Pick<StoryContent, '
     incoming: incomingMessage(p, story, undefined, time),
     modules: missionMap(p, rules, story, current),
     extra: extraCards(p, rules, story, owned, new Set(waiting.flatMap((g) => g.gives ?? []))),
-    keyRule: current && briefingSeen(p, story, current) ? keyRuleText(rules.layout, learnKeys(findLesson(rules.course, current).lesson.newKeys)) : null,
-    todo: current ? lessonTodo(rules.layout, lessonStatus(p, rules.course, current)) : null,
+    keyRule: current && briefingSeen(p, story, current) ? keyRuleText(layout, learnKeys(findLesson(rules.course, current).lesson.newKeys)) : null,
+    todo: current ? lessonTodo(layout, lessonStatus(p, rules.course, current)) : null,
     nextGift: waiting.length ? nextGiftText({ kind: 'waiting' }) : nextGift(p, rules, story, current),
   };
 }

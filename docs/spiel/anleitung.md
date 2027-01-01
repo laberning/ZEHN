@@ -27,7 +27,7 @@ Willkommen bei der ZEHN, Rekrutin oder Rekrut! Hier steht alles, was du für dei
 ## Dein erster Tag
 
 1. **Startseite:** Auf der Tastenreihe verschwindet das F, und ein Zettel klebt an seinem Platz. Darunter melden sich eine Schlagzeile und Krümel, dann steht kurz, worum es geht. Mit **Enter** oder „Agentin oder Agent werden“ geht es los. Kommst du wieder, wählst du hier deine Akte (dein Profil). Mit **Agenten verwalten** unter den Karten schaltest du um: Ein Klick auf eine Karte wählt dann niemanden, jede Karte hat **Sichern** (die Akte als Datei) und **Löschen**. Vor dem Löschen fragt das Spiel nach: Du musst den Codenamen eintippen, und du kannst die Akte vorher sichern. **Fertig** (oder Esc) bringt dich zurück. Unten auf der Startseite und im Hauptquartier steht **Hilfe & Feedback**: Der Link öffnet in einem neuen Tab die Seite des Spiels im Internet, auf der du Hilfe lesen und Fehler melden kannst.
-2. **Rekrutierung:** Gib deinen Vornamen ein, denk dir einen Codenamen aus (oder würfle einen) und gestalte deine Spielfigur. Esc bricht den Bogen ab; hast du schon etwas eingegeben oder geändert, fragt das Spiel erst nach.
+2. **Rekrutierung:** Gib deinen Vornamen ein, denk dir einen Codenamen aus (oder würfle einen) und gestalte deine Spielfigur. Als Ausrüstung bleibt es bei der normalen Tastatur; nur wer eine geteilte Corne hat, liest [hier weiter](corne.md). Esc bricht den Bogen ab; hast du schon etwas eingegeben oder geändert, fragt das Spiel erst nach.
 3. **Der Prolog:** In Adas Backstube passiert etwas Seltsames. Lies mit Enter weiter und wähle deine Antworten.
 4. **Das Hauptquartier:** Hier siehst du deine Aufträge. Der aktuelle Auftrag leuchtet, mit **Enter** geht es direkt los.
 
@@ -107,7 +107,7 @@ In Akt 5 passiert etwas mit den Fallakten: Während des zweiten Auftrags sind di
 
 ## Krümels Spielhalle
 
-Sobald du deinen ersten Auftrag geschafft hast, öffnet Krümel die Spielhalle. Gespielt wird nur mit Tasten, die schon sicher sitzen. Unter dem Spiel steht die Bildschirmtastatur wie in den Übungen.
+Sobald du deinen ersten Auftrag geschafft hast, öffnet Krümel die Spielhalle. Gespielt wird nur mit Tasten, die schon sicher sitzen. Unter dem Spiel steht die Bildschirmtastatur wie in den Übungen. Auf niedrigen Fenstern wird das Tastaturbild etwas kleiner, damit das Spielfeld groß genug bleibt, um die Tropfen kommen zu sehen.
 
 **Buchstabenregen:** Buchstaben und Wörter fallen auf das Grundnetz von Bad Qwertz. Tippe sie ab, dann schießt Krümel sie mit dem Laser weg. Der Regen kommt in **Wellen**, jede nächste etwas schneller. Drei Treffer aufs Netz, und die Runde ist zu Ende. Wer viele in Serie trifft, bekommt mehr Punkte.
 

@@ -12,5 +12,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts", "eslint.config.ts", "scripts", "playwright.config.ts", "e2e", "src/architecture.test.ts", "src/pipeline.test.ts"]
+  "include": ["vite.config.ts", "eslint.config.ts", "scripts", "playwright.config.ts", "e2e", "src/architecture.test.ts", "src/pipeline.test.ts", "src/dev/emulatorInput.dist.test.ts", "src/keynikCopies.test.ts"]
 }

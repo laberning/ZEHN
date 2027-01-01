@@ -12,6 +12,10 @@ export const HEAT_TEXTS = {
   intro: 'Wie genau sitzt jede Taste? Gezählt wird der erste Anschlag.',
   /** Die Karte wechselt mit der gehaltenen Umschalt- oder Alt-Gr-Taste */
   levels: 'Hältst du Umschalt oder Alt Gr, zeigt die Karte die Farben der Zeichen, die die Tasten dann tippen.',
+  /** Tastaturen ohne Alt-Gr-Zeichen: nur die Umschalttaste wechselt */
+  levelsShift: 'Hältst du Umschalt, zeigt die Karte die Farben der Zeichen, die die Tasten dann tippen.',
+  /** Tastaturen mit Ebenen: Knöpfe über der Karte wechseln die Ebene (sie erscheinen, sobald auf einer Ebene etwas gelernt ist) */
+  layers: 'Die Knöpfe zeigen die Ebenen deiner Tastatur.',
   measuring: MEASURING_TEXT,
   unlearned: 'noch nicht gelernt',
 } as const;

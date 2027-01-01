@@ -2,6 +2,7 @@
 
 import type { Medal } from './arcade/levels.ts';
 import type { ExamState } from './exam.ts';
+import type { KeyboardId } from './keyboard.ts';
 import type { KeyStats } from './keyStats.ts';
 import type { LatchName } from './mastery.ts';
 import { pickOne, type Rng } from './rng.ts';
@@ -66,6 +67,8 @@ export interface Settings {
   sound: boolean;
   /** Blindflug: der Schreibtisch zeigt keine Bildschirmtastatur */
   blind: boolean;
+  /** Der Agent hat die Tastatur getrennt (ADR-0010): ZEHN verbindet sich erst wieder, wenn er „Tastatur verbinden“ drückt */
+  keyboardDetached: boolean;
 }
 
 export type ArcadeGame = 'regen' | 'tresor';
@@ -98,6 +101,8 @@ export interface Profile {
   firstName: string;
   codename: string;
   avatar: Avatar;
+  /** Die Tastatur dieses Agenten (ADR-0009): gilt dauerhaft, Bild, Griffe, Tipps und Akte folgen ihr */
+  keyboard: KeyboardId;
   xp: number;
   stats: KeyStats;
   /** Riegel der Tastensiegel, die schon einmal offen waren (schließen erst bei deutlich schlechteren Werten, siehe domain/mastery.ts) */
@@ -130,12 +135,13 @@ export function agentTitle(who: Pick<Profile, 'avatar'> | Gender): string {
   return g === 'w' ? 'Agentin' : 'Agent';
 }
 
-const DEFAULT_SETTINGS: Settings = { flow: false, sound: true, blind: false };
+const DEFAULT_SETTINGS: Settings = { flow: false, sound: true, blind: false, keyboardDetached: false };
 
 /** Neues Profil mit allen Startwerten (fehlende Felder alter Spielstände bekommen diese Werte, siehe app/profileMigration.ts) */
-export function createProfile(input: { id: string; firstName: string; codename: string; avatar: Avatar }, now: number, storyVersion: number): Profile {
+export function createProfile(input: { id: string; firstName: string; codename: string; avatar: Avatar; keyboard?: KeyboardId }, now: number, storyVersion: number): Profile {
   return {
     ...input,
+    keyboard: input.keyboard ?? 'standard',
     schema: 1,
     createdAt: now,
     xp: 0,

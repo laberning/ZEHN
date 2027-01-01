@@ -37,7 +37,7 @@ export const CHAT_SCENES: StoryScene[] = [
           ans('geheim', 'Geheim?', 'Wir waren doch geheim?', [ada('Waren. Seit gestern Abend nicht mehr. Wer lesen kann, weiß jetzt, wo wir sind.')]),
         ],
       }),
-      ada('Erst die Zeichen. Zwei Tasten, die du noch nie gebraucht hast, und die Umschalttaste dazu.'),
+      ada('Erst die Zeichen. Zwei Tasten, die du noch nie gebraucht hast, und die Umschalttaste dazu.', { on: { corne: { text: 'Erst die Zeichen. Eine Taste kennst du schon, die andere ist neu. Dazu kommt die Umschalttaste.' } } }),
     ],
   },
 
@@ -48,13 +48,17 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m5-l1'),
     lines: [
       kr('Das Festplakat vom Markt. Hupf hat es selbst geklebt. Lies mal laut. Geht nicht, oder?', obj('m5-l1', 0)),
-      ada('Das Fragezeichen sitzt auf der ß-Taste: linker kleiner Finger hält, rechter kleiner Finger tippt, zurück auf Ö.', { keys: ['ShiftLeft', 'Minus'] }),
-      ada('Das Ausrufezeichen auf der 1: rechter kleiner Finger hält, linker kleiner Finger ganz hoch, zurück auf A.', { keys: ['ShiftRight', 'Digit1'] }),
+      ada('Das Fragezeichen sitzt auf der ß-Taste: linker kleiner Finger hält, rechter kleiner Finger tippt, zurück auf Ö.', { keys: ['ShiftLeft', 'Minus'], on: { corne: { text: 'Fragezeichen: Der linke kleine Finger hält Umschalt. Der rechte Zeigefinger tippt auf ß und geht zurück auf J.', keys: ['ShiftLeft', 'Minus'] } } }),
+      ada('Das Ausrufezeichen auf der 1: rechter kleiner Finger hält, linker kleiner Finger ganz hoch, zurück auf A.', { keys: ['ShiftRight', 'Digit1'], on: { corne: { text: 'Ausrufezeichen: Links hält wieder Umschalt. Der rechte Daumen tippt die Rücktaste, ganz außen. Dann zurück zu Enter.', keys: ['ShiftLeft', 'Backspace'] } } }),
       jun('ENDLICH. Ich benutze drei davon pro Satz. Mindestens!!! Jetzt lernst du, warum. 😎', {
         choices: [
-          ans('haende', 'Beide Hände?', 'Mal hält links, mal rechts?', [ada('Die Hand, die nicht tippt, hält. Wie bei den Großbuchstaben. Nur die Taste ist neu.')]),
+          ans('haende', 'Beide Hände?', 'Mal hält links, mal rechts?', [
+            ada('Die Hand, die nicht tippt, hält. Wie bei den Großbuchstaben. Nur die Taste ist neu.', { on: { corne: { text: 'Nein. Bei beiden Zeichen hält die linke Hand die Umschalttaste, und die rechte tippt.' } } }),
+          ]),
           ans('warum', 'Warum die?', 'Warum sind die Satzzeichen weg?', [kr('Jemand hat sie nachts geholt. Ich war wach und hab nichts gesehen. (Ich hab auf den Schirm gesehen.)')]),
-          ans('handschuhe', 'Handschuhe', 'Handschuhe an. Die wissen, welche Hand hält.', [kr('Links hält fürs Fragezeichen, rechts fürs Ausrufezeichen. Die Handschuhe zucken schon.')], { needs: 'shift-handschuhe' }),
+          ans('handschuhe', 'Handschuhe', 'Handschuhe an. Die wissen, welche Hand hält.', [
+            kr('Links hält fürs Fragezeichen, rechts fürs Ausrufezeichen. Die Handschuhe zucken schon.', { on: { corne: { text: 'Für beide Zeichen hält der linke Handschuh die Umschalttaste. Der rechte tippt. Sie zucken schon.' } } }),
+          ], { needs: 'shift-handschuhe' }),
         ],
       }),
       kr('Jede Runde holt ein Zeichen aufs Plakat. Und dann weiß die Stadt, ob Opa mitisst oder gegessen wird.'),
@@ -116,10 +120,11 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m5-l1'),
     lines: [
-      ada('Fragezeichen und Ausrufezeichen sitzen! Beide Umschalttasten, beide kleinen Finger. Plakat: ganz.', obj('m5-l1', 1)),
+      ada('Fragezeichen und Ausrufezeichen sitzen! Beide Umschalttasten, beide kleinen Finger. Plakat: ganz.', { ...obj('m5-l1', 1), on: { corne: { text: 'Fragezeichen und Ausrufezeichen sitzen! Links hält. Rechts: Zeigefinger und Daumen. Plakat: ganz.' } } }),
       jun('Unten, klein, Hupfs Lieblingssatz: Komm wir essen Opa. Sie meint es NETT. Ohne Komma isst man Opa. 😱'),
       ada('Krümel ist offline. Dann schreibst du den Satz zu Ende. Für Opa.'),
       ada('Hupf hat „Komm, wir“. Du: Komma nach essen, rechts halten, Ausrufezeichen. Und Blick zum Schirm.', {
+        on: { corne: { text: 'Hupf hat „Komm, wir“. Tipp den Rest: Komma nach essen, am Ende ein Ausrufezeichen. Blick zum Schirm.' } },
         choices: [ans('essen', 'essen, Opa!', 'essen, Opa!', [jun('„Komm, wir essen, Opa!“ OPA LEBT. Hupf hat geweint. Schon wieder. Ich nehm\'s auf. 🎉')], { typed: 'essen, Opa!' })],
       }),
       ada('Opa gerettet. Krümel nicht. Seit Stunden offline, der Aufkleber leuchtet im Dunkeln. Was läuft da?'),
@@ -216,8 +221,8 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m5-l3'),
     lines: [
       ada('Hupfs Skript für die Durchsage am Samstag. Ohne Anführungszeichen ist alles ein Satz. Ihrer.', obj('m5-l3', 0)),
-      ada('Anführungszeichen: die 2, linker Ringfinger hoch, rechte Umschalttaste hält, zurück auf S. Immer zwei: vorn, hinten.', { keys: ['ShiftRight', 'Digit2'] }),
-      ada('Apostroph: rechts neben dem Ä, rechter kleiner Finger, linke Umschalttaste hält. Loslassen, zurück auf Ö. „Geht\'s“.', { keys: ['ShiftLeft', 'Backslash'] }),
+      ada('Anführungszeichen: die 2, linker Ringfinger hoch, rechte Umschalttaste hält, zurück auf S. Immer zwei: vorn, hinten.', { keys: ['ShiftRight', 'Digit2'], on: { corne: { text: 'Dein erstes Geheimfach! Der linke Daumen hält „Symbole“. Der rechte Zeigefinger tippt auf U: Anführungszeichen.', keys: ['LayerSymbols', 'KeyU'] } } }),
+      ada('Apostroph: rechts neben dem Ä, rechter kleiner Finger, linke Umschalttaste hält. Loslassen, zurück auf Ö. „Geht\'s“.', { keys: ['ShiftLeft', 'Backslash'], on: { corne: { text: "Geh zurück auf J. Dort liegt im selben Geheimfach der Apostroph, wie in „Geht's“. Danach lässt der Daumen los.", keys: ['LayerSymbols', 'KeyJ'] } } }),
       hub('Wir haben Krümel aufgeschraubt. Unterm Aufkleber sitzt etwas Kleines. Es summt. Es bleibt drin.'),
       kr('Piep. Piep.', {
         choices: [
@@ -283,10 +288,11 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m5-l3'),
     lines: [
-      ada('Anführungszeichen, Apostroph sitzen: Ringfinger links, kleiner Finger rechts! Einer fehlt. Deiner.', obj('m5-l3', 1)),
+      ada('Anführungszeichen, Apostroph sitzen: Ringfinger links, kleiner Finger rechts! Einer fehlt. Deiner.', { ...obj('m5-l3', 1), on: { corne: { text: 'Anführungszeichen und Apostroph sitzen! Der Daumen hält, der Zeigefinger tippt. Einer fehlt. Deiner.' } } }),
       hub('Am Marktlautsprecher summt seit gestern etwas. Das Signal sucht einen Mund.'),
       kr('Juna. Hört. Mit. (Ihr Kanal: kurz an. Eine Sekunde. Gesehen.)'),
       ada('Komma nach dem Namen, Ausrufezeichen am Ende. Finger auf F und J. Tipp, als stünde sie vor dir.', {
+        on: { corne: { keys: ['KeyF', 'KeyJ'] } },
         choices: [
           ans('zurueck', 'Juna, komm zurück!', 'Juna, komm zurück!', [hub('Es hallt. Über den Markt, bis zum Kiosk. Dort geht ein Fenster auf. Und wieder zu.')], { typed: 'Juna, komm zurück!' }),
         ],

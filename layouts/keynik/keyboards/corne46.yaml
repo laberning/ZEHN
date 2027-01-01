@@ -1,0 +1,124 @@
+# The Corne v4.1 with 46 keys: where its keys really sit, how the firmware
+# counts them, and what else belongs to the keyboard. Fields: docs/source.md. What lies on the keys, a layout says.
+# The build writes the folder for QMK of the keyboard from this file; what only QMK needs stands under firmware > qmk.
+#
+# WHERE THE DATA COMES FROM: pins, LED chain and places, USB id and the settings of the chip are those of QMK's files for
+# crkbd/rev4_1 (QMK 0.35.2: info.json, config.h). The positions of the keys are our own: QMK knows them only in a
+# simplified form (thumb keys straight).
+
+# ---------- Who it is ----------
+name: Corne v4.1
+about:
+  description:
+    de: >-
+      Geteilte Tastatur mit 46 Tasten: je Hand 3 Reihen mit 6 Spalten, 2 Innentasten und 3 Daumentasten, Licht unter jeder Taste.
+      Die Corne v4.1 von foostan, hier als Bausatz von YMDK mit Stecksockeln für die Schalter.
+    en: >-
+      Split keyboard with 46 keys: per hand 3 rows of 6 columns, 2 inner keys and 3 thumb keys, a light under every key.
+      The Corne v4.1 by foostan, here as a kit by YMDK with hot swap sockets.
+  # our firmware runs on a real one: keys and light look good
+  status: tested
+  vendor: YMDK
+  url: https://ymdkey.com/products/ymdk-split-keyboard-corne-v4-46-keys-ergonomic-hotswappable-40-layout-3d-resin-rgb-qmk-vial-all-key-programmable-mini-independent-gaming-keyboard-kit
+  hot_swap: true  # two boards with sockets. The vendor does not say which switch foot they take
+
+# ---------- How it is built ----------
+maker: {name: foostan, url: https://github.com/foostan/crkbd}  # its designer; the name is the manufacturer at USB
+chip: RP2040  # in the bootloader it shows as the drive RPI-RP2
+bootloader:
+  type: rp2040  # in the chip's ROM
+  double_tap_reset_ms: 500  # pressing reset twice within this time enters it too
+parts: 2
+link: cable
+host: [usb]
+usb: {vendor_id: "0x4653", product_id: "0x0004", device_version: 4.1.0}  # the id of its designer, by which VIA knows it
+leds:
+  per_key: 46  # one under every key, none on the underside
+  underglow: 0
+  max_brightness: 120  # as QMK has it for the crkbd (its files for rev4_1 name 50 and those for every crkbd 120, which wins)
+displays: []  # this one from YMDK has no display
+pointing: []
+
+# ---------- The keys ----------
+rows: [7, 7, 6, 3]  # rows 1 and 2 with the inner key, row 3 without, then the thumb: 46 keys
+mirror: 14.96
+positions:
+  # The columns are staggered downwards, the inner key sits between the rows
+  - [[0, 0.38], [1, 0.38], [2, 0.13], [3, 0], [4, 0.13], [5, 0.25], [5.98, 0.755]]
+  - [[0, 1.38], [1, 1.38], [2, 1.13], [3, 1], [4, 1.13], [5, 1.25], [5.98, 1.755]]
+  - [[0, 2.38], [1, 2.38], [2, 2.13], [3, 2], [4, 2.13], [5, 2.25]]
+  # The thumb keys: turned inwards, the innermost one and a half keys high
+  - [[3.51, 3.16], [4.6, 3.27, 15], [5.75, 3.2, 30, 1, 1.5]]
+matrix:
+  cols: 7
+  left:
+    - [0, 1, 2, 3, 4, 5, 6]
+    - [0, 1, 2, 3, 4, 5, 6]
+    - [0, 1, 2, 3, 4, 5]
+    - [3, 4, 5]  # the thumb keys sit below the inner columns
+fingers:  # the innermost column and the inner keys are pressed by the index finger
+  - [pinky, pinky, ring, middle, index, index, index]
+  - [pinky, pinky, ring, middle, index, index, index]
+  - [pinky, pinky, ring, middle, index, index]
+  - [thumb, thumb, thumb]
+resting:  # the row of a s d f, the thumb on the innermost thumb key (space, on the right Enter)
+  pinky: [1, 1]
+  ring: [1, 2]
+  middle: [1, 3]
+  index: [1, 4]
+  thumb: [3, 2]
+# knobs is missing: no knob is fitted
+
+# ---------- How it is wired ----------
+# high on the left is what QMK takes where SPLIT_HAND_PIN_LOW_IS_LEFT is missing.
+wiring:
+  keys:  # one pin per key, which it pulls to ground: like matrix > left, from outside to inside
+    direct:
+      left:
+        - [GP22, GP20, GP23, GP26, GP29, GP0, GP4]
+        - [GP19, GP18, GP24, GP27, GP1, GP2, GP8]
+        - [GP17, GP16, GP25, GP28, GP3, GP9]
+        - [GP14, GP15, GP11]
+      right:
+        - [GP8, GP9, GP3, GP2, GP1, GP27, GP25]
+        - [GP11, GP14, GP4, GP0, GP28, GP26, GP23]
+        - [GP15, GP18, GP5, GP29, GP20, GP22]
+        - [GP16, GP17, GP19]
+  leds:
+    type: ws2812
+    pin: GP10
+    # the matrix places in the order the LEDs hang on the chain: 23 on the left half, then 23 on the right
+    chain: [
+      [3, 5], [2, 5], [1, 5], [0, 5], [0, 4], [1, 4], [2, 4], [3, 4],
+      [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [1, 2], [2, 2], [2, 1],
+      [1, 1], [0, 1], [0, 0], [1, 0], [2, 0], [0, 6], [1, 6],
+      [7, 5], [6, 5], [5, 5], [4, 5], [4, 4], [5, 4], [6, 4], [7, 4],
+      [7, 3], [6, 3], [5, 3], [4, 3], [4, 2], [5, 2], [6, 2], [6, 1],
+      [5, 1], [4, 1], [4, 0], [5, 0], [6, 0], [4, 6], [5, 6]]
+  link: {tx: GP12}  # one wire for both directions (SERIAL_USART_TX_PIN)
+  side: {pin: GP21, left: high}
+  vbus: {pin: GP13}  # a half sees here whether the USB cable is in it
+  bootloader: {left: [0, 1], right: [0, 1]}  # the place of Q and of P in a QWERTZ layout
+  # knobs is missing: no knob is fitted
+
+# ---------- What each program needs on its own ----------
+firmware:
+  layers: 6  # as many as the firmware of the Corne v4.1 has
+  # the id and the number of encoders of foostan's own Vial firmware (Corne v4 with 46 keys), which a file for Vial
+  # must fit. No knob is fitted here, and our firmware knows none
+  vial: {uid: 5010774632021243529, encoders: 4}
+  qmk:  # what only QMK needs: the words of its keyboard.json, make files and C settings
+    keyboard_json:
+      maintainer: keynik
+      usb: {suspend_wakeup_delay: 200}  # ms the computer gets to wake before the key that woke it is sent
+      features: {extrakey: true, nkro: true}
+      split:
+        serial: {driver: vendor}  # the link of the halves over PIO
+        transport:
+          sync: {matrix_state: true}
+          watchdog: true
+      ws2812: {driver: vendor}  # the chain of LEDs over PIO
+      rgb_matrix: {sleep: true}  # the maximum brightness is above under leds
+    effects: "alphas_mods gradient_up_down gradient_left_right breathing band_sat band_val band_pinwheel_sat band_pinwheel_val band_spiral_sat band_spiral_val cycle_all cycle_left_right cycle_up_down rainbow_moving_chevron cycle_out_in cycle_out_in_dual cycle_pinwheel cycle_spiral dual_beacon rainbow_beacon rainbow_pinwheels raindrops jellybean_raindrops hue_breathing hue_pendulum hue_wave pixel_fractal pixel_flow pixel_rain typing_heatmap digital_rain solid_reactive_simple solid_reactive solid_reactive_wide solid_reactive_multiwide solid_reactive_cross solid_reactive_multicross solid_reactive_nexus solid_reactive_multinexus splash multisplash solid_splash solid_multisplash"
+    defines:
+      PICO_XOSC_STARTUP_DELAY_MULTIPLIER: 64  # the crystal gets longer to start

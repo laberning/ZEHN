@@ -4,9 +4,11 @@
 
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { caseAvailable, findCase, solveCase } from '../domain/cases.ts';
+import { layoutOf } from '../domain/keyboards.ts';
 import { findModule } from '../domain/course.ts';
 import { dayKey, daysAway } from '../domain/days.ts';
 import { evaluateExam } from '../domain/exam.ts';
+import type { KeyboardId } from '../domain/keyboard.ts';
 import type { ExamOutcome } from '../domain/examRun.ts';
 import type { RoundKind } from '../domain/mission.ts';
 import { createProfile as newProfile, type ArcadeGame, type Avatar, type Profile } from '../domain/profile.ts';
@@ -15,13 +17,14 @@ import * as record from '../domain/record.ts';
 import type { Reward } from '../domain/record.ts';
 import type { GameRules } from '../domain/rules.ts';
 import { hasSeen, markSeen, seenKey } from '../domain/seen.ts';
+import { sameIdentity, sameState, type KeyboardControl, type KeyboardIdentity, type KeyboardState, type LinkStatus } from '../domain/keyboardState.ts';
 import { typingResult, type TypingState } from '../domain/typing.ts';
 import { NO_STORY, evaluateRun, markRead, pick, settleStory, type RunStart, type StoryResult } from '../domain/story.ts';
 import { isLogged, logScenes, sceneFor } from '../domain/scenes.ts';
 import type { StoryContent } from '../domain/storyContent.ts';
 import { ownedItems, receivedItemIds, type Item } from '../domain/items.ts';
 import type { WardrobeCatalog } from '../domain/wardrobe.ts';
-import { afterExamScreen, briefingRoute, examRoute, funkScreen, storyScreen, type Route, type Screen } from './navigation.ts';
+import { afterExamScreen, briefingRoute, examRoute, funkScreen, startScreen, storyScreen, type Route, type Screen } from './navigation.ts';
 import { storyLines } from '../domain/book.ts';
 import { loadProfiles, migrateProfile } from './profileMigration.ts';
 import type { Deps, Sfx } from './ports.ts';
@@ -40,6 +43,14 @@ export interface GameState {
   saveFailed: boolean;
   /** Szenen, für die das HQ schon „Neue Nachricht“ gemeldet hat – nur in dieser Sitzung, damit es nicht bei jedem Besuch pingt */
   announced: readonly string[];
+  /** Was die Tastatur zuletzt über ihre Ebenen gemeldet hat; `null` = nicht verbunden (das Bild folgt dann den Tastendrücken). Wird nicht gespeichert. */
+  keyboardState: KeyboardState | null;
+  /** Wie es der Verbindung zur Tastatur geht (die Anzeige in der Ecke des Tastaturbilds); `off` = nichts anzubieten. Wird nicht gespeichert. */
+  keyboardLink: LinkStatus;
+  /** Der Ausweis der Tastatur (Name und Fassungsnummer der Belegung, Zahl der Ebenen) nach `identify`; `null`, solange keiner gelesen ist. Wird nicht gespeichert. */
+  keyboardIdentity: KeyboardIdentity | null;
+  /** Wie viele Bilder und Hinweise zur eingerasteten Ebene gerade dem Zustand der Tastatur folgen (`wantKeyboard`); nur dann bestellt die Verbindung Meldungen. Wird nicht gespeichert. */
+  keyboardWanted: number;
   /** Das HQ begrüßt nach längerer Pause – einmal beim Öffnen des Profils bestimmt, nur in dieser Sitzung */
   welcome: boolean;
 
@@ -49,9 +60,26 @@ export interface GameState {
   logout(): void;
   /** Das HQ hat eine neue Nachricht gemeldet (Pling einmal je Szene) */
   announce(sceneId: string): void;
+  /** Die Verbindung zur Tastatur (`keyboardLink.ts`) meldet einen neuen Zustand oder ihr Ende (`null`) */
+  setKeyboardState(state: KeyboardState | null): void;
+  /** Die Verbindung meldet, wie es ihr geht */
+  setKeyboardLink(status: LinkStatus): void;
+  /** Die Verbindung meldet den Ausweis der Tastatur (`null`, wenn sie endet) */
+  setKeyboardIdentity(identity: KeyboardIdentity | null): void;
+  /**
+   * Ein Bild oder der Hinweis zur eingerasteten Ebene folgt dem Zustand der Tastatur (Hook `useKeyboardState`): Solange mindestens eins da ist, bestellt die Verbindung Meldungen. Die Rückgabe
+   * meldet das Bild wieder ab (nur einmal wirksam); abbestellt wird bei der Tastatur nie, die Bestellung läuft aus.
+   */
+  wantKeyboard(): () => void;
+  /** Die Verbindung (`keepConnected`) meldet sich an oder ab (`null`), damit der Klick auf „Tastatur verbinden“ sie erreicht */
+  attachKeyboard(control: KeyboardControl | null): void;
+  /** „Tastatur verbinden“: nur aus dem Klick. Fragt, wenn nötig, den Browser nach der Erlaubnis; hebt ein früheres Trennen auf. */
+  connectKeyboard(): Promise<void>;
+  /** „Trennen“: gilt für diesen Agenten, bis er wieder verbindet */
+  disconnectKeyboard(): Promise<void>;
   /** „Später“ bei der Begrüßung im HQ */
   dismissWelcome(): void;
-  createProfile(input: { firstName: string; codename: string; avatar: Avatar }): Promise<void>;
+  createProfile(input: { firstName: string; codename: string; avatar: Avatar; keyboard?: KeyboardId }): Promise<void>;
   /**
    * Profil aus einer Sicherungsdatei übernehmen (vorher mit parseBackup gelesen; hier wird es einmal migriert).
    * Gibt es die ID schon, entscheidet `confirmOverwrite`. Wirft InvalidProfileError, wenn es keine Akte ist.
@@ -126,6 +154,8 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
       if (!p) throw new Error('Kein Profil ausgewählt');
       return p;
     };
+    /** Die Tastatur des Agenten mit der Belegung, die die verbundene Tastatur meldet (ohne Verbindung die Standardbelegung) */
+    const myLayout = () => layoutOf(me(), get().keyboardIdentity);
 
     // Zustand sofort setzen, dann speichern. Schlägt das Speichern fehl, geht das Spiel weiter
     // (der Fortschritt bleibt bis zum Neuladen erhalten) und die Schale zeigt einen Hinweis.
@@ -163,6 +193,8 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
 
     const rewardSfx = (r: Pick<Reward, 'newBadges'>) => sound.play(r.newBadges.length ? 'badge' : 'done');
 
+    let control: KeyboardControl | null = null;
+
     // init einmal: React ruft Effekte im StrictMode doppelt auf
     let loading: Promise<void> | null = null;
     const load = async () => {
@@ -194,6 +226,10 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
       saveFailed: false,
       announced: [],
       welcome: false,
+      keyboardState: null,
+      keyboardLink: 'off',
+      keyboardIdentity: null,
+      keyboardWanted: 0,
       rules,
       wardrobe,
       story,
@@ -219,15 +255,55 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
         if (!get().announced.includes(sceneId)) set((s) => ({ announced: [...s.announced, sceneId] }));
       },
 
+      setKeyboardState(state) {
+        if (!sameState(get().keyboardState, state)) set({ keyboardState: state });
+      },
+
+      setKeyboardIdentity(identity) {
+        const now = get().keyboardIdentity;
+        if (!sameIdentity(now, identity)) set({ keyboardIdentity: identity });
+      },
+
+      wantKeyboard() {
+        set((s) => ({ keyboardWanted: s.keyboardWanted + 1 }));
+        let released = false;
+        return () => {
+          if (released) return;
+          released = true;
+          set((s) => ({ keyboardWanted: s.keyboardWanted - 1 }));
+        };
+      },
+
+      setKeyboardLink(status) {
+        if (get().keyboardLink !== status) set({ keyboardLink: status });
+      },
+
+      attachKeyboard(next) {
+        control = next;
+      },
+
+      async connectKeyboard() {
+        const p = get().current;
+        // Zuerst anstoßen, dann speichern: Der Dialog des Browsers muss noch im Klick beginnen
+        const connecting = control?.connect();
+        if (p?.settings.keyboardDetached) await persist({ ...p, settings: { ...p.settings, keyboardDetached: false } });
+        await connecting;
+      },
+
+      async disconnectKeyboard() {
+        const p = me();
+        if (!p.settings.keyboardDetached) await persist({ ...p, settings: { ...p.settings, keyboardDetached: true } });
+      },
+
       dismissWelcome() {
         if (get().welcome) set({ welcome: false });
       },
 
-      async createProfile({ firstName, codename, avatar }) {
-        const p = newProfile({ id: env.id(), firstName: firstName.trim(), codename: codename.trim(), avatar }, env.now(), story.version);
+      async createProfile({ firstName, codename, avatar, keyboard }) {
+        const p = newProfile({ id: env.id(), firstName: firstName.trim(), codename: codename.trim(), avatar, keyboard }, env.now(), story.version);
         // Erst auswählen und weiter, dann speichern – ein zweites Enter trifft so nicht mehr den Rekrutierungsbogen
         select(p);
-        go(storyScreen({ kind: 'prolog' }, { name: 'hq' }));
+        go(startScreen(story, p));
         await persist(p);
       },
 
@@ -299,7 +375,7 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
 
       async recordRound(lessonId, kind, typing, run) {
         const before = ownedItems(me(), story);
-        const { profile, reward } = record.recordExercise(me(), { lessonId, kind, result: typingResult(typing), scored: typing.scored, now: env.now() }, rules);
+        const { profile, reward } = record.recordExercise(me(), { layout: myLayout(), lessonId, kind, result: typingResult(typing), scored: typing.scored, now: env.now() }, rules);
         // Die letzte Runde wertet den Durchgang aus – nach den Szenen, die diese Runde ausgelöst hat
         const { profile: next, result } = run?.last ? evaluateRun(withStory(profile, true), story, rules, { ...run, lessonId }, env.now()) : { profile, result: NO_STORY };
         const saved = await persist(next);
@@ -322,7 +398,7 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
         const exam = moduleId ? examRoute(p, moduleId) : null;
         const end: Screen = exam?.screen ?? { name: 'hq' };
         // erst die neuen Chat-Szenen, dann der Bilderbuch-Abschluss (falls es einen gibt).
-        const book: Screen = storyLines(story, { kind: 'mastered', lessonId }).length ? storyScreen({ kind: 'mastered', lessonId }, end) : end;
+        const book: Screen = storyLines(story, { kind: 'mastered', lessonId }, p.keyboard).length ? storyScreen({ kind: 'mastered', lessonId }, end) : end;
         go(open.length ? funkScreen([...open], book) : book);
         if (exam?.save) await persist(exam.save);
       },
@@ -343,7 +419,7 @@ export function createGameStore(deps: Deps, rules: GameRules = RULES, wardrobe: 
         const result = typingResult(typing, now);
         const evaluation = evaluateExam(result, typing.position, module.exam);
         const before = ownedItems(me(), story);
-        const { profile, reward } = record.recordExam(me(), { moduleId, result, evaluation, scored: typing.scored, now: env.now() }, rules);
+        const { profile, reward } = record.recordExam(me(), { layout: myLayout(), moduleId, result, evaluation, scored: typing.scored, now: env.now() }, rules);
         // Ein Einsatz ist ein Durchgang: am Ende darf ein Geschenk mit
         const saved = await persist(profile, { gift: true });
         // Einsatz: bestanden ist immer die Fanfare (anders als rewardSfx), sonst der Misserfolgston

@@ -7,7 +7,7 @@ import type { Training } from '../domain/mission.ts';
 import type { ArcadeGame, Profile } from '../domain/profile.ts';
 import { storyEnd } from '../domain/progress.ts';
 import { hasSeen, markSeen, seenKey } from '../domain/seen.ts';
-import type { StoryRef } from '../domain/book.ts';
+import { handoverLines, type StoryRef } from '../domain/book.ts';
 import { unread } from '../domain/story.ts';
 import { isLogged, sceneFor } from '../domain/scenes.ts';
 import type { StoryContent } from '../domain/storyContent.ts';
@@ -49,6 +49,15 @@ export const funkScreen = (play: string[], then?: Screen, extra: { label?: strin
 
 /** Story-Szene zeigen, danach weiter zu `then` */
 export const storyScreen = (story: StoryRef, then: Screen): Screen => ({ name: 'story', story, then });
+
+/**
+ * Der Anfang eines neuen Agenten: der Prolog, danach (nur wenn seine Tastatur eine hat) die Übergabe, dann das Hauptquartier.
+ * Nur `createProfile` führt hierher; bestehende Agenten sehen die Übergabe nie nachträglich.
+ */
+export function startScreen(story: Pick<StoryContent, 'book'>, p: Pick<Profile, 'keyboard'>): Screen {
+  const hq: Screen = { name: 'hq' };
+  return storyScreen({ kind: 'prolog' }, handoverLines(story, p.keyboard).length ? storyScreen({ kind: 'handover' }, hq) : hq);
+}
 
 /** Ein Weg: wohin es geht und was dabei (nach dem Navigieren) zu speichern ist */
 export interface Route {

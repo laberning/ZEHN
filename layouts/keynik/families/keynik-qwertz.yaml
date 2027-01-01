@@ -1,0 +1,154 @@
+# keynik-qwertz: what holds for all layouts of the family, that is, what a character or a named key sends.
+# Fields and rules, and the names of the codes (those of the W3C standard for KeyboardEvent.code): docs/source.md.
+language: de
+
+# ---------- Characters: which code gives this character? ----------
+# The keyboard sends positions of the US keyboard; the operating system makes German characters of them.
+# Every letter a to z and every digit lies on its own code unless it is listed here (QWERTZ: y and z).
+# An entry with "tap" or "alt_code" is a macro.
+chars:
+  windows-linux:  # operating system set to German. macOS will get a section of its own
+    y: KeyZ
+    z: KeyY
+    ü: BracketLeft
+    ö: Semicolon
+    ä: Quote
+    ß: Minus
+    ",": Comma
+    ".": Period
+    "-": Slash
+    "+": BracketRight
+    "#": IntlHash
+    "<": IntlBackslash
+    ";": Shift+Comma
+    ":": Shift+Period
+    "_": Shift+Slash
+    "*": Shift+BracketRight
+    "'": Shift+IntlHash
+    ">": Shift+IntlBackslash
+    "?": Shift+Minus
+    "°": Shift+Backquote
+    "!": Shift+Digit1
+    '"': Shift+Digit2
+    "§": Shift+Digit3
+    "$": Shift+Digit4
+    "%": Shift+Digit5
+    "&": Shift+Digit6
+    "/": Shift+Digit7
+    "(": Shift+Digit8
+    ")": Shift+Digit9
+    "=": Shift+Digit0
+    "´": Equal  # stays a dead key: ´ and then e gives é
+    "{": AltGr+Digit7
+    "[": AltGr+Digit8
+    "]": AltGr+Digit9
+    "}": AltGr+Digit0
+    "\\": AltGr+Minus
+    "@": AltGr+KeyQ
+    "€": AltGr+KeyE
+    "~": AltGr+BracketRight
+    "|": AltGr+IntlBackslash
+    # the dead key and then space, so the character appears at once
+    "^": {tap: [Backquote, Space]}
+    "`": {tap: [Shift+Equal, Space]}
+    # Windows only: hold Alt and type the code on the number pad (Num must be on). On Linux it would be AltGr + V and AltGr + B
+    "„": {alt_code: "0132"}
+    "“": {alt_code: "0147"}
+
+# Every layout must reach these characters, directly, with Shift or on a layer, and all letters and digits.
+# The German quotation marks are not among them: they arrive only on Windows (alt_code).
+required: "äöüß^°!\"§$%&/()=?´`+*~#',;.:-_<>|{}[]\\@€"
+
+# ---------- Named keys ----------
+# Short form "name: code", else a section: see docs/source.md.
+# The keys of the layers are not listed here (a layer's name holds it, <name>-lock locks it), nor are F1 to F12.
+keys:
+  "·": transparent  # transparent: the key of the lowest layer counts
+  "off": {send: none, name: leer, t: aus, type: trans}  # without function
+  Esc/Win: {send: {tap: Escape, hold: Win}, t: Esc, h: Win, quick_tap: false}  # tapped Esc, held the Windows key. Held again right after Esc: Windows, not Esc repeating
+  Esc: Escape  # Esc alone, without the Windows key: that is a key of its own (Win), or the remembered one
+  Win: MetaLeft  # the Windows key alone: tapped it opens the menu at once
+  Tab: Tab
+  Shift: ShiftLeft
+  RShift: {send: ShiftRight, name: ShiftR, t: Shift}
+  Ctrl: {send: ControlLeft, name: Strg}
+  Alt: AltLeft
+  Space: {send: Space, name: Leer}
+  Enter: Enter
+  Bksp: {send: Backspace, name: Rücktaste, t: Rück- taste}
+  Alt+Enter: {send: Alt+Enter, t: Alt+ Enter}  # Alt + Enter with one key. The layout says where it lies
+  WinNext: {send: {next: Win}, name: Win→, t: Win merken, type: nav}  # tapped: the Windows key holds for the next key
+
+  # Moving
+  "←": {send: ArrowLeft, type: nav, light_type: arrow}
+  "→": {send: ArrowRight, type: nav, light_type: arrow}
+  "↑": {send: ArrowUp, type: nav, light_type: arrow}
+  "↓": {send: ArrowDown, type: nav, light_type: arrow}
+  Home: {send: Home, name: Pos1, type: nav, light_type: move}
+  End: {send: End, name: Ende, type: nav, light_type: move}
+  PgUp: {send: PageUp, name: Bild↑, type: nav, light_type: move}
+  PgDn: {send: PageDown, name: Bild↓, type: nav, light_type: move}
+  Word←: {send: Ctrl+ArrowLeft, name: Wort←, type: nav, light_type: move}
+  Word→: {send: Ctrl+ArrowRight, name: Wort→, type: nav, light_type: move}
+  Tab←: {send: Ctrl+Shift+Tab, type: nav, light_type: switch}  # previous tab
+  Tab→: {send: Ctrl+Tab, type: nav, light_type: switch}  # next tab
+  Back: {send: Alt+ArrowLeft, name: Zurück, type: nav, light_type: switch}  # history in browsers and editors
+  Fwd: {send: Alt+ArrowRight, name: Vor, type: nav, light_type: switch}
+  AltTab: {send: Alt+Tab, name: Programm, t: Pro- gramm, type: nav, light_type: switch}  # to the last program. With Ctrl the overview stays open
+  Desktop←: {send: Ctrl+Win+ArrowLeft, t: Desk- top←, type: nav}  # Win + Ctrl + arrow
+  Desktop→: {send: Ctrl+Win+ArrowRight, t: Desk- top→, type: nav}
+
+  # Deleting and inserting
+  Del: {send: Delete, name: Entf, type: nav, light_type: delete}
+  DelWord←: {send: Ctrl+Backspace, name: Lösch←, t: Wort ⌫, type: nav, light_type: delete}  # delete a word
+  DelWord→: {send: Ctrl+Delete, name: Lösch→, t: Wort ⌦, type: nav, light_type: delete}
+  Ins: {send: Insert, name: Einfg, type: nav}
+  PrtSc: {send: PrintScreen, name: Druck, type: nav}
+  Menu: {send: ContextMenu, name: Menü, type: nav}
+
+  # Media
+  Vol+: {send: AudioVolumeUp, name: Lauter, type: nav}
+  Vol-: {send: AudioVolumeDown, name: Leiser, type: nav}
+  Mute: {send: AudioVolumeMute, name: Stumm, type: nav}
+  Play: {send: MediaPlayPause, t: Play Pause, type: nav}
+  Prev: {send: MediaTrackPrevious, name: Titel←, type: nav}
+  Next: {send: MediaTrackNext, name: Titel→, type: nav}
+  Bri+: {send: BrightnessUp, name: Heller, type: nav}
+  Bri-: {send: BrightnessDown, name: Dunkler, type: nav}
+  MicMute: {send: Alt+Win+KeyK, name: Mikro, t: Mikro stumm, type: nav}  # Win + Alt + K: Windows 11 mutes the microphone in Teams
+
+# ---------- Categories ----------
+# Every key belongs to one category; it decides the colour on a printout and the light of the key.
+# Named keys carry theirs as type (without it: mod). Characters belong to the category that lists them under chars,
+# else letters are "letter" and all other characters "symbol".
+#   title  German name
+#   color  colour of the light, a name from colors
+#   chars  characters of this category
+#   draw   false: no colour of its own on a printout so far
+categories:
+  letter: {title: Buchstaben, color: white, draw: false}
+  num: {title: Ziffern, color: yellow, chars: "0123456789"}
+  bracket: {title: Klammern, color: green, chars: "{}[]()<>"}
+  math: {title: Rechnen, color: orange, chars: "*/+-%=", draw: false}
+  currency: {title: Währung, color: cyan, chars: "€$", draw: false}
+  symbol: {title: Übrige Zeichen, color: cyan, draw: false}
+  nav: {title: Bewegen und Bedienen, color: blue}
+  # Finer groups only for the light: a key belongs to one if it names it as light_type. On a printout it keeps its type
+  arrow: {title: Pfeile, color: blue, draw: false}
+  move: {title: "Größere Schritte: Wort, Zeile, Seite", color: cyan, draw: false}
+  delete: {title: Löschen, color: red, draw: false}
+  switch: {title: "Wechseln: Tabs, Verlauf, Programm", color: purple, draw: false}
+  fkey: {title: F-Tasten, color: purple}
+  mod: {title: Umschalter und Grundtasten, color: white}
+  trans: {title: Ohne Funktion, color: "off"}
+
+# Colours of the light: hue and saturation, each 0 to 255 as in QMK. The brightness comes from lights in the layout.
+colors:
+  white: [0, 0]
+  red: [0, 255]
+  orange: [21, 255]
+  yellow: [43, 255]
+  green: [85, 255]
+  cyan: [128, 255]
+  blue: [170, 255]
+  purple: [191, 255]

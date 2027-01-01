@@ -214,48 +214,74 @@
     flex-basis: 100%;
   }
 }
+/* Drei und mehr Siegel (Akt 6 „Koordinaten“, Akt 7 „Der Schaltplan“) bei genug Höhe: Sonst stünden Objekt, Siegel und Krümels Tipp in drei Zeilen
+   untereinander (über 320 px hoch), und Text und Tastaturbild der Tippphase fehlte der Platz. Objekt und Tipp teilen sich die erste Zeile, die Siegel
+   stehen darunter in einer Zeile und teilen sich ihre Breite. Ein Wert, der neben Wort und Punkten keinen Platz hat („misst noch …“ auf Tablets
+   hochkant, „96 % · noch 3 Treffer“), rückt in eine eigene Zeile darunter, statt abgeschnitten zu werden: Das Kind muss ihn lesen können.
+   Mit einem oder zwei Siegeln bleibt alles in einer Zeile. Unter 760 px Höhe gelten die Regeln für wenig Höhe; steht die Leiste in der Seitenleiste (`with-side`),
+   stehen die Siegel untereinander (unten). */
+@media (min-height: 760px) and (min-width: 600px) {
+  .screen:not(.with-side) .seal-bar:has(.seals > .seal:nth-child(3)) .seals-wrap {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .screen:not(.with-side) .seal-bar:has(.seals > .seal:nth-child(3)) .seals {
+    flex-wrap: nowrap;
+  }
+  .screen:not(.with-side) .seal-bar:has(.seals > .seal:nth-child(3)) .seal {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .screen:not(.with-side) .seal-bar:has(.seals > .seal:nth-child(3)) .latch {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
 @media (max-height: 639px) {
   .seal-bar .kruemel-hint > :is(canvas, svg) {
     display: none;
   }
 }
 
-/* Quer und niedrig mit Seitenleiste (Anordnung in typing.css): Kopf bricht um, Objekt, Siegel und Krümels Hinweis stehen untereinander */
-@media (max-height: 759px) and (min-aspect-ratio: 5/4) and (min-width: 700px) {
-  .with-side .seal-bar {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 6px;
-    margin: 0;
-  }
-  .with-side .seal-bar .story-object,
-  .with-side .seal-bar .case-gadget {
-    max-width: 100%;
-  }
-  .with-side .seals {
-    flex-direction: column;
-    gap: 4px;
-  }
-  /* vier Siegel (Akt 6 „Koordinaten“, Akt 7 „Der Schaltplan“) müssen ohne Rollen in 532 px Höhe passen: enger setzen */
-  .with-side .seal {
-    padding: 2px 8px;
-  }
-  .with-side .seal-key b {
-    font-size: 0.85rem;
-  }
-  .with-side .latch {
-    line-height: 1.15;
-  }
-  .with-side .seals-legend {
-    display: none;
-  }
-  .with-side .seal-bar .kruemel-hint {
-    flex: none;
-    align-self: stretch;
-  }
+/* Mit Seitenleiste (Anordnung in typing.css): Kopf bricht um, Objekt, Siegel und Krümels Hinweis stehen untereinander */
+.with-side .seal-bar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+  margin: 0;
 }
-
+.with-side .seal-bar .story-object,
+.with-side .seal-bar .case-gadget {
+  max-width: 100%;
+}
+.with-side .seals {
+  flex-direction: column;
+  gap: 4px;
+}
+/* vier Siegel (Akt 6 „Koordinaten“, Akt 7 „Der Schaltplan“) müssen ohne Rollen in 532 px Höhe passen: enger setzen */
+.with-side .seal {
+  padding: 2px 8px;
+}
+.with-side .seal-key b {
+  font-size: 0.85rem;
+}
+.with-side .latch {
+  line-height: 1.15;
+}
+.with-side .seals-legend {
+  display: none;
+}
+.with-side .seal-bar .kruemel-hint {
+  flex: none;
+  align-self: stretch;
+  backdrop-filter: blur(3px); /* die Leiste steht vor dem Bild der Szene (Tasse, Laptop): der Text bleibt lesbar */
+}
+/* Krümel behält seine Breite: In der schmalen Spalte drückte der lange Tipp ihn sonst auf die Hälfte zusammen (verzerrt) */
+.with-side .seal-bar .kruemel-hint > :is(canvas, svg) {
+  flex: none;
+}
 /* Schmal (Handy): Siegel brechen in Zeilen um, nichts ragt über den Rand. Krümels Hinweis bekommt eine eigene Zeile
    (Kamera-Auge links, Text mindestens 160 px breit). Gilt auch bei wenig Höhe, wo die Leiste sonst einzeilig ist. */
 @media (max-width: 599px) {

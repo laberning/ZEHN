@@ -1,6 +1,7 @@
 // Funk: Chatnamen, Gesichter, Trennzeilen, Hinweis unter Antworten.
 
 import type { ChatId, Speaker } from '../../domain/dialog.ts';
+import type { KeyboardLayout } from '../../domain/keyboard.ts';
 import { SPEAKER_NAMES } from './speakers.ts';
 
 /** Name eines Chats in der Chatliste */
@@ -32,6 +33,12 @@ export const CHAT_DIVIDERS: Record<ChatId, string> = {
 
 /** Unter den Antworten im Bilderbuch und im Funk */
 export const CHOICE_HINT = 'Zahl drücken – oder mit ↑ ↓ wählen und Enter';
+
+/** Der Hinweis unter den Antworten für diese Tastatur: Mit Zusatztasten (Tastatur mit Ebenen) nennt er sie aus der Belegung */
+export function choiceHint(layout: KeyboardLayout): string {
+  const keys = layout.choiceKeys;
+  return keys ? `Mit ${keys.up.toUpperCase()} und ${keys.down.toUpperCase()} wählen, dann Enter ⏎` : CHOICE_HINT;
+}
 
 /** Hinweis in der Nachbesprechung, wenn es nur eine Nebenszene gibt: wer hat geschrieben? */
 export function sideHint(chat: ChatId, sender: Speaker): string {

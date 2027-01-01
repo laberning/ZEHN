@@ -2,12 +2,28 @@
 // Die Texte selbst stehen in content/story/.
 
 import { matchesTime, NEUTRAL_TIME, type TimeCondition, type TimeInfo } from './daytime.ts';
+import type { KeyboardId } from './keyboard.ts';
 import type { PictureId } from './storyObject.ts';
 
 export type Speaker = 'ada' | 'kruemel' | 'baron' | 'unbekannt' | 'juna' | 'hubbel' | 'tippi' | 'benno' | 'erzaehler' | 'player' | 'system';
 /** Chats im Agentenfunk (siehe story.md A5) */
 export type ChatId = 'intern' | 'kruemel' | 'fluestern' | 'juna';
 export type SceneName = 'backstube' | 'keller' | 'schreibtisch' | 'firewall' | 'funkturm' | 'tunnel' | 'turm' | 'marktplatz' | 'tresor' | 'zentrale';
+
+/** Alle eingebauten Tastaturen außer der normalen: Die Texte der Zeilen sind für die normale geschrieben, jede andere nennt ihre Abweichung (`Line.on`) */
+export type OtherKeyboardId = Exclude<KeyboardId, 'standard'>;
+
+/**
+ * Die Fassung einer Zeile für eine andere Tastatur: ihr Text und ihre Tasten (ohne `keys` zeigt die Zeile keine kleine Tastatur); ohne `text` gilt
+ * der normale Text, dann sind `keys` Pflicht (z. B. „Finger auf F und J“ zeigt auf der Keynik-Tastatur F und J). Sprecher, Antworten und Kennungen bleiben die der Zeile.
+ */
+export type LineVariant = { text: string; keys?: string[] } | { text?: undefined; keys: string[] };
+
+/**
+ * Die Fassungen einer Zeile je Tastatur. Verlangt einen Eintrag für jede eingebaute Tastatur außer der normalen: `'same'` heißt, der normale Text
+ * stimmt auch dort. Kommt eine Tastatur dazu, meldet die Typprüfung jede Zeile mit `on`, die noch eine Entscheidung braucht.
+ */
+export type Variants = Readonly<Record<OtherKeyboardId, LineVariant | 'same'>>;
 
 export interface Choice {
   /** eindeutig innerhalb der Szene (steht im Spielstand) */
@@ -38,6 +54,8 @@ export interface Line {
   choices?: Choice[];
   /** zeigt eine kleine Tastatur, auf der diese Tasten leuchten (KeyboardEvent.code) */
   keys?: string[];
+  /** Text und Tasten für andere Tastaturen als die normale (z. B. Griffe der Keynik-Tastatur); fehlt die Tastatur, gilt `text` und `keys` – `forKeyboard` wählt aus */
+  on?: Variants;
   /** Die Zeile gehört in einen anderen Chat als die Szene (z. B. Qwertz-Flüstern) */
   chat?: ChatId;
   /** Story-Objekt mit festem Stand: `at` ist der Fortschritt 0..1 */
@@ -66,12 +84,38 @@ export type Picks = Readonly<Record<string, readonly string[]>>;
 
 /** Was beim Abspielen über das Profil bekannt ist: Gadgets im Koffer, frühere Antworten */
 export interface LineContext {
+  /** Tastatur des Agenten: bestimmt die Fassung jeder Zeile (`Line.on`); es gibt keinen stillen Vorgabewert */
+  keyboard: KeyboardId;
   owned: ReadonlySet<string>;
   picks: Picks;
   /** Zeit beim Öffnen der Szene; ohne Angabe gilt `NEUTRAL_TIME` (Dienstagmorgen, Bäckerei offen) */
   time?: TimeInfo;
 }
-export const NO_CONTEXT: LineContext = { owned: new Set(), picks: {} };
+/** Kein Profil, normale Tastatur (Tests und Bilder ohne Spiel) */
+export const NO_CONTEXT: LineContext = { keyboard: 'standard', owned: new Set(), picks: {} };
+
+/**
+ * Die Zeile in der Fassung der Tastatur: bei der normalen oder ohne `on` bleibt sie, wie sie ist (ohne das Feld `on`), sonst ersetzt die Fassung
+ * Text und Tasten. Antworten, Kennungen, Sprecher und alle anderen Felder bleiben; die Reaktionen in den Antworten wählt `availableLines`.
+ */
+export function forKeyboard(l: Line, keyboard: KeyboardId): Line {
+  const { on, ...base } = l;
+  if (!on || keyboard === 'standard') return base;
+  const v = on[keyboard];
+  if (v === 'same') return base;
+  const out: Line = { ...base, text: v.text ?? base.text };
+  if (v.keys) out.keys = v.keys;
+  else delete out.keys;
+  return out;
+}
+
+/** Wie `forKeyboard`, für eine ganze Liste samt der Reaktionen in den Antworten (für Verlauf und Tests; `availableLines` wählt beim Abspielen aus) */
+export function linesForKeyboard(lines: readonly Line[], keyboard: KeyboardId): Line[] {
+  return lines.map((l) => {
+    const one = forKeyboard(l, keyboard);
+    return one.choices ? { ...one, choices: one.choices.map((c) => (c.reply ? { ...c, reply: linesForKeyboard(c.reply, keyboard) } : c)) } : one;
+  });
+}
 
 /** Passt die Zeile zu den früheren Antworten? */
 export function matchesPicks(l: Pick<Line, 'ifPicked'>, picks: Picks): boolean {
@@ -118,6 +162,7 @@ export function availableLines(lines: readonly Line[], ctx: LineContext, undecid
   const time = ctx.time ?? NEUTRAL_TIME;
   // Echos auf Szenen in `undecided` bleiben stehen – über sie entscheidet der Aufrufer später
   return lines
+    .map((l) => forKeyboard(l, ctx.keyboard))
     .filter((l) => matchesTime(l.ifTime, time))
     .filter((l) => (l.ifPicked && undecided.has(l.ifPicked.scene)) || matchesPicks(l, ctx.picks))
     .map((l) => ({

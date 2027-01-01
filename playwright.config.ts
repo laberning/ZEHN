@@ -22,9 +22,12 @@ export default defineConfig({
   // PW_PORT=<Port> weicht aus, wenn 5174 belegt ist (unter WSL teilt Windows den Portraum und vergibt
   // auch niedrige Ports als Quellports ausgehender Verbindungen).
   use: { baseURL: `http://${process.env.PW_HOST ?? 'localhost'}:${PORT}`, viewport: { width: 1280, height: 900 } },
-  webServer: { command: `npx vite --port ${PORT} --strictPort --host`, port: PORT, reuseExistingServer: true },
+  // VITE_EMULATOR=off: der Adapter für den Tastatur-Emulator (nur Dev-Server) bleibt aus, ein laufender Emulator stört die Tests nicht
+  webServer: { command: `npx vite --port ${PORT} --strictPort --host`, port: PORT, reuseExistingServer: true, env: { VITE_EMULATOR: 'off' } },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'firefox', use: { browserName: 'firefox' } },
+    // Firefox braucht je Test mehr Rechenzeit: Mit sechs Arbeitern dauerte der längste Test (Spielhalle 1920×1080 mit der Corne) 27 bis 28 s statt
+    // 13 s allein (mit vieren 20 s). Darum höchstens vier Firefox-Arbeiter. Die langen Tests haben ihre eigene Zeitgrenze (`allowLongTest` in e2e/helpers.ts).
+    { name: 'firefox', use: { browserName: 'firefox' }, workers: 4 },
   ],
 });

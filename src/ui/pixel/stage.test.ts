@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEYS_GAP, keysLift, pixelScale, sceneLift } from './stage.ts';
+import { KEYS_GAP, KEYS_MIN_UNIT, keysLift, keysReadable, pixelScale, sceneLift } from './stage.ts';
 
 describe('Pixelmaßstab', () => {
   it('ganzzahlig in Gerätepixeln und so groß, dass die Kulisse (320×180) das Fenster deckt', () => {
@@ -68,5 +68,13 @@ describe('kleine Tastatur im Bilderbuch', () => {
     const fits = 2 * KEYS_GAP + cast + 200;
     expect(keysLift(fits, 200, cast)).toBe(cast + KEYS_GAP);
     expect(keysLift(fits - 1, 200, cast)).toBe(0);
+  });
+
+  it('bleibt weg, wenn eine Taste unter KEYS_MIN_UNIT fiele (Platz über der Box zu klein); ungemessen bleibt sie zu sehen', () => {
+    expect(KEYS_MIN_UNIT).toBe(18);
+    expect(keysReadable(19)).toBe(true); // Handy quer 844×350
+    expect(keysReadable(KEYS_MIN_UNIT)).toBe(true);
+    expect(keysReadable(17.5)).toBe(false); // 667×320
+    expect(keysReadable(0)).toBe(true); // ohne Layout (happy-dom)
   });
 });

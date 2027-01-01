@@ -6,8 +6,10 @@ import type { StoryContent } from '../../domain/storyContent.ts';
 import { COURSE } from '../../content/course.ts';
 import { STORY } from '../../app/rules.ts';
 import { STANDARD } from '../../domain/keyboard.ts';
-import { keyStat, mastered, masteredModule, REAL_BOOK, SHIFT_COURSE, TEST_RULES, profile, storyLog, T0 } from '../../test/factories.ts';
+import { keyStat, mastered, masteredModule, PUNCT_COURSE, REAL_BOOK, SHIFT_COURSE, TEST_RULES, profile, storyLog, T0 } from '../../test/factories.ts';
+import { stubMedia } from '../../test/media.ts';
 import { currentText, renderApp } from '../../test/renderApp.tsx';
+import { SIDE_LOW, SIDE_WIDE } from '../../ui/hooks/useSideLayout.ts';
 
 const mission = { name: 'mission' as const, lessonId: 'm1-l1' };
 
@@ -27,6 +29,7 @@ describe('Auftrag', () => {
   });
 
   it('Tippphase in Fensterhöhe: mit Siegeln mit Seitenleiste, im Zwischenergebnis und in der Nachbesprechung normale Seite', async () => {
+    stubMedia([SIDE_LOW]); // quer und niedrig
     const app = await renderApp(undefined, { profiles: [profile()], select: 'p1', screen: mission });
     const screenEl = () => app.container.querySelector('.mission-screen');
     expect(screenEl()).toHaveClass('typing-phase', 'with-side');
@@ -41,6 +44,32 @@ describe('Auftrag', () => {
     expect(screenEl()).toHaveClass('typing-phase', 'with-side'); // nächste Runde: wieder Tippphase
     await app.type(currentText(app.container));
     await screen.findByText(/Kalibrierung 2\/2 geschafft|Runde geschafft|Auftrag abgeschlossen/);
+  });
+
+  it('Seitenleiste auf breiten Fenstern erst mit drei und mehr Siegeln; quer und niedrig mit jeder Zahl', async () => {
+    const media = stubMedia([SIDE_WIDE]);
+    const two = await renderApp(undefined, { profiles: [profile()], select: 'p1', screen: mission });
+    expect(two.container.querySelectorAll('.seal-bar .seal')).toHaveLength(2);
+    expect(two.container.querySelector('.mission-screen')).toHaveClass('typing-phase');
+    expect(two.container.querySelector('.mission-screen')).not.toHaveClass('with-side');
+    media.set([SIDE_LOW]);
+    await two.wait(0);
+    expect(two.container.querySelector('.mission-screen')).toHaveClass('with-side');
+    two.unmount();
+    stubMedia([SIDE_WIDE]);
+    const four = await renderApp(undefined, { profiles: [profile()], select: 'p1', screen: { name: 'mission', lessonId: 'p1a' }, rules: { ...TEST_RULES, course: PUNCT_COURSE } });
+    expect(four.container.querySelectorAll('.seal-bar .seal')).toHaveLength(4);
+    expect(four.container.querySelector('.mission-screen')).toHaveClass('typing-phase', 'with-side');
+  });
+
+  it('die Tastatur folgt dem Agenten: normal die Reihen, auf der Corne das Bild mit den Daumentasten; die Hinweiszeile nennt dessen Griff', async () => {
+    const normal = await renderApp(undefined, { profiles: [profile()], select: 'p1', screen: mission });
+    expect(normal.container.querySelector('.desk-keyboard .keyboard.free')).toBeNull();
+    normal.unmount();
+    const app = await renderApp(undefined, { profiles: [profile({ keyboard: 'corne' })], select: 'p1', screen: mission });
+    expect(app.container.querySelector('.desk-keyboard .keyboard.free')).not.toBeNull();
+    expect(app.container.querySelectorAll('.desk-keyboard .kb-key')).toHaveLength(46);
+    expect(app.container.querySelector('.hint')).toHaveTextContent(/^(F|J|Leertaste) – /);
   });
 
   it('Flow-Chip aus: kein Schild, Pflicht-Korrektur', async () => {
@@ -292,7 +321,7 @@ describe('Auftrag', () => {
     await app.finishDialog(2); // Krümels Ankündigung der Krempelhose: „Später“
     expect(screen.getByText(/Akt 1 · Grundreihe/)).toBeInTheDocument();
     expect(screen.getByText(/^Neu \d$/)).toBeInTheDocument();
-  }, 15_000); // viele Bildschirme und Szenen: unter Last mit Coverage über 5 s
+  });
 
   it('Wiederholung eines geschafften Auftrags: die Überschrift bleibt „Auftrag abgeschlossen“', async () => {
     const app = await renderApp(undefined, { profiles: [profile({ lessons: mastered('m1-l1') })], select: 'p1', screen: mission });
@@ -350,6 +379,14 @@ describe('Auftrag', () => {
     await app.type(currentText(app.container)[0]!);
     expect(screen.queryByText(/Feststelltaste ist an/)).toBeNull();
     expect(app.sound.played).toContain('key');
+  });
+
+  it('Feststelltaste an auf der Corne: der Hinweis schickt zu einer anderen Tastatur, nicht neben das A', async () => {
+    const app = await renderApp(undefined, { profiles: [profile({ keyboard: 'corne' })], select: 'p1', screen: mission });
+    await app.user.keyboard('{CapsLock}');
+    await app.type('F');
+    expect(screen.getByRole('alert')).toHaveTextContent(/Feststelltaste ist an.*anderen Tastatur/);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/neben dem A/);
   });
 
   it('Rundenhinweis: zwei Fehler auf K → Krümel nennt den rechten Mittelfinger im Zwischen-Panel', async () => {

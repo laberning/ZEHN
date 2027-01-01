@@ -54,6 +54,7 @@ Danach ist die Geschichte zu Ende; in der Tippstunde übst du weiter und siehst,
 - [Für Eltern und Lehrkräfte](docs/spiel/eltern.md): Fortschritt verfolgen, Motivation ohne Druck, mehrere Kinder an einem Gerät
 - [Datenschutz und Spielstand](docs/spiel/datenschutz.md): was gespeichert wird, und wie du deinen Spielstand sicherst
 - [Häufige Fragen](docs/spiel/faq.md): Y und Z vertauscht, Tablet, Ton, Fehler korrigieren
+- [Spielen mit der Corne-Tastatur](docs/spiel/corne.md): nur für die geteilte Tastatur mit 46 Tasten (experimentell)
 - [Rückmeldung geben](docs/spiel/rueckmeldung.md): wenn dir etwas auffällt oder du bis zum Ende gekommen bist
 
 ## Lizenz

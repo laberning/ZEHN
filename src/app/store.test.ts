@@ -22,12 +22,11 @@ import { DAY, fixedEnv, keyStat, mastered, masteredModule, NO_BOOK, profile, rew
 import { backupFileName, encodeBackup, parseBackup } from './backup.ts';
 import { InvalidProfileError, loadProfiles, migrateProfile, normalizeAvatar } from './profileMigration.ts';
 import type { ProfileRepository } from './ports.ts';
-import { akteView } from './views/akte.ts';
-import { hqView } from './views/hq.ts';
 import { storyVars } from './views/common.ts';
 import { createGameStore } from './store.ts';
 import type { Profile } from '../domain/profile.ts';
 import type { WardrobeCatalog } from '../domain/wardrobe.ts';
+import { akteOf, hqOf } from '../test/views.ts';
 
 function setup(profiles: Profile[] = [], wrap: (r: ProfileRepository) => ProfileRepository = (r) => r) {
   const memory = memoryRepository(profiles);
@@ -46,13 +45,31 @@ describe('Profile', () => {
     await s().init();
     expect(s().screen.name).toBe('profiles');
     await s().createProfile({ firstName: ' Lena ', codename: 'Vektor-07', avatar: defaultAvatar('w') });
-    expect(s().current).toMatchObject({ id: 'id-1', firstName: 'Lena' });
+    expect(s().current).toMatchObject({ id: 'id-1', firstName: 'Lena', keyboard: 'standard' });
     expect(s().screen).toEqual({ name: 'story', story: { kind: 'prolog' }, then: { name: 'hq' } });
     expect((await repo.list())[0]?.firstName).toBe('Lena');
   });
 
+  it('ein neuer Agent mit Corne bekommt nach dem Prolog die Übergabe, dann das HQ; bestehende Agenten sehen sie nie nachträglich', async () => {
+    const { s } = setup();
+    await s().init();
+    await s().createProfile({ firstName: 'Lena', codename: 'Vektor-07', avatar: defaultAvatar('w'), keyboard: 'corne' });
+    expect(s().screen).toEqual({ name: 'story', story: { kind: 'prolog' }, then: { name: 'story', story: { kind: 'handover' }, then: { name: 'hq' } } });
+    s().logout();
+    s().selectProfile('id-1');
+    expect(s().screen.name).toBe('hq');
+  });
+
+  it('die gewählte Tastatur gilt für den Agenten und steht im gespeicherten Profil', async () => {
+    const { s, repo } = setup();
+    await s().init();
+    await s().createProfile({ firstName: 'Lena', codename: 'Vektor-07', avatar: defaultAvatar('w'), keyboard: 'corne' });
+    expect(s().current?.keyboard).toBe('corne');
+    expect((await repo.list())[0]?.keyboard).toBe('corne');
+  });
+
   it('auswählen, abmelden, löschen; Ton folgt der Einstellung', async () => {
-    const quiet = profile({ id: 'q', settings: { flow: false, sound: false, blind: false } });
+    const quiet = profile({ id: 'q', settings: { flow: false, sound: false, blind: false, keyboardDetached: false } });
     const { s, sound } = setup([profile(), quiet]);
     await s().init();
     expect(s().screen.name).toBe('profiles');
@@ -99,7 +116,20 @@ describe('Profile', () => {
     expect((await repo.list())[0]?.settings.blind).toBe(true);
     await s().toggleBlind();
     expect((await repo.list())[0]?.settings.blind).toBe(false);
-    expect(migrateProfile({ ...profile(), settings: { flow: true, sound: false } }).settings).toEqual({ flow: true, sound: false, blind: false });
+    expect(migrateProfile({ ...profile(), settings: { flow: true, sound: false } }).settings).toEqual({ flow: true, sound: false, blind: false, keyboardDetached: false });
+  });
+
+  it('Tastatur trennen und verbinden wird im Profil gemerkt; ein ungültiger Wert gilt als nicht getrennt', async () => {
+    const { s, repo } = setup([profile({ keyboard: 'corne' })]);
+    await s().init();
+    s().selectProfile('p1');
+    expect(s().current?.settings.keyboardDetached).toBe(false);
+    await s().disconnectKeyboard();
+    expect((await repo.list())[0]?.settings.keyboardDetached).toBe(true);
+    await s().connectKeyboard(); // ohne angemeldete Verbindung: nur das Trennen aufheben
+    expect((await repo.list())[0]?.settings.keyboardDetached).toBe(false);
+    expect(migrateProfile({ ...profile(), settings: { keyboardDetached: 'ja' } }).settings.keyboardDetached).toBe(false);
+    expect(migrateProfile({ ...profile(), settings: { keyboardDetached: true } }).settings.keyboardDetached).toBe(true);
   });
 
   it('doppeltes Absenden legt nur ein Profil an (der Bogen ist sofort weg)', async () => {
@@ -354,7 +384,7 @@ describe('Akt 1 als Ablauf', () => {
       await s().init();
       s().selectProfile('p1');
       const logged = () => s().current!.story.log.map((l) => l.id);
-      const extra = () => hqView(s().current!, s().rules, s().story).extra.map((c) => c.id).filter((id) => id.startsWith('tr-'));
+      const extra = () => hqOf(s().current!, s().rules, s().story).extra.map((c) => c.id).filter((id) => id.startsWith('tr-'));
       const tippstunden = () => s().current!.history.filter((e) => e.kind === 'tippstunde').length;
       await s().recordRound(lastLesson, 'tippstunde', cleanTyping('fff jjj'));
       expect(logged()).toContain('tr-round-1');
@@ -615,7 +645,7 @@ describe('Extra-Fälle', () => {
     s().selectProfile('p1');
     const locked = (id: string, title: string, gadget: string) => ({ id, title, solved: false, locked: true, hint: expect.stringContaining(`Braucht: ${gadget}.`) });
     // Auftrag 3 ist begonnen, aber es fehlen beide Gadgets: zwei gesperrte Karten mit dem Weg dorthin
-    expect(hqView(s().current!, s().rules, s().story).extra).toEqual([
+    expect(hqOf(s().current!, s().rules, s().story).extra).toEqual([
       locked('seifenblasen-brunnen', 'Der Seifenblasen-Brunnen', 'Buchstabenkescher'),
       locked('kringels-briefkasten', 'Kringels Briefkasten', 'Stethoskop'),
     ]);
@@ -624,7 +654,7 @@ describe('Extra-Fälle', () => {
     expect((await playUntilOwned(store, 'buchstabenkescher', 'm1-l3')).maxGiftsPerRun).toBeLessThanOrEqual(1);
     // Kescher im Besitz → die Ankündigung ist ausgelöst und der Fall steht im HQ
     expect(s().current!.story.log.map((l) => l.id)).toContain('case-seifenblasen-open');
-    expect(hqView(s().current!, s().rules, s().story).extra).toEqual([
+    expect(hqOf(s().current!, s().rules, s().story).extra).toEqual([
       { id: 'seifenblasen-brunnen', title: 'Der Seifenblasen-Brunnen', solved: false, locked: false, hint: expect.stringMatching(/^Mit dem Gadget: Buchstabenkescher\. Tipp:/) },
       locked('kringels-briefkasten', 'Kringels Briefkasten', 'Stethoskop'),
     ]);
@@ -648,7 +678,7 @@ describe('Extra-Fälle', () => {
     await s().finishCase('seifenblasen-brunnen', { open: [], side: null });
     expect(s().screen).toEqual({ name: 'hq' });
     // Einsatz-Intro: [Blasenwerfer] erscheint
-    const intro1 = dialogStart(examStory(STORY, 'm1').intro, {}, { owned: ownedItems(s().current!, s().story), picks: {} }).queue[0]!;
+    const intro1 = dialogStart(examStory(STORY, 'm1').intro, {}, { keyboard: 'standard', owned: ownedItems(s().current!, s().story), picks: {} }).queue[0]!;
     expect(intro1.choices?.map((c) => c.id)).toEqual(['schneller', 'knoechel', 'blasen']);
     expect(dialogStart(examStory(STORY, 'm1').intro).queue[0]!.choices?.map((c) => c.id)).toEqual(['schneller', 'knoechel']);
   });
@@ -658,7 +688,7 @@ describe('Extra-Fälle', () => {
     await s().init();
     s().selectProfile('p1');
     await s().toggleSound(); // speichern: fällige Szenen auslösen
-    expect(hqView(s().current!, s().rules, s().story).extra).toEqual([]);
+    expect(hqOf(s().current!, s().rules, s().story).extra).toEqual([]);
     await s().beginCase('seifenblasen-brunnen'); // ein veralteter Knopf führt ins HQ
     expect(s().screen).toEqual({ name: 'hq' });
     // Auftrag 3 beginnen: Briefing im Funk, danach ist der Fall da
@@ -686,7 +716,7 @@ describe('Extra-Fälle', () => {
     const { s } = setup();
     const lessons: Profile['lessons'] = { ...mastered('m1-l1', 'm1-l2'), 'm1-l3': { exercises: 0, bestStars: 0, mastered: false, best: 0 } };
     const base: Partial<Profile> = { lessons, ...rewarded('spielhalle') };
-    const brunnen = (p: Profile) => hqView(p, s().rules, s().story).extra.find((c) => c.id === 'seifenblasen-brunnen')!;
+    const brunnen = (p: Profile) => hqOf(p, s().rules, s().story).extra.find((c) => c.id === 'seifenblasen-brunnen')!;
     expect(brunnen(profile(base)).hint).toBe('Mit dem Gadget: Buchstabenkescher. Tipp: Löse ihn vor dem Einsatz – sein Gadget hilft beim Einsatz oder gleich danach.');
     // Einsatz schon versucht (Intro gesehen) oder über die Hintertür geschafft: kein Tipp mehr
     expect(brunnen(profile({ ...base, seen: ['exam-intro:m1'] })).hint).toBe('Mit dem Gadget: Buchstabenkescher');
@@ -694,10 +724,10 @@ describe('Extra-Fälle', () => {
     // gelöst
     expect(brunnen(profile({ ...base, cases: { 'seifenblasen-brunnen': 1 } }))).toMatchObject({ solved: true, locked: false, hint: 'Gelöst – noch einmal üben?' });
     // gesperrt: Gadget-Name, Abzeichen und dessen Beschreibung
-    const kringel = hqView(profile(base), s().rules, s().story).extra.find((c) => c.id === 'kringels-briefkasten')!;
+    const kringel = hqOf(profile(base), s().rules, s().story).extra.find((c) => c.id === 'kringels-briefkasten')!;
     expect(kringel.hint).toBe('Braucht: Stethoskop. Hol dafür das Abzeichen „Tresorknacker“: 15 Codes in einer Runde Tresorknacker geknackt.');
     // Junas Liste ist vor ihrer Szene weder sichtbar noch gesperrt zu sehen
-    expect(hqView(profile(base), s().rules, s().story).extra.map((c) => c.id)).not.toContain('junas-liste');
+    expect(hqOf(profile(base), s().rules, s().story).extra.map((c) => c.id)).not.toContain('junas-liste');
   });
 
   it('unbekannter Fall', async () => {
@@ -809,13 +839,13 @@ describe('Garderobe, Koffer und Meldungen', () => {
     const p = s().current!;
     expect(p.story.log.map((l) => l.id)).toContain('badge-tastsinn');
     expect(unread(p, s().story)).toContain('badge-tastsinn');
-    let view = hqView(p, s().rules, s().story);
+    let view = hqOf(p, s().rules, s().story);
     expect(view.funkNew).toBeGreaterThan(0);
     expect(view.freshItems).toBe(1);
     expect(ownedItems(p, s().story).has('cuffed')).toBe(true);
     await s().markItemsSeen(s().story.items.filter((i) => i.id === 'cuffed'));
     await s().markItemsSeen([]);
-    view = hqView(s().current!, s().rules, s().story);
+    view = hqOf(s().current!, s().rules, s().story);
     expect(view.freshItems).toBe(0);
     s().go({ name: 'wardrobe' });
     const saved = s().wearAvatar({ ...defaultAvatar('w'), pants: 'cuffed' });
@@ -827,16 +857,16 @@ describe('Garderobe, Koffer und Meldungen', () => {
 
   it('HQ-Ansicht: aktueller Auftrag, Einsatz fällig, Spielhalle offen', () => {
     const { s } = setup();
-    expect(hqView(profile(), s().rules, s().story)).toMatchObject({ current: 'm1-l1', examDueId: null, arcadeOpen: false });
+    expect(hqOf(profile(), s().rules, s().story)).toMatchObject({ current: 'm1-l1', examDueId: null, arcadeOpen: false });
     const done = profile({ lessons: masteredModule(COURSE, 'm1') });
-    expect(hqView(done, s().rules, s().story)).toMatchObject({ current: null, examDueId: 'm1', arcadeOpen: true });
+    expect(hqOf(done, s().rules, s().story)).toMatchObject({ current: null, examDueId: 'm1', arcadeOpen: true });
     const stats = { f: keyStat({ samples: 40 }) };
-    const akte = akteView(profile({ stats, seen: ['briefing:m1-l1'] }), s().rules, T0);
+    const akte = akteOf(profile({ stats, seen: ['briefing:m1-l1'] }), s().rules, T0);
     expect(akte).toMatchObject({ keys: ['f', 'j'], avgApm: null, avgWindow: 10, exercises: 0, tempo: [], heat: { f: 1, j: null }, shakyKeys: [] });
     expect(akte.heatScale).toMatchObject({ mid: 0.92, midAt: 0.6 });
     // Tasten eines noch nicht begonnenen Auftrags stehen nicht in der Wärmekarte
-    expect(akteView(profile({ stats }), s().rules, T0).heat).toEqual({});
-    expect(akteView(profile({ stats, lessons: mastered('m1-l1') }), s().rules, T0).heat).toHaveProperty('f');
+    expect(akteOf(profile({ stats }), s().rules, T0).heat).toEqual({});
+    expect(akteOf(profile({ stats, lessons: mastered('m1-l1') }), s().rules, T0).heat).toHaveProperty('f');
     expect(storyVars(profile(), s().rules.rewards.ranks)).toMatchObject({ vorname: 'Lena', codename: 'Vektor-07', agent: 'Agentin', rang_rekrut: 'Rekrutin', rang_anwaerter: 'Anwärterin' });
     expect(storyVars(profile({ avatar: defaultAvatar('m') }), s().rules.rewards.ranks)).toMatchObject({ agent: 'Agent', rang_rekrut: 'Rekrut', rang_meisterhacker: 'Meisterhacker' });
   });
@@ -858,14 +888,14 @@ describe('Wackelige Tasten der Akte', () => {
       [e!]: stat(9, 0.1), // misst noch: nicht in der Liste
       [f!]: stat(30, 0.95), // sitzt
     };
-    const akte = akteView(profile({ stats, lessons: mastered('m1-l1', 'm1-l2'), seen: ['briefing:m1-l3'] }), s().rules, T0);
+    const akte = akteOf(profile({ stats, lessons: mastered('m1-l1', 'm1-l2'), seen: ['briefing:m1-l3'] }), s().rules, T0);
     expect(akte.shakyKeys).toEqual([
       { key: d, accuracy: 0.8 },
       { key: a, accuracy: 0.84 },
       { key: b, accuracy: 0.84 },
     ]);
     expect(akte.heat[e!]).toBeNull();
-    const rest = akteView(profile({ stats: { [c!]: stat(30, 0.917) }, lessons: mastered('m1-l1', 'm1-l2'), seen: ['briefing:m1-l3'] }), s().rules, T0);
+    const rest = akteOf(profile({ stats: { [c!]: stat(30, 0.917) }, lessons: mastered('m1-l1', 'm1-l2'), seen: ['briefing:m1-l3'] }), s().rules, T0);
     expect(rest.shakyKeys).toEqual([{ key: c, accuracy: 0.917 }]);
   });
 });
@@ -919,10 +949,38 @@ describe('Sicherung und Migration', () => {
     expect(p.avatar).toEqual(normalizeAvatar({ gender: 'm' }));
     expect(p.arcade).toEqual({});
     expect(p.seen).toEqual([]);
-    expect(p.settings).toEqual({ flow: false, sound: true, blind: false });
+    expect(p.settings).toEqual({ flow: false, sound: true, blind: false, keyboardDetached: false });
     expect(normalizeAvatar(undefined).gender).toBe('w');
     expect(p.avatar.head).toBe('none'); // Kopfbedeckung gab es früher nicht
     expect(normalizeAvatar({ head: 'gibt-es-nicht' }).head).toBe('none');
+  });
+
+  it('alte Spielstände ohne Tastatur laden mit der normalen; die gewählte bleibt, unbekannte Werte fallen auf die normale zurück', () => {
+    const old: Partial<Profile> = profile();
+    delete old.keyboard;
+    expect(migrateProfile(old).keyboard).toBe('standard');
+    expect(migrateProfile({ ...old, keyboard: 'corne' }).keyboard).toBe('corne');
+    for (const bad of ['dvorak', 7, null, {}, 'Corne']) expect(migrateProfile({ ...old, keyboard: bad }).keyboard, String(bad)).toBe('standard');
+  });
+
+  it('gespeicherte Agenten beider Tastaturen laden mit unverändertem Story-Log, Antworten und Lesestand', () => {
+    const ids = STORY.scenes.filter((x) => x.trigger.on === 'briefing').slice(0, 6).map((x) => x.id);
+    const read = ids.slice(0, 3);
+    for (const keyboard of ['standard', 'corne'] as const) {
+      const saved = profile({ keyboard, story: storyLog(ids, { v: STORY.version, read, picks: { [ids[0]!]: ['a'] } }) });
+      const p = migrateProfile(JSON.parse(JSON.stringify(saved)));
+      expect(p.keyboard).toBe(keyboard);
+      expect(p.story, keyboard).toEqual(saved.story);
+      expect(unread(p, STORY), keyboard).toEqual(ids.slice(3));
+    }
+  });
+
+  it('eine Sicherung behält die Tastatur: Laden aus der Datei und Spiegel in der Datenbank', async () => {
+    const { s, repo } = setup();
+    await s().init();
+    expect(await s().importProfile(parseBackup(encodeBackup(profile({ id: 'c', keyboard: 'corne' }), 0)))).toBe(true);
+    expect(s().current?.keyboard).toBe('corne');
+    expect((await repo.list()).find((p) => p.id === 'c')?.keyboard).toBe('corne');
   });
 
   it('alte Spielstände laden unverändert (Tastenprofile); das Profil der Umschalttaste entsteht beim ersten Anschlag', () => {
@@ -1270,7 +1328,7 @@ describe('Sicherung und Migration', () => {
       exams: { m1: { attempts: 2, outcome: 'passed', usedBackdoor: true }, m2: { attempts: 1, outcome: 'egal' }, m3: 'x' },
       badges: { tastsinn: 5, kaputt: 'gestern', nan: Number.NaN },
       history: [good, { ...good, kind: 'quatsch' }, { ...good, apm: '80' }, null],
-      settings: { flow: 'ja', sound: false, blind: 'nein' },
+      settings: { flow: 'ja', sound: false, blind: 'nein', keyboardDetached: 'ja' },
       arcade: { regen: { best: 40, plays: 2 }, tresor: { best: 'viel' } },
       seen: 'alles',
     });
@@ -1280,7 +1338,7 @@ describe('Sicherung und Migration', () => {
     expect(p.exams).toEqual({ m1: { attempts: 2, outcome: 'passed', usedBackdoor: true } });
     expect(p.badges).toEqual({ tastsinn: 5 });
     expect(p.history).toEqual([good]);
-    expect(p.settings).toEqual({ flow: false, sound: false, blind: false });
+    expect(p.settings).toEqual({ flow: false, sound: false, blind: false, keyboardDetached: false });
     expect(p.arcade).toEqual({ regen: { best: 40, plays: 2, bestLevel: 0, medal: null } }); // alter Stand ohne Level und Medaille
     expect(p.seen).toEqual([]);
   });

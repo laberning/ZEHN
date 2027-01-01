@@ -1,8 +1,10 @@
-// Rekrutierung: Vorname, Codename (würfeln oder selbst tippen), Avatar.
+// Rekrutierung: Vorname, Codename (würfeln oder selbst tippen), Ausrüstung (Tastatur), Avatar.
 
 import { useState } from 'react';
 import { CODENAMES } from '../../content/codenames.ts';
 import { ESC_AGAIN } from '../../content/texts/mission.ts';
+import { DEFAULT_LAYOUT } from '../../domain/layoutRegistry.ts';
+import type { KeyboardId } from '../../domain/keyboard.ts';
 import { agentTitle, rollCodename, type Avatar } from '../../domain/profile.ts';
 import { rankFor, rankName } from '../../domain/rewards.ts';
 import { createRng } from '../../domain/rng.ts';
@@ -16,6 +18,12 @@ import { TurnButtons } from '../../ui/components/TurnButtons.tsx';
 import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
 import { useKey } from '../../ui/hooks/useKey.ts';
 import type { Facing } from '../../ui/lpc/compose.ts';
+
+/** Die Ausrüstung zur Wahl: die Tastatur gilt für diesen Agenten dauerhaft */
+const EQUIPMENT: readonly { id: KeyboardId; label: string; hint: string }[] = [
+  { id: 'standard', label: 'Normale Tastatur', hint: 'QWERTZ-Tastatur mit deutscher Tastenbelegung.' },
+  { id: 'corne', label: 'Corne46-Tastatur (experimentell)', hint: `Dafür brauchst du eine Corne mit 46 Tasten und der Belegung ${DEFAULT_LAYOUT.name}.` },
+];
 
 export function Create() {
   const firstRank = useGame((s) => rankFor(0, s.rules.rewards.ranks));
@@ -36,6 +44,7 @@ export function Create() {
     setRolled(true);
   };
   const [facing, setFacing] = useState<Facing>('down');
+  const [keyboard, setKeyboard] = useState<KeyboardId>('standard');
   const valid = firstName.trim().length > 0 && codename.trim().length > 0;
 
   // Nur einmal absenden (Doppelklick, zweimal Enter)
@@ -43,7 +52,7 @@ export function Create() {
   const finish = () => {
     if (!valid || sent) return;
     setSent(true);
-    void createProfile({ firstName, codename, avatar });
+    void createProfile({ firstName, codename, avatar, keyboard });
   };
   useKey('Enter', valid && !sent ? finish : null);
   const cancel = () => go({ name: 'profiles' });
@@ -51,6 +60,7 @@ export function Create() {
     firstName.trim().length > 0 ||
     rolled ||
     codename !== initial.codename ||
+    keyboard !== 'standard' ||
     (Object.keys(avatar) as (keyof Avatar)[]).some((k) => avatar[k] !== initial.avatar[k]);
   const escAgain = useGuardedEscape(dirty, cancel);
 
@@ -93,6 +103,17 @@ export function Create() {
               Würfeln
             </button>
           </div>
+        </div>
+        <div className="field">
+          <span className="field-label">Ausrüstung</span>
+          <div className="row">
+            {EQUIPMENT.map((e) => (
+              <button key={e.id} className={keyboard === e.id ? 'sel' : ''} aria-pressed={keyboard === e.id} onClick={() => setKeyboard(e.id)}>
+                {e.label}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{EQUIPMENT.find((e) => e.id === keyboard)?.hint}</p>
         </div>
         <AvatarEditor avatar={avatar} onChange={setAvatar} allowed={allowed} facing={facing} />
         <p className="muted small">Mehr Kleidung, Frisuren und Farben spielst du im Spiel frei.</p>

@@ -4,7 +4,7 @@
 import { pickOne, rngStream, type Rng } from '../rng.ts';
 import { usableWords } from '../textGenerator.ts';
 import type { KeyPress } from '../typing.ts';
-import { makeCode } from './common.ts';
+import { makeCode, type HoldGroups } from './common.ts';
 import { levelsDone } from './levels.ts';
 
 export const REGEN_LIVES = 3;
@@ -19,11 +19,11 @@ export const waveSize = (level: number): number => 8 + 2 * level;
 /** Bonuspunkte für die geschaffte Welle n */
 export const waveBonus = (level: number): number => 10 * level;
 
-/** Nächstes fallendes Objekt im Buchstabenregen: einzelner Buchstabe, Paar oder (später) ein Wort. */
-export function regenItem(keys: readonly string[], words: readonly string[], rng: Rng): string {
+/** Nächstes fallendes Objekt im Buchstabenregen: einzelner Buchstabe, Paar (mit `groups` auf einer Ebene) oder (später) ein Wort. */
+export function regenItem(keys: readonly string[], words: readonly string[], rng: Rng, groups?: HoldGroups): string {
   const usable = usableWords(words, keys).filter((w) => w.length <= 6);
   if (usable.length >= 8 && rng() < 0.55) return pickOne(usable, rng);
-  if (keys.length >= 4 && rng() < 0.3) return makeCode(keys, 2, rng);
+  if (keys.length >= 4 && rng() < 0.3) return makeCode(keys, 2, rng, groups);
   return pickOne(keys, rng);
 }
 
@@ -50,6 +50,8 @@ export type RegenEvent = 'hit' | 'key' | 'miss' | 'landed' | 'wave';
 
 export interface RegenState {
   keys: readonly string[];
+  /** Haltetasten der Zeichen (Tastaturen mit Ebenen): Paare bleiben auf einer Ebene */
+  groups?: HoldGroups;
   words: readonly string[];
   drops: Drop[];
   target: number | null;
@@ -77,9 +79,10 @@ export interface RegenState {
   press: KeyPress | null;
 }
 
-export function regenStart(keys: readonly string[], words: readonly string[], seed: number, now: number, startLevel = 1): RegenState {
+export function regenStart(keys: readonly string[], words: readonly string[], seed: number, now: number, startLevel = 1, groups?: HoldGroups): RegenState {
   return {
     keys,
+    ...(groups ? { groups } : {}),
     words,
     drops: [],
     target: null,
@@ -121,7 +124,7 @@ export function regenTick(s: RegenState, now: number): RegenState {
   if (now >= s.pauseUntil && leftInWave > 0 && now - lastSpawn > pace.spawnMs && drops.length < MAX_DROPS) {
     const stream = rngStream(rng);
     const r = stream.next;
-    const text = regenItem(s.keys, s.words, r);
+    const text = regenItem(s.keys, s.words, r, s.groups);
     // nicht direkt neben dem letzten Tropfen
     let x = 0.1 + r() * 0.8;
     const prev = drops.at(-1);

@@ -23,15 +23,46 @@ const s2: StoryScene = {
   lines: [{ speaker: 'juna', text: 'Gerücht!', chat: 'fluestern' }, kr('Psst', { chat: 'kruemel' }), { speaker: 'system', text: 'Ada ist offline.' }],
 };
 const story = { scenes: [s1, s2] };
+const VIEW = { keyboard: 'standard' } as const;
 const logged = (picks: Record<string, string[]> = {}) => profile({ story: storyLog(['s1', 's2'], { picks }) });
+
+describe('Tastatur des Agenten', () => {
+  const grip: StoryScene = {
+    id: 'grip',
+    chat: 'intern',
+    trigger: { on: 'briefing', lessonId: 'a9' },
+    lines: [kr('Normal.', { on: { corne: { text: 'Corne.' } } }), kr('Frage?', { choices: [{ id: 'a', label: 'Ja', text: 'Ja!', reply: [kr('Reaktion normal.', { on: { corne: { text: 'Reaktion Corne.' } } })] }] })],
+  };
+  const read = (keyboard: 'standard' | 'corne') => profile({ keyboard, story: storyLog(['grip'], { picks: { grip: ['a'] }, read: ['grip'] }) });
+
+  it('beim Abspielen und beim erneuten Lesen zeigt der Chat die Fassung der eigenen Tastatur', () => {
+    expect(playStart([grip], { ...NO_CONTEXT, keyboard: 'corne' }).queue.map((i) => i.line.text)).toEqual(['Corne.', 'Frage?']);
+    for (const keyboard of ['standard', 'corne'] as const) {
+      const played = playReducer(playReducer(playStart([grip], { ...NO_CONTEXT, keyboard }), { type: 'shown' }), { type: 'next' });
+      const chosen = playReducer(playReducer(played, { type: 'shown' }), { type: 'choose', index: 0 });
+      const live = chosen.queue.map((i) => i.line.text);
+      const history = chatHistory(read(keyboard), { scenes: [grip] }, 'intern').map((m) => m.line.text);
+      expect(history, keyboard).toEqual(live);
+      expect(history[0], keyboard).toBe(keyboard === 'corne' ? 'Corne.' : 'Normal.');
+    }
+  });
+
+  it('Vorschau und Eingang im HQ folgen der Tastatur', () => {
+    const fresh = profile({ keyboard: 'corne', story: storyLog(['grip']) });
+    expect(incomingMessage(fresh, { scenes: [grip] })?.line.text).toBe('Corne.');
+    expect(incomingMessage({ ...fresh, keyboard: 'standard' }, { scenes: [grip] })?.line.text).toBe('Normal.');
+    expect(chatPreview(read('corne'), { scenes: [grip] }, 'intern')?.line.text).toBe('Reaktion Corne.');
+    expect(chatPreview(read('standard'), { scenes: [grip] }, 'intern')?.line.text).toBe('Reaktion normal.');
+  });
+});
 
 describe('Verlauf', () => {
   it('gewählte Antworten erscheinen mit ganzem Text und Reaktion, nicht gewählte gar nicht', () => {
-    const texts = (chat: 'intern', picks: string[]) => sceneMessages(s1, picks).filter((m) => m.chat === chat).map((m) => m.line.text);
+    const texts = (chat: 'intern', picks: string[]) => sceneMessages(s1, picks, VIEW).filter((m) => m.chat === chat).map((m) => m.line.text);
     expect(texts('intern', ['a'])).toEqual(['Hallo {vorname}', 'Frage?', 'Ja, gern!', 'Prima.', 'Ende']);
     expect(texts('intern', ['b'])).toEqual(['Hallo {vorname}', 'Frage?', 'Lieber nicht.', 'Ende']);
     expect(texts('intern', [])).toEqual(['Hallo {vorname}', 'Frage?', 'Ende']);
-    expect(sceneMessages(s1, ['a']).every((m) => !m.line.choices)).toBe(true);
+    expect(sceneMessages(s1, ['a'], VIEW).every((m) => !m.line.choices)).toBe(true);
   });
 
   it('Zeilen mit eigenem Chat stehen im Verlauf ihres Chats; nur Chats mit Zeilen erscheinen', () => {
@@ -52,7 +83,7 @@ describe('Verlauf', () => {
       lines: [kr('Psst.', { chat: 'kruemel', choices: [{ id: 'a', label: 'Ja', text: 'Ja!', reply: [kr('Abgemacht.'), kr('Ada hört mit.', { chat: 'intern' })] }] })],
     };
     const chats = (msgs: { chat: string; line: Line }[]) => msgs.map((m) => `${m.chat}:${m.line.text}`);
-    expect(chats(sceneMessages(privat, ['a']))).toEqual(['kruemel:Psst.', 'kruemel:Ja!', 'kruemel:Abgemacht.', 'intern:Ada hört mit.']);
+    expect(chats(sceneMessages(privat, ['a'], VIEW))).toEqual(['kruemel:Psst.', 'kruemel:Ja!', 'kruemel:Abgemacht.', 'intern:Ada hört mit.']);
     const played = playReducer(playStart([privat], NO_CONTEXT), { type: 'shown' });
     expect(chats(playReducer(played, { type: 'choose', index: 0 }).queue)).toEqual(['kruemel:Psst.', 'kruemel:Ja!', 'kruemel:Abgemacht.', 'intern:Ada hört mit.']);
   });
@@ -76,7 +107,7 @@ describe('Verlauf', () => {
       lines: [kr('Na?'), kr('Du sagtest Ja.', { ifPicked: { scene: 's1', choice: 'a' } }), kr('Du sagtest Nein.', { ifPicked: { scene: 's1', choice: 'b' } }), kr('Du sagtest nichts.', { ifPicked: { scene: 's1', choice: null } })],
     };
     const texts = (picks: Record<string, string[]>) => {
-      const played = playStart([echo], { owned: new Set(), picks }).queue.map((i) => i.line.text);
+      const played = playStart([echo], { keyboard: 'standard', owned: new Set(), picks }).queue.map((i) => i.line.text);
       const p = profile({ story: storyLog(['echo'], { picks, read: ['echo'] }) });
       expect(chatHistory(p, { scenes: [echo] }, 'intern').map((m) => m.line.text)).toEqual(played);
       return played;
@@ -115,7 +146,7 @@ describe('Verlauf', () => {
 });
 
 describe('Abspielen', () => {
-  const start = (owned: string[] = []) => playStart([s1, s2], { owned: new Set(owned), picks: {} }, { vorname: 'Lena' });
+  const start = (owned: string[] = []) => playStart([s1, s2], { keyboard: 'standard', owned: new Set(owned), picks: {} }, { vorname: 'Lena' });
   const shownTexts = (s: ChatPlay) => visibleItems(s).map((i) => i.line.text);
 
   it('Dauer von „tippt …“ wächst mit der Länge, 0,5 bis 1,5 s', () => {
@@ -215,8 +246,8 @@ describe('Tageszeit (ifTime)', () => {
   it('ohne Zeitangabe gilt die neutrale Zeit (Dienstagmorgen), sonst die gegebene – beim Abspielen und im Verlauf', () => {
     expect(texts(playStart([scene], NO_CONTEXT).queue)).toEqual(['Tag', 'Immer']);
     expect(texts(playStart([scene], { ...NO_CONTEXT, time: abend }).queue)).toEqual(['Sonntag', 'Immer']);
-    expect(texts(sceneMessages(scene, []))).toEqual(['Tag', 'Immer']);
-    expect(texts(sceneMessages(scene, [], {}, abend))).toEqual(['Sonntag', 'Immer']);
+    expect(texts(sceneMessages(scene, [], VIEW))).toEqual(['Tag', 'Immer']);
+    expect(texts(sceneMessages(scene, [], { ...VIEW, time: abend }))).toEqual(['Sonntag', 'Immer']);
     const p = profile({ story: storyLog(['z']) });
     expect(texts(chatHistory(p, { scenes: [scene] }, 'intern', undefined, abend))).toEqual(['Sonntag', 'Immer']);
     expect(chatPreview(p, { scenes: [scene] }, 'intern', abend)?.line.text).toBe('Sonntag');

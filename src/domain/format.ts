@@ -68,7 +68,7 @@ export const keyList = (keys: readonly string[]): string => keys.map(keyLabel).j
 
 /**
  * Mit welchem Finger geht diese Lerneinheit? „rechter Zeigefinger“, „linker kleiner Finger + rechte Shift-Taste“,
- * „rechter kleiner Finger + Alt Gr“; die Umschalttaste selbst: „rechter kleiner Finger hält, die andere Hand tippt“
+ * „rechter kleiner Finger + Alt Gr“, mit Haltetaste einer Ebene „rechter Zeigefinger, linker Zeigefinger hält Zahlen“; die Umschalttaste selbst: „rechter kleiner Finger hält, die andere Hand tippt“
  */
 export function fingerOf(layout: KeyboardLayout, unit: string): string {
   if (unit === UMLAUTE_GROSS) return `${FINGER_LABELS.rPinky} + linke Shift-Taste`;
@@ -78,6 +78,7 @@ export function fingerOf(layout: KeyboardLayout, unit: string): string {
   let t: string = FINGER_LABELS[s.key.finger];
   if (s.shift) t += ` + ${s.shift === 'left' ? 'linke' : 'rechte'} Shift-Taste`;
   if (s.altGr) t += ' + Alt Gr';
+  if (s.layer) t += `, ${FINGER_LABELS[s.layer.finger]} hält ${s.layer.name}`;
   return t;
 }
 
@@ -100,8 +101,10 @@ const times = (n: number): string => TIMES[n] || `${n}-mal`;
 function backTo(layout: KeyboardLayout, unit: string): string {
   const s = layout.keystrokeFor(unit);
   if (!s) return '';
-  const home = keyName(layout.homeKeyOf(s.key.finger));
-  if (s.altGr) return `dann zurück auf ${home}`;
+  const homeKey = layout.homeKeyOf(s.key.finger);
+  // Der Daumen kehrt auf seine Taste zurück (die 0 auf der Tastatur mit Ebenen: Enter, Leertaste links): „dann zurück auf die Leertaste“, „dann zurück auf Enter“
+  const home = homeKey === ' ' ? 'die Leertaste' : keyName(homeKey);
+  if (s.altGr || s.layer) return `dann zurück auf ${home}`;
   switch (s.key.row) {
     case 0:
       return `hoch und zurück auf ${home}`;

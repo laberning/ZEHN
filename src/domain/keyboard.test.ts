@@ -1,7 +1,8 @@
 // Tastaturen als Daten (ADR-0009): Form und Belegung getrennt, Bedingung für jede eingebaute Tastatur.
 
 import { describe, expect, it } from 'vitest';
-import { BOARD_STANDARD, GERMAN, KEYBOARDS, STANDARD, createLayout, handOf, learnKey, SHIFT_LEFT, SHIFT_RIGHT, type Charmap, type Keystroke } from './keyboard.ts';
+import { ALL_KEYBOARD_LAYOUTS } from './keyboards.ts';
+import { BOARD_STANDARD, GERMAN, STANDARD, createLayout, handOf, learnKey, SHIFT_LEFT, SHIFT_RIGHT, type Charmap, type Keystroke } from './keyboard.ts';
 
 /** Eine kleine Test-Belegung: wie die deutsche, aber Y und Z wie auf der US-Tastatur */
 const SWAPPED: Charmap = { ...GERMAN, KeyY: { base: 'y', shift: 'Y' }, KeyZ: { base: 'z', shift: 'Z' } };
@@ -43,7 +44,7 @@ describe('createLayout', () => {
   });
 });
 
-describe.each(KEYBOARDS.map((k) => [k.id, k] as const))('eingebaute Tastatur %s', (_id, layout) => {
+describe.each(ALL_KEYBOARD_LAYOUTS.map((k) => [k.id, k] as const))('eingebaute Tastatur %s', (_id, layout) => {
   it('jeder Buchstabe A–Z, Ä, Ö, Ü liegt auf derselben Hand wie auf der normalen Tastatur', () => {
     for (const c of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜabcdefghijklmnopqrstuvwxyzäöü']) {
       const mine = layout.keystrokeFor(c);

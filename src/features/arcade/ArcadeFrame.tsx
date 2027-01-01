@@ -10,9 +10,11 @@ import type { Reward } from '../../domain/record.ts';
 import { useActions, useGame, useProfile } from '../../ui/app/game.ts';
 import type { KeyPress } from '../../domain/typing.ts';
 import { Keyboard } from '../../ui/components/Keyboard.tsx';
+import { KeyboardLink } from '../../ui/components/KeyboardLink.tsx';
 import { KruemelPic } from '../../ui/pixel/Pixel.tsx';
 import { BackButton, EscapeAgain, RewardSummary } from '../../ui/components/common.tsx';
 import { useGuardedEscape } from '../../ui/hooks/useGuardedEscape.ts';
+import { useKeyboardState } from '../../ui/hooks/useKeyboardState.ts';
 import { useKey } from '../../ui/hooks/useKey.ts';
 import { useLatest } from '../../ui/hooks/useLatest.ts';
 import { useOnRise } from '../../ui/hooks/useOnRise.ts';
@@ -46,6 +48,7 @@ export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, h
   const info = arcadeGame(game);
   const medals = useGame((s) => s.rules.arcade[game]);
   const p = useProfile();
+  const keyboardState = useKeyboardState();
   const { go, recordArcade } = useActions();
   const [reward, setReward] = useState<Reward | null>(null);
   // Nummer der Runde: Ein Ergebnis, das erst nach einem Neustart fertig gespeichert ist, gehört nicht mehr zur Anzeige
@@ -100,7 +103,7 @@ export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, h
           </div>
         )}
         {phase === 'ready' && (
-          <div className="arcade-overlay panel">
+          <div className="arcade-overlay ready panel">
             <KruemelPic size={96} />
             <h2>{info.title}</h2>
             <div className="arcade-intro">
@@ -128,32 +131,36 @@ export function ArcadeFrame({ game, phase, onStart, result, cheer, extraIntro, h
           </div>
         )}
         {over && result && (
-          <div className="arcade-overlay panel">
-            <h2>{roundDoneText(game, result.level)}</h2>
-            <MedalTag medal={medalFor(result.level, medals)} />
-            <p className="big-num">{result.score} Punkte</p>
-            <p>{result.label}</p>
-            <p className="muted">{goalText(game, nextGoal(result.level, medals))}</p>
-            {reward?.newRecord && <p className="rankup">Neuer Bestwert!</p>}
-            {reward && (
-              <>
-                <p className="muted">+{reward.xp} EP</p>
-                {/* den Rekord zeigt die Spielhalle oben als „Neuer Bestwert!“ */}
-                <RewardSummary reward={{ ...reward, newRecord: false }} />
-              </>
-            )}
-            <div className="row">
-              <button className="primary big" onClick={start}>
-                Nochmal ⏎
-              </button>
-              <BackButton />
+          <div className="arcade-overlay result panel">
+            {/* zwei Gruppen: untereinander wie eine Spalte, auf niedrigen Fenstern nebeneinander (arcade.css) */}
+            <div>
+              <h2>{roundDoneText(game, result.level)}</h2>
+              <MedalTag medal={medalFor(result.level, medals)} />
+              <p className="big-num">{result.score} Punkte</p>
+              <p>{result.label}</p>
+              <p className="muted">{goalText(game, nextGoal(result.level, medals))}</p>
+              {reward?.newRecord && <p className="rankup">Neuer Bestwert!</p>}
+              {reward && <p className="muted">+{reward.xp} EP</p>}
+            </div>
+            <div>
+              {/* den Rekord zeigt die Spielhalle oben als „Neuer Bestwert!“ */}
+              {reward && <RewardSummary reward={{ ...reward, newRecord: false }} />}
+              <div className="row">
+                <button className="primary big" onClick={start}>
+                  Nochmal ⏎
+                </button>
+                <BackButton />
+              </div>
             </div>
           </div>
         )}
       </div>
       {escAgain && <EscapeAgain text={ESC_AGAIN.game} bottom />}
       <div className="arcade-keys">
-        <Keyboard learned={keys.learned} target={phase === 'play' ? keys.next : undefined} press={keys.press} small />
+        {/* der Platz des Bildes: ein Container der Breite für den Platzhalter (arcade.css) */}
+        <div className="arcade-board">
+          <Keyboard learned={keys.learned} target={phase === 'play' ? keys.next : undefined} press={keys.press} state={keyboardState} small corner={<KeyboardLink />} />
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 /* Tippansicht: Übungstext mit Zeichenzuständen, Monitor und Tisch-Tastatur */
 
 .typing {
+  container-type: inline-size; /* der Platzhalter des Tastaturbilds rechnet mit der Breite dieser Spalte (`keyboard.css`) */
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -102,7 +103,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  /* darf schrumpfen, wenn der Platz fehlt: das Textfeld gibt nach */
+  /* darf schrumpfen, wenn der Platz fehlt: das Textfeld gibt nach. Basis, Boden und Höchsthöhe setzt `useMonitorFloor` (gemessen); ohne sie gilt dies */
   flex: 0 1 auto;
   min-height: 0;
 }
@@ -115,6 +116,23 @@
 .monitor .hint {
   color: #b9c6e6;
 }
+/* Hinweise im Monitor: Abstand nur über den Abstand des Monitors (`gap`). Mit dem Rand der Absätze (je 1 em oben und unten) wäre ein einzeiliger
+   Hinweis höher als eine Zeile Text, und der Platz, den der Monitor für ihn frei hält, ginge dem Tastaturbild verloren */
+.monitor > .warn {
+  margin: 0;
+}
+/* Unsichtbares Maß eines einzeiligen Hinweises (`useMonitorFloor` hält so viel Platz frei, damit ein Hinweis das Tastaturbild nicht verschiebt) */
+.monitor {
+  position: relative;
+}
+.warn-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
 /* Zeile an der Stelle der Tastatur: die Umstellung gilt erst ab der nächsten Runde */
 .desk-notice {
   flex: none;
@@ -125,14 +143,29 @@
   color: var(--yellow);
   text-align: center;
 }
+/* Der Umschlag der Tastatur ist unsichtbar: Der Platzhalter (`.kb-slot`) steht direkt in der Spalte `.typing` */
 .desk-keyboard {
+  display: contents;
+}
+.desk-keyboard .kb-slot {
   margin-top: 8px;
-  flex: none;
+  --kb-edge: 0.0437; /* Rand 2 px, unten 8 px (die Tischkante) bei 46 px */
+  --kb-sole: 0.1741;
 }
 
-/* Tippphase (Übung, Einsatz, Tippstunde): Die Tastatur ist fest, der Text gibt nach. Der Bildschirm ist so hoch wie das
-   Fenster; Kopf, Siegel, Hinweiszeile und Tastatur nehmen sich ihren Platz, das Textfeld bekommt den Rest und rollt mit.
-   Kurze Texte sehen aus wie vorher: Monitor und Tastatur stehen oben, darunter bleibt leer. */
+/* Tippphase (Übung, Einsatz, Tippstunde): Der Bildschirm ist so hoch wie das Fenster; Kopf, Siegel, Hinweiszeile nehmen sich ihren Platz,
+   Monitor und Tastatur teilen sich den Rest. Das Textfeld rollt mit. Bei kurzen Texten stehen Monitor und Tastatur oben,
+   darunter bleibt leer.
+   Wer gibt wann nach, wenn die Höhe knapp wird (die Reihenfolge ist die der Bedienung):
+     1. Abstände und Schrift: die Stufen weiter unten (wenig Höhe oder schmal; mit drei und mehr Siegeln stellt sich die Siegel-Leiste in zwei Zeilen, `seals.css`).
+     2. Der Text behält drei Zeilen, das Tastaturbild füllt den Rest: Der Monitor schrumpft nicht unter seinen Boden (Kopf, Hinweiszeile, zwei
+        Zeilen Text und eine Reserve, so hoch wie eine dritte Zeile oder ein einzeiliger Hinweis, was höher ist; kurze Texte nur mit ihrer Höhe).
+        Fehlt Höhe, gibt nur das Bild nach, von der Höchst- bis zur Mindestgröße. Ein Hinweis nimmt seinen Platz aus der Reserve (es bleiben
+        mindestens zwei Zeilen); nur ein höherer hebt den Boden. So springt das Bild nicht, wenn ein einzeiliger Hinweis kommt oder geht. Bei
+        freiem Platz wächst der Monitor bis zum ganzen Text, das Bild bleibt an der Höchstgröße. Boden und Höchsthöhe misst `useMonitorFloor`,
+        weil CSS die Höhe des Inhalts nur als die des ganzen Textes kennt und die Höhe der Hinweise nicht vorab.
+     3. Die Seite rollt (die Spalte läuft über, `.typing-phase` ist so hoch wie das Fenster).
+   Die Größe der Tasten selbst rechnet das Bild in `keyboard.css` („Platz und Einheit“). */
 .screen-side {
   display: contents; /* untereinander: der Wrapper ist unsichtbar; nur die Seitenleiste (unten) macht daraus eine Spalte */
 }
@@ -155,8 +188,7 @@
 }
 .desk-keyboard .keyboard {
   background: linear-gradient(180deg, #232a3f, #161b2b);
-  border: 2px solid #0b0f1c;
-  border-bottom-width: 8px;
+  border-color: #0b0f1c;
   box-shadow: 0 16px 24px rgba(0, 0, 0, 0.55);
 }
 
@@ -167,6 +199,12 @@
   .typing {
     gap: 6px;
     margin-top: 6px;
+  }
+  .desk-keyboard .kb-slot {
+    margin-top: 4px;
+  }
+  .desk-keyboard .keyboard {
+    box-shadow: 0 8px 14px rgba(0, 0, 0, 0.5);
   }
   .text {
     font-size: clamp(18px, min(3.4vh, 3.2vw), 30px);
@@ -201,26 +239,26 @@
   }
 }
 
-/* Quer und niedrig (Tablet quer, kleiner Laptop, Handy quer): Seitenleiste links mit Kopf, Story-Objekt, Siegeln und
-   Krümels Hinweis (im Einsatz Baron, Ziel, Zeitbalken, Firewall), rechts Text und Tastatur. Die Breite ist übrig, die Höhe knapp. */
-@media (max-height: 759px) and (min-aspect-ratio: 5/4) and (min-width: 700px) {
-  .screen.with-side {
-    max-width: 1300px; /* die rechte Spalte bleibt so breit wie sonst die ganze Seite */
-    display: grid;
-    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .with-side > .screen-side {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 0;
-    position: relative; /* sonst ragen absolut gesetzte Teile (sr-only) aus der Leiste und verlängern die Seite */
-    overflow-y: auto; /* nur Sicherung: die Leiste ist so gebaut, dass sie passt */
-  }
-  .with-side > .typing {
-    grid-column: 2;
-    min-height: 0;
-  }
+/* Seitenleiste links mit Kopf, Story-Objekt, Siegeln und Krümels Hinweis (im Einsatz Baron, Ziel, Zeitbalken, Firewall), rechts Text und Tastatur.
+   Die Klasse `with-side` setzen die Bildschirme nach `useSideLayout`: quer und niedrig (Tablet quer, kleiner Laptop, Handy quer; die Breite ist
+   übrig, die Höhe knapp) oder breit (ab 1100 px) mit drei und mehr Siegeln (die Leiste über dem Text nähme zu viel Höhe). Die Regeln hier und in
+   `seals.css`, `mission.css` und `exam.css` hängen nur an der Klasse. Die Spalte rechts bleibt ab 1100 px Breite so breit wie das Bild (860 px). */
+.screen.with-side {
+  max-width: 1300px; /* die rechte Spalte bleibt so breit wie sonst die ganze Seite */
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+}
+.with-side > .screen-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  position: relative; /* sonst ragen absolut gesetzte Teile (sr-only) aus der Leiste und verlängern die Seite */
+  overflow-y: auto; /* nur Sicherung: die Leiste ist so gebaut, dass sie passt */
+}
+.with-side > .typing {
+  grid-column: 2;
+  min-height: 0;
 }

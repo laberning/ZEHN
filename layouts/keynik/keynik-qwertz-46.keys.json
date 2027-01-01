@@ -1,0 +1,7319 @@
+{
+ "format": 6,
+ "layout_id": "keynik-qwertz-46",
+ "system": "windows-linux",
+ "os": [
+  "windows",
+  "linux"
+ ],
+ "spec": "https://www.w3.org/TR/uievents-code/",
+ "layers": [
+  {
+   "id": "letters",
+   "number": 0,
+   "order": 0,
+   "title": "Buchstaben",
+   "when": []
+  },
+  {
+   "id": "arrows",
+   "number": 1,
+   "order": 1,
+   "title": "Pfeile",
+   "when": []
+  },
+  {
+   "id": "symbols",
+   "number": 3,
+   "order": 2,
+   "title": "Symbole",
+   "when": []
+  },
+  {
+   "id": "numbers",
+   "number": 2,
+   "order": 3,
+   "title": "Zahlen",
+   "when": []
+  },
+  {
+   "id": "media",
+   "number": 4,
+   "order": 4,
+   "title": "Medien",
+   "when": [
+    "symbols",
+    "arrows"
+   ]
+  }
+ ],
+ "layer_keys": {
+  "arrows": {
+   "action": "hold",
+   "layer": "arrows",
+   "legend": {
+    "tap": "Pfeile",
+    "name": "Pfeile"
+   }
+  },
+  "numbers": {
+   "action": "hold",
+   "layer": "numbers",
+   "legend": {
+    "tap": "Zahlen",
+    "name": "Zahlen"
+   }
+  },
+  "symbols": {
+   "action": "hold",
+   "layer": "symbols",
+   "legend": {
+    "tap": "Symbole",
+    "name": "Symbole"
+   }
+  }
+ },
+ "double_tap_lock": true,
+ "keys": {
+  "·": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [],
+   "hold": [],
+   "one_shot": [],
+   "transparent": true,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "·",
+    "name": "·"
+   }
+  },
+  "off": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "aus",
+    "name": "aus"
+   }
+  },
+  "Esc/Win": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Escape",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [
+    "MetaLeft"
+   ],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Esc",
+    "hold": "Win",
+    "name": "Esc"
+   }
+  },
+  "Esc": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Escape",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Esc",
+    "name": "Esc"
+   }
+  },
+  "Win": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "MetaLeft",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Win",
+    "name": "Win"
+   }
+  },
+  "Tab": {
+   "text": "\t",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Tab",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Tab",
+    "name": "Tab"
+   }
+  },
+  "Shift": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ShiftLeft",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Shift",
+    "name": "Shift"
+   }
+  },
+  "RShift": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ShiftRight",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Shift",
+    "name": "Shift"
+   }
+  },
+  "Ctrl": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ControlLeft",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Strg",
+    "name": "Strg"
+   }
+  },
+  "Alt": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "AltLeft",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Alt",
+    "name": "Alt"
+   }
+  },
+  "Space": {
+   "text": " ",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Space",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Leer",
+    "name": "Leer"
+   }
+  },
+  "Enter": {
+   "text": "\n",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Enter",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Enter",
+    "name": "Enter"
+   }
+  },
+  "Bksp": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Backspace",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Rücktaste",
+    "name": "Rücktaste"
+   }
+  },
+  "Alt+Enter": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Enter",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Alt+Enter",
+    "name": "Alt+Enter"
+   }
+  },
+  "WinNext": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [],
+   "hold": [],
+   "one_shot": [
+    "MetaLeft"
+   ],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Win merken",
+    "name": "Win merken"
+   }
+  },
+  "←": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowLeft",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "←",
+    "name": "←"
+   }
+  },
+  "→": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowRight",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "→",
+    "name": "→"
+   }
+  },
+  "↑": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowUp",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "↑",
+    "name": "↑"
+   }
+  },
+  "↓": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowDown",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "↓",
+    "name": "↓"
+   }
+  },
+  "Home": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Home",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Pos1",
+    "name": "Pos1"
+   }
+  },
+  "End": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "End",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Ende",
+    "name": "Ende"
+   }
+  },
+  "PgUp": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "PageUp",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Bild↑",
+    "name": "Bild↑"
+   }
+  },
+  "PgDn": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "PageDown",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Bild↓",
+    "name": "Bild↓"
+   }
+  },
+  "Word←": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowLeft",
+     "modifiers": [
+      "ControlLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Wort←",
+    "name": "Wort←"
+   }
+  },
+  "Word→": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowRight",
+     "modifiers": [
+      "ControlLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Wort→",
+    "name": "Wort→"
+   }
+  },
+  "Tab←": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Tab",
+     "modifiers": [
+      "ControlLeft",
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Tab←",
+    "name": "Tab←"
+   }
+  },
+  "Tab→": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Tab",
+     "modifiers": [
+      "ControlLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Tab→",
+    "name": "Tab→"
+   }
+  },
+  "Back": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowLeft",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Zurück",
+    "name": "Zurück"
+   }
+  },
+  "Fwd": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowRight",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Vor",
+    "name": "Vor"
+   }
+  },
+  "AltTab": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Tab",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Programm",
+    "name": "Programm"
+   }
+  },
+  "Desktop←": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowLeft",
+     "modifiers": [
+      "ControlLeft",
+      "MetaLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Desktop←",
+    "name": "Desktop←"
+   }
+  },
+  "Desktop→": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ArrowRight",
+     "modifiers": [
+      "ControlLeft",
+      "MetaLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Desktop→",
+    "name": "Desktop→"
+   }
+  },
+  "Del": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Delete",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Entf",
+    "name": "Entf"
+   }
+  },
+  "DelWord←": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Backspace",
+     "modifiers": [
+      "ControlLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Wort ⌫",
+    "name": "Wort ⌫"
+   }
+  },
+  "DelWord→": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Delete",
+     "modifiers": [
+      "ControlLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Wort ⌦",
+    "name": "Wort ⌦"
+   }
+  },
+  "Ins": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Insert",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Einfg",
+    "name": "Einfg"
+   }
+  },
+  "PrtSc": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "PrintScreen",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Druck",
+    "name": "Druck"
+   }
+  },
+  "Menu": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "ContextMenu",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Menü",
+    "name": "Menü"
+   }
+  },
+  "Vol+": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "AudioVolumeUp",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Lauter",
+    "name": "Lauter"
+   }
+  },
+  "Vol-": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "AudioVolumeDown",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Leiser",
+    "name": "Leiser"
+   }
+  },
+  "Mute": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "AudioVolumeMute",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Stumm",
+    "name": "Stumm"
+   }
+  },
+  "Play": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "MediaPlayPause",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Play Pause",
+    "name": "Play Pause"
+   }
+  },
+  "Prev": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "MediaTrackPrevious",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Titel←",
+    "name": "Titel←"
+   }
+  },
+  "Next": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "MediaTrackNext",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Titel→",
+    "name": "Titel→"
+   }
+  },
+  "Bri+": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": null,
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Heller",
+    "name": "Heller"
+   }
+  },
+  "Bri-": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": null,
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Dunkler",
+    "name": "Dunkler"
+   }
+  },
+  "MicMute": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyK",
+     "modifiers": [
+      "AltLeft",
+      "MetaLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "Mikro stumm",
+    "name": "Mikro stumm"
+   }
+  },
+  "F1": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F1",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F1",
+    "name": "F1"
+   }
+  },
+  "F2": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F2",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F2",
+    "name": "F2"
+   }
+  },
+  "F3": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F3",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F3",
+    "name": "F3"
+   }
+  },
+  "F4": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F4",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F4",
+    "name": "F4"
+   }
+  },
+  "F5": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F5",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F5",
+    "name": "F5"
+   }
+  },
+  "F6": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F6",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F6",
+    "name": "F6"
+   }
+  },
+  "F7": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F7",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F7",
+    "name": "F7"
+   }
+  },
+  "F8": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F8",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F8",
+    "name": "F8"
+   }
+  },
+  "F9": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F9",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F9",
+    "name": "F9"
+   }
+  },
+  "F10": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F10",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F10",
+    "name": "F10"
+   }
+  },
+  "F11": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F11",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F11",
+    "name": "F11"
+   }
+  },
+  "F12": {
+   "text": null,
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "F12",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "F12",
+    "name": "F12"
+   }
+  }
+ },
+ "chars": {
+  "a": {
+   "text": "a",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyA",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "a",
+    "name": "A"
+   }
+  },
+  "b": {
+   "text": "b",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyB",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "b",
+    "name": "B"
+   }
+  },
+  "c": {
+   "text": "c",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyC",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "c",
+    "name": "C"
+   }
+  },
+  "d": {
+   "text": "d",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyD",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "d",
+    "name": "D"
+   }
+  },
+  "e": {
+   "text": "e",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyE",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "e",
+    "name": "E"
+   }
+  },
+  "f": {
+   "text": "f",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyF",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "f",
+    "name": "F"
+   }
+  },
+  "g": {
+   "text": "g",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyG",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "g",
+    "name": "G"
+   }
+  },
+  "h": {
+   "text": "h",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyH",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "h",
+    "name": "H"
+   }
+  },
+  "i": {
+   "text": "i",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyI",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "i",
+    "name": "I"
+   }
+  },
+  "j": {
+   "text": "j",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyJ",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "j",
+    "name": "J"
+   }
+  },
+  "k": {
+   "text": "k",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyK",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "k",
+    "name": "K"
+   }
+  },
+  "l": {
+   "text": "l",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyL",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "l",
+    "name": "L"
+   }
+  },
+  "m": {
+   "text": "m",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyM",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "m",
+    "name": "M"
+   }
+  },
+  "n": {
+   "text": "n",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyN",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "n",
+    "name": "N"
+   }
+  },
+  "o": {
+   "text": "o",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyO",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "o",
+    "name": "O"
+   }
+  },
+  "p": {
+   "text": "p",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyP",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "p",
+    "name": "P"
+   }
+  },
+  "q": {
+   "text": "q",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyQ",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "q",
+    "name": "Q"
+   }
+  },
+  "r": {
+   "text": "r",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyR",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "r",
+    "name": "R"
+   }
+  },
+  "s": {
+   "text": "s",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyS",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "s",
+    "name": "S"
+   }
+  },
+  "t": {
+   "text": "t",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyT",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "t",
+    "name": "T"
+   }
+  },
+  "u": {
+   "text": "u",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyU",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "u",
+    "name": "U"
+   }
+  },
+  "v": {
+   "text": "v",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyV",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "v",
+    "name": "V"
+   }
+  },
+  "w": {
+   "text": "w",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyW",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "w",
+    "name": "W"
+   }
+  },
+  "x": {
+   "text": "x",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyX",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "x",
+    "name": "X"
+   }
+  },
+  "y": {
+   "text": "y",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyZ",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "y",
+    "name": "Y"
+   }
+  },
+  "z": {
+   "text": "z",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyY",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "z",
+    "name": "Z"
+   }
+  },
+  "0": {
+   "text": "0",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit0",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "0",
+    "name": "0"
+   }
+  },
+  "1": {
+   "text": "1",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit1",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "1",
+    "name": "1"
+   }
+  },
+  "2": {
+   "text": "2",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit2",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "2",
+    "name": "2"
+   }
+  },
+  "3": {
+   "text": "3",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit3",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "3",
+    "name": "3"
+   }
+  },
+  "4": {
+   "text": "4",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit4",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "4",
+    "name": "4"
+   }
+  },
+  "5": {
+   "text": "5",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit5",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "5",
+    "name": "5"
+   }
+  },
+  "6": {
+   "text": "6",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit6",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "6",
+    "name": "6"
+   }
+  },
+  "7": {
+   "text": "7",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit7",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "7",
+    "name": "7"
+   }
+  },
+  "8": {
+   "text": "8",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit8",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "8",
+    "name": "8"
+   }
+  },
+  "9": {
+   "text": "9",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit9",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "9",
+    "name": "9"
+   }
+  },
+  "ü": {
+   "text": "ü",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "BracketLeft",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "ü",
+    "name": "Ü"
+   }
+  },
+  "ö": {
+   "text": "ö",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Semicolon",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "ö",
+    "name": "Ö"
+   }
+  },
+  "ä": {
+   "text": "ä",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Quote",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "ä",
+    "name": "Ä"
+   }
+  },
+  "ß": {
+   "text": "ß",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Minus",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "ß",
+    "name": "ß"
+   }
+  },
+  ",": {
+   "text": ",",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Comma",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": ",",
+    "name": ","
+   }
+  },
+  ".": {
+   "text": ".",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Period",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": ".",
+    "name": "."
+   }
+  },
+  "-": {
+   "text": "-",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Slash",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "-",
+    "name": "-"
+   }
+  },
+  "+": {
+   "text": "+",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "BracketRight",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "+",
+    "name": "+"
+   }
+  },
+  "#": {
+   "text": "#",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Backslash",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "#",
+    "name": "#"
+   }
+  },
+  "<": {
+   "text": "<",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "IntlBackslash",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "<",
+    "name": "<"
+   }
+  },
+  ";": {
+   "text": ";",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Comma",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": ";",
+    "name": ";"
+   }
+  },
+  ":": {
+   "text": ":",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Period",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": ":",
+    "name": ":"
+   }
+  },
+  "_": {
+   "text": "_",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Slash",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "_",
+    "name": "_"
+   }
+  },
+  "*": {
+   "text": "*",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "BracketRight",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "*",
+    "name": "*"
+   }
+  },
+  "'": {
+   "text": "'",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Backslash",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "'",
+    "name": "'"
+   }
+  },
+  ">": {
+   "text": ">",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "IntlBackslash",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": ">",
+    "name": ">"
+   }
+  },
+  "?": {
+   "text": "?",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Minus",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "?",
+    "name": "?"
+   }
+  },
+  "°": {
+   "text": "°",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Backquote",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "°",
+    "name": "°"
+   }
+  },
+  "!": {
+   "text": "!",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit1",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "!",
+    "name": "!"
+   }
+  },
+  "\"": {
+   "text": "\"",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit2",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "\"",
+    "name": "\""
+   }
+  },
+  "§": {
+   "text": "§",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit3",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "§",
+    "name": "§"
+   }
+  },
+  "$": {
+   "text": "$",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit4",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "$",
+    "name": "$"
+   }
+  },
+  "%": {
+   "text": "%",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit5",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "%",
+    "name": "%"
+   }
+  },
+  "&": {
+   "text": "&",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit6",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "&",
+    "name": "&"
+   }
+  },
+  "/": {
+   "text": "/",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit7",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "/",
+    "name": "/"
+   }
+  },
+  "(": {
+   "text": "(",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit8",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "(",
+    "name": "("
+   }
+  },
+  ")": {
+   "text": ")",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit9",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": ")",
+    "name": ")"
+   }
+  },
+  "=": {
+   "text": "=",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit0",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "=",
+    "name": "="
+   }
+  },
+  "´": {
+   "text": null,
+   "dead": "´",
+   "via": "key",
+   "steps": [
+    {
+     "code": "Equal",
+     "modifiers": [],
+     "dead": "´"
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "´",
+    "name": "´"
+   }
+  },
+  "{": {
+   "text": "{",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit7",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "{",
+    "name": "{"
+   }
+  },
+  "[": {
+   "text": "[",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit8",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "[",
+    "name": "["
+   }
+  },
+  "]": {
+   "text": "]",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit9",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "]",
+    "name": "]"
+   }
+  },
+  "}": {
+   "text": "}",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Digit0",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "}",
+    "name": "}"
+   }
+  },
+  "\\": {
+   "text": "\\",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "Minus",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "\\",
+    "name": "\\"
+   }
+  },
+  "@": {
+   "text": "@",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyQ",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "@",
+    "name": "@"
+   }
+  },
+  "€": {
+   "text": "€",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "KeyE",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "€",
+    "name": "€"
+   }
+  },
+  "~": {
+   "text": "~",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "BracketRight",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "~",
+    "name": "~"
+   }
+  },
+  "|": {
+   "text": "|",
+   "dead": null,
+   "via": "key",
+   "steps": [
+    {
+     "code": "IntlBackslash",
+     "modifiers": [
+      "AltRight"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "|",
+    "name": "|"
+   }
+  },
+  "^": {
+   "text": "^",
+   "dead": null,
+   "via": "macro",
+   "steps": [
+    {
+     "code": "Backquote",
+     "modifiers": [],
+     "dead": "^"
+    },
+    {
+     "code": "Space",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "^",
+    "name": "^"
+   }
+  },
+  "`": {
+   "text": "`",
+   "dead": null,
+   "via": "macro",
+   "steps": [
+    {
+     "code": "Equal",
+     "modifiers": [
+      "ShiftLeft"
+     ],
+     "dead": "`"
+    },
+    {
+     "code": "Space",
+     "modifiers": [],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows",
+    "linux"
+   ],
+   "needs": [],
+   "legend": {
+    "tap": "`",
+    "name": "`"
+   }
+  },
+  "„": {
+   "text": "„",
+   "dead": null,
+   "via": "alt_code",
+   "steps": [
+    {
+     "code": "Numpad0",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    },
+    {
+     "code": "Numpad1",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    },
+    {
+     "code": "Numpad3",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    },
+    {
+     "code": "Numpad2",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows"
+   ],
+   "needs": [
+    "NumLock"
+   ],
+   "legend": {
+    "tap": "„",
+    "name": "„"
+   }
+  },
+  "“": {
+   "text": "“",
+   "dead": null,
+   "via": "alt_code",
+   "steps": [
+    {
+     "code": "Numpad0",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    },
+    {
+     "code": "Numpad1",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    },
+    {
+     "code": "Numpad4",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    },
+    {
+     "code": "Numpad7",
+     "modifiers": [
+      "AltLeft"
+     ],
+     "dead": null
+    }
+   ],
+   "hold": [],
+   "one_shot": [],
+   "transparent": false,
+   "os": [
+    "windows"
+   ],
+   "needs": [
+    "NumLock"
+   ],
+   "legend": {
+    "tap": "“",
+    "name": "“"
+   }
+  }
+ },
+ "layer_send": {
+  "numbers": {
+   "/": {
+    "text": "/",
+    "dead": null,
+    "via": "key",
+    "steps": [
+     {
+      "code": "NumpadDivide",
+      "modifiers": [],
+      "dead": null
+     }
+    ],
+    "hold": [],
+    "one_shot": [],
+    "transparent": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": []
+   }
+  }
+ },
+ "shifted": {
+  "letters": {
+   "Tab": null,
+   "q": "Q",
+   "w": "W",
+   "e": "E",
+   "r": "R",
+   "t": "T",
+   "Esc": null,
+   "Win": null,
+   "z": "Z",
+   "u": "U",
+   "i": "I",
+   "o": "O",
+   "p": "P",
+   "ü": "Ü",
+   "Ctrl": null,
+   "a": "A",
+   "s": "S",
+   "d": "D",
+   "f": "F",
+   "g": "G",
+   "Alt": null,
+   "ß": "?",
+   "h": "H",
+   "j": "J",
+   "k": "K",
+   "l": "L",
+   "ö": "Ö",
+   "ä": "Ä",
+   "Shift": null,
+   "y": "Y",
+   "x": "X",
+   "c": "C",
+   "v": "V",
+   "b": "B",
+   "n": "N",
+   "m": "M",
+   ",": ";",
+   ".": ":",
+   "-": "_",
+   "RShift": null,
+   "Space": null,
+   "Enter": null,
+   "Bksp": "!"
+  },
+  "arrows": {
+   "Bksp": null,
+   "Tab←": null,
+   "PgUp": null,
+   "↑": null,
+   "Del": null,
+   "Tab→": null,
+   "AltTab": null,
+   "Home": null,
+   "End": null,
+   "Word←": null,
+   "←": null,
+   "↓": null,
+   "→": null,
+   "Word→": null,
+   "off": null,
+   "Back": null,
+   "PgDn": null,
+   "DelWord←": null,
+   "DelWord→": null,
+   "Fwd": null
+  },
+  "symbols": {
+   "^": null,
+   "@": null,
+   "$": null,
+   "{": null,
+   "}": null,
+   "°": null,
+   "*": null,
+   "\"": null,
+   "&": null,
+   "off": null,
+   "%": null,
+   "€": null,
+   "#": null,
+   "<": null,
+   "(": null,
+   ")": null,
+   ">": null,
+   "/": null,
+   "'": null,
+   "|": null,
+   "!": null,
+   "+": null,
+   "=": null,
+   "~": null,
+   "§": null,
+   "[": null,
+   "]": null,
+   "´": null,
+   "\\": null,
+   "`": null,
+   ",": ";",
+   ".": ":",
+   "-": "_",
+   "Bksp": null
+  },
+  "numbers": {
+   ":": null,
+   "*": null,
+   "7": null,
+   "8": null,
+   "9": null,
+   "%": null,
+   "€": null,
+   ",": null,
+   "/": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "+": null,
+   "=": null,
+   ".": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "-": null,
+   "0": null,
+   "Bksp": null
+  },
+  "media": {
+   "Mute": null,
+   "Vol+": null,
+   "Play": null,
+   "Bri+": null,
+   "WinNext": null,
+   "off": null,
+   "F7": null,
+   "F8": null,
+   "F9": null,
+   "F12": null,
+   "Prev": null,
+   "Vol-": null,
+   "Next": null,
+   "Bri-": null,
+   "MicMute": null,
+   "F4": null,
+   "F5": null,
+   "F6": null,
+   "F11": null,
+   "Desktop←": null,
+   "Ins": null,
+   "PrtSc": null,
+   "Menu": null,
+   "Desktop→": null,
+   "F1": null,
+   "F2": null,
+   "F3": null,
+   "F10": null,
+   "Bksp": null
+  }
+ },
+ "typing": {
+  "\t": [
+   {
+    "layer": "letters",
+    "key": 0,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     0
+    ]
+   }
+  ],
+  "q": [
+   {
+    "layer": "letters",
+    "key": 1,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     1
+    ]
+   }
+  ],
+  "Q": [
+   {
+    "layer": "letters",
+    "key": 1,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     1
+    ]
+   }
+  ],
+  "w": [
+   {
+    "layer": "letters",
+    "key": 2,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     2
+    ]
+   }
+  ],
+  "W": [
+   {
+    "layer": "letters",
+    "key": 2,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     2
+    ]
+   }
+  ],
+  "e": [
+   {
+    "layer": "letters",
+    "key": 3,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     3
+    ]
+   }
+  ],
+  "E": [
+   {
+    "layer": "letters",
+    "key": 3,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     3
+    ]
+   }
+  ],
+  "r": [
+   {
+    "layer": "letters",
+    "key": 4,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     4
+    ]
+   }
+  ],
+  "R": [
+   {
+    "layer": "letters",
+    "key": 4,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     4
+    ]
+   }
+  ],
+  "t": [
+   {
+    "layer": "letters",
+    "key": 5,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     5
+    ]
+   }
+  ],
+  "T": [
+   {
+    "layer": "letters",
+    "key": 5,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     5
+    ]
+   }
+  ],
+  "z": [
+   {
+    "layer": "letters",
+    "key": 8,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     8
+    ]
+   }
+  ],
+  "Z": [
+   {
+    "layer": "letters",
+    "key": 8,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     8
+    ]
+   }
+  ],
+  "u": [
+   {
+    "layer": "letters",
+    "key": 9,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     9
+    ]
+   }
+  ],
+  "U": [
+   {
+    "layer": "letters",
+    "key": 9,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     9
+    ]
+   }
+  ],
+  "i": [
+   {
+    "layer": "letters",
+    "key": 10,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     10
+    ]
+   }
+  ],
+  "I": [
+   {
+    "layer": "letters",
+    "key": 10,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     10
+    ]
+   }
+  ],
+  "o": [
+   {
+    "layer": "letters",
+    "key": 11,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     11
+    ]
+   }
+  ],
+  "O": [
+   {
+    "layer": "letters",
+    "key": 11,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     11
+    ]
+   }
+  ],
+  "p": [
+   {
+    "layer": "letters",
+    "key": 12,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     12
+    ]
+   }
+  ],
+  "P": [
+   {
+    "layer": "letters",
+    "key": 12,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     12
+    ]
+   }
+  ],
+  "ü": [
+   {
+    "layer": "letters",
+    "key": 13,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     13
+    ]
+   }
+  ],
+  "Ü": [
+   {
+    "layer": "letters",
+    "key": 13,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     13
+    ]
+   }
+  ],
+  "a": [
+   {
+    "layer": "letters",
+    "key": 15,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     15
+    ]
+   }
+  ],
+  "A": [
+   {
+    "layer": "letters",
+    "key": 15,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     15
+    ]
+   }
+  ],
+  "s": [
+   {
+    "layer": "letters",
+    "key": 16,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     16
+    ]
+   }
+  ],
+  "S": [
+   {
+    "layer": "letters",
+    "key": 16,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     16
+    ]
+   }
+  ],
+  "d": [
+   {
+    "layer": "letters",
+    "key": 17,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     17
+    ]
+   }
+  ],
+  "D": [
+   {
+    "layer": "letters",
+    "key": 17,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     17
+    ]
+   }
+  ],
+  "f": [
+   {
+    "layer": "letters",
+    "key": 18,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     18
+    ]
+   }
+  ],
+  "F": [
+   {
+    "layer": "letters",
+    "key": 18,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     18
+    ]
+   }
+  ],
+  "g": [
+   {
+    "layer": "letters",
+    "key": 19,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     19
+    ]
+   }
+  ],
+  "G": [
+   {
+    "layer": "letters",
+    "key": 19,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     19
+    ]
+   }
+  ],
+  "ß": [
+   {
+    "layer": "letters",
+    "key": 21,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     21
+    ]
+   }
+  ],
+  "?": [
+   {
+    "layer": "letters",
+    "key": 21,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     21
+    ]
+   }
+  ],
+  "h": [
+   {
+    "layer": "letters",
+    "key": 22,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     22
+    ]
+   }
+  ],
+  "H": [
+   {
+    "layer": "letters",
+    "key": 22,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     22
+    ]
+   }
+  ],
+  "j": [
+   {
+    "layer": "letters",
+    "key": 23,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     23
+    ]
+   }
+  ],
+  "J": [
+   {
+    "layer": "letters",
+    "key": 23,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     23
+    ]
+   }
+  ],
+  "k": [
+   {
+    "layer": "letters",
+    "key": 24,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     24
+    ]
+   }
+  ],
+  "K": [
+   {
+    "layer": "letters",
+    "key": 24,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     24
+    ]
+   }
+  ],
+  "l": [
+   {
+    "layer": "letters",
+    "key": 25,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     25
+    ]
+   }
+  ],
+  "L": [
+   {
+    "layer": "letters",
+    "key": 25,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     25
+    ]
+   }
+  ],
+  "ö": [
+   {
+    "layer": "letters",
+    "key": 26,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     26
+    ]
+   }
+  ],
+  "Ö": [
+   {
+    "layer": "letters",
+    "key": 26,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     26
+    ]
+   }
+  ],
+  "ä": [
+   {
+    "layer": "letters",
+    "key": 27,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     27
+    ]
+   }
+  ],
+  "Ä": [
+   {
+    "layer": "letters",
+    "key": 27,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     27
+    ]
+   }
+  ],
+  "y": [
+   {
+    "layer": "letters",
+    "key": 29,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     29
+    ]
+   }
+  ],
+  "Y": [
+   {
+    "layer": "letters",
+    "key": 29,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     29
+    ]
+   }
+  ],
+  "x": [
+   {
+    "layer": "letters",
+    "key": 30,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     30
+    ]
+   }
+  ],
+  "X": [
+   {
+    "layer": "letters",
+    "key": 30,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     30
+    ]
+   }
+  ],
+  "c": [
+   {
+    "layer": "letters",
+    "key": 31,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     31
+    ]
+   }
+  ],
+  "C": [
+   {
+    "layer": "letters",
+    "key": 31,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     31
+    ]
+   }
+  ],
+  "v": [
+   {
+    "layer": "letters",
+    "key": 32,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     32
+    ]
+   }
+  ],
+  "V": [
+   {
+    "layer": "letters",
+    "key": 32,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     32
+    ]
+   }
+  ],
+  "b": [
+   {
+    "layer": "letters",
+    "key": 33,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     33
+    ]
+   }
+  ],
+  "B": [
+   {
+    "layer": "letters",
+    "key": 33,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     39,
+     33
+    ]
+   }
+  ],
+  "n": [
+   {
+    "layer": "letters",
+    "key": 34,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     34
+    ]
+   }
+  ],
+  "N": [
+   {
+    "layer": "letters",
+    "key": 34,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     34
+    ]
+   }
+  ],
+  "m": [
+   {
+    "layer": "letters",
+    "key": 35,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     35
+    ]
+   }
+  ],
+  "M": [
+   {
+    "layer": "letters",
+    "key": 35,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     35
+    ]
+   }
+  ],
+  ",": [
+   {
+    "layer": "letters",
+    "key": 36,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     36
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 36,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     36
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 19,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     19
+    ]
+   }
+  ],
+  ";": [
+   {
+    "layer": "letters",
+    "key": 36,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     36
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 36,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     28,
+     41,
+     36
+    ]
+   }
+  ],
+  ".": [
+   {
+    "layer": "letters",
+    "key": 37,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     37
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 37,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     37
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 34,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     34
+    ]
+   }
+  ],
+  ":": [
+   {
+    "layer": "letters",
+    "key": 37,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     37
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 5,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     5
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 37,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     28,
+     41,
+     37
+    ]
+   }
+  ],
+  "-": [
+   {
+    "layer": "letters",
+    "key": 38,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     38
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 38,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     38
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 38,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     38
+    ]
+   }
+  ],
+  "_": [
+   {
+    "layer": "letters",
+    "key": 38,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     38
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 38,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     28,
+     41,
+     38
+    ]
+   }
+  ],
+  " ": [
+   {
+    "layer": "letters",
+    "key": 42,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     42
+    ]
+   }
+  ],
+  "\n": [
+   {
+    "layer": "letters",
+    "key": 43,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     43
+    ]
+   }
+  ],
+  "!": [
+   {
+    "layer": "letters",
+    "key": 45,
+    "shift": true,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [],
+    "press": [
+     28,
+     45
+    ]
+   },
+   {
+    "layer": "symbols",
+    "key": 25,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     25
+    ]
+   }
+  ],
+  "^": [
+   {
+    "layer": "symbols",
+    "key": 0,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     0
+    ]
+   }
+  ],
+  "@": [
+   {
+    "layer": "symbols",
+    "key": 1,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     1
+    ]
+   }
+  ],
+  "$": [
+   {
+    "layer": "symbols",
+    "key": 2,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     2
+    ]
+   }
+  ],
+  "{": [
+   {
+    "layer": "symbols",
+    "key": 3,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     3
+    ]
+   }
+  ],
+  "}": [
+   {
+    "layer": "symbols",
+    "key": 4,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     4
+    ]
+   }
+  ],
+  "°": [
+   {
+    "layer": "symbols",
+    "key": 5,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     5
+    ]
+   }
+  ],
+  "*": [
+   {
+    "layer": "symbols",
+    "key": 8,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     8
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 8,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     8
+    ]
+   }
+  ],
+  "\"": [
+   {
+    "layer": "symbols",
+    "key": 9,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     9
+    ]
+   }
+  ],
+  "&": [
+   {
+    "layer": "symbols",
+    "key": 10,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     10
+    ]
+   }
+  ],
+  "%": [
+   {
+    "layer": "symbols",
+    "key": 12,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     12
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 12,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     12
+    ]
+   }
+  ],
+  "€": [
+   {
+    "layer": "symbols",
+    "key": 13,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     13
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 13,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     13
+    ]
+   }
+  ],
+  "#": [
+   {
+    "layer": "symbols",
+    "key": 15,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     15
+    ]
+   }
+  ],
+  "<": [
+   {
+    "layer": "symbols",
+    "key": 16,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     16
+    ]
+   }
+  ],
+  "(": [
+   {
+    "layer": "symbols",
+    "key": 17,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     17
+    ]
+   }
+  ],
+  ")": [
+   {
+    "layer": "symbols",
+    "key": 18,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     18
+    ]
+   }
+  ],
+  ">": [
+   {
+    "layer": "symbols",
+    "key": 19,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     19
+    ]
+   }
+  ],
+  "/": [
+   {
+    "layer": "symbols",
+    "key": 22,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     22
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 22,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     22
+    ]
+   }
+  ],
+  "'": [
+   {
+    "layer": "symbols",
+    "key": 23,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     23
+    ]
+   }
+  ],
+  "|": [
+   {
+    "layer": "symbols",
+    "key": 24,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     24
+    ]
+   }
+  ],
+  "+": [
+   {
+    "layer": "symbols",
+    "key": 26,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     26
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 26,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     26
+    ]
+   }
+  ],
+  "=": [
+   {
+    "layer": "symbols",
+    "key": 27,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     27
+    ]
+   },
+   {
+    "layer": "numbers",
+    "key": 27,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     27
+    ]
+   }
+  ],
+  "~": [
+   {
+    "layer": "symbols",
+    "key": 29,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     29
+    ]
+   }
+  ],
+  "§": [
+   {
+    "layer": "symbols",
+    "key": 30,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     30
+    ]
+   }
+  ],
+  "[": [
+   {
+    "layer": "symbols",
+    "key": 31,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     31
+    ]
+   }
+  ],
+  "]": [
+   {
+    "layer": "symbols",
+    "key": 32,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     32
+    ]
+   }
+  ],
+  "´": [
+   {
+    "layer": "symbols",
+    "key": 33,
+    "shift": false,
+    "dead": true,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     33
+    ]
+   }
+  ],
+  "\\": [
+   {
+    "layer": "symbols",
+    "key": 34,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     34
+    ]
+   }
+  ],
+  "`": [
+   {
+    "layer": "symbols",
+    "key": 35,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     41
+    ],
+    "press": [
+     41,
+     35
+    ]
+   }
+  ],
+  "7": [
+   {
+    "layer": "numbers",
+    "key": 9,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     9
+    ]
+   }
+  ],
+  "8": [
+   {
+    "layer": "numbers",
+    "key": 10,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     10
+    ]
+   }
+  ],
+  "9": [
+   {
+    "layer": "numbers",
+    "key": 11,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     11
+    ]
+   }
+  ],
+  "4": [
+   {
+    "layer": "numbers",
+    "key": 23,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     23
+    ]
+   }
+  ],
+  "5": [
+   {
+    "layer": "numbers",
+    "key": 24,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     24
+    ]
+   }
+  ],
+  "6": [
+   {
+    "layer": "numbers",
+    "key": 25,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     25
+    ]
+   }
+  ],
+  "1": [
+   {
+    "layer": "numbers",
+    "key": 35,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     35
+    ]
+   }
+  ],
+  "2": [
+   {
+    "layer": "numbers",
+    "key": 36,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     36
+    ]
+   }
+  ],
+  "3": [
+   {
+    "layer": "numbers",
+    "key": 37,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     37
+    ]
+   }
+  ],
+  "0": [
+   {
+    "layer": "numbers",
+    "key": 44,
+    "shift": false,
+    "dead": false,
+    "os": [
+     "windows",
+     "linux"
+    ],
+    "needs": [],
+    "together": null,
+    "layer_keys": [
+     40
+    ],
+    "press": [
+     40,
+     44
+    ]
+   }
+  ]
+ },
+ "required": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f",
+  "g",
+  "h",
+  "i",
+  "j",
+  "k",
+  "l",
+  "m",
+  "n",
+  "o",
+  "p",
+  "q",
+  "r",
+  "s",
+  "t",
+  "u",
+  "v",
+  "w",
+  "x",
+  "y",
+  "z",
+  "0",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "ä",
+  "ö",
+  "ü",
+  "ß",
+  "^",
+  "°",
+  "!",
+  "\"",
+  "§",
+  "$",
+  "%",
+  "&",
+  "/",
+  "(",
+  ")",
+  "=",
+  "?",
+  "´",
+  "`",
+  "+",
+  "*",
+  "~",
+  "#",
+  "'",
+  ",",
+  ";",
+  ".",
+  ":",
+  "-",
+  "_",
+  "<",
+  ">",
+  "|",
+  "{",
+  "}",
+  "[",
+  "]",
+  "\\",
+  "@",
+  "€"
+ ],
+ "combos": [],
+ "pc": {
+  "usages": {
+   "4": {
+    "code": "KeyA",
+    "key": null,
+    "plain": "a",
+    "shift": "A",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "5": {
+    "code": "KeyB",
+    "key": null,
+    "plain": "b",
+    "shift": "B",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "6": {
+    "code": "KeyC",
+    "key": null,
+    "plain": "c",
+    "shift": "C",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "7": {
+    "code": "KeyD",
+    "key": null,
+    "plain": "d",
+    "shift": "D",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "8": {
+    "code": "KeyE",
+    "key": null,
+    "plain": "e",
+    "shift": "E",
+    "altgr": "€",
+    "needs": [],
+    "without_numlock": null
+   },
+   "9": {
+    "code": "KeyF",
+    "key": null,
+    "plain": "f",
+    "shift": "F",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "10": {
+    "code": "KeyG",
+    "key": null,
+    "plain": "g",
+    "shift": "G",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "11": {
+    "code": "KeyH",
+    "key": null,
+    "plain": "h",
+    "shift": "H",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "12": {
+    "code": "KeyI",
+    "key": null,
+    "plain": "i",
+    "shift": "I",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "13": {
+    "code": "KeyJ",
+    "key": null,
+    "plain": "j",
+    "shift": "J",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "14": {
+    "code": "KeyK",
+    "key": null,
+    "plain": "k",
+    "shift": "K",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "15": {
+    "code": "KeyL",
+    "key": null,
+    "plain": "l",
+    "shift": "L",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "16": {
+    "code": "KeyM",
+    "key": null,
+    "plain": "m",
+    "shift": "M",
+    "altgr": "µ",
+    "needs": [],
+    "without_numlock": null
+   },
+   "17": {
+    "code": "KeyN",
+    "key": null,
+    "plain": "n",
+    "shift": "N",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "18": {
+    "code": "KeyO",
+    "key": null,
+    "plain": "o",
+    "shift": "O",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "19": {
+    "code": "KeyP",
+    "key": null,
+    "plain": "p",
+    "shift": "P",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "20": {
+    "code": "KeyQ",
+    "key": null,
+    "plain": "q",
+    "shift": "Q",
+    "altgr": "@",
+    "needs": [],
+    "without_numlock": null
+   },
+   "21": {
+    "code": "KeyR",
+    "key": null,
+    "plain": "r",
+    "shift": "R",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "22": {
+    "code": "KeyS",
+    "key": null,
+    "plain": "s",
+    "shift": "S",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "23": {
+    "code": "KeyT",
+    "key": null,
+    "plain": "t",
+    "shift": "T",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "24": {
+    "code": "KeyU",
+    "key": null,
+    "plain": "u",
+    "shift": "U",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "25": {
+    "code": "KeyV",
+    "key": null,
+    "plain": "v",
+    "shift": "V",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "26": {
+    "code": "KeyW",
+    "key": null,
+    "plain": "w",
+    "shift": "W",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "27": {
+    "code": "KeyX",
+    "key": null,
+    "plain": "x",
+    "shift": "X",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "28": {
+    "code": "KeyY",
+    "key": null,
+    "plain": "z",
+    "shift": "Z",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "29": {
+    "code": "KeyZ",
+    "key": null,
+    "plain": "y",
+    "shift": "Y",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "30": {
+    "code": "Digit1",
+    "key": null,
+    "plain": "1",
+    "shift": "!",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "31": {
+    "code": "Digit2",
+    "key": null,
+    "plain": "2",
+    "shift": "\"",
+    "altgr": "²",
+    "needs": [],
+    "without_numlock": null
+   },
+   "32": {
+    "code": "Digit3",
+    "key": null,
+    "plain": "3",
+    "shift": "§",
+    "altgr": "³",
+    "needs": [],
+    "without_numlock": null
+   },
+   "33": {
+    "code": "Digit4",
+    "key": null,
+    "plain": "4",
+    "shift": "$",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "34": {
+    "code": "Digit5",
+    "key": null,
+    "plain": "5",
+    "shift": "%",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "35": {
+    "code": "Digit6",
+    "key": null,
+    "plain": "6",
+    "shift": "&",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "36": {
+    "code": "Digit7",
+    "key": null,
+    "plain": "7",
+    "shift": "/",
+    "altgr": "{",
+    "needs": [],
+    "without_numlock": null
+   },
+   "37": {
+    "code": "Digit8",
+    "key": null,
+    "plain": "8",
+    "shift": "(",
+    "altgr": "[",
+    "needs": [],
+    "without_numlock": null
+   },
+   "38": {
+    "code": "Digit9",
+    "key": null,
+    "plain": "9",
+    "shift": ")",
+    "altgr": "]",
+    "needs": [],
+    "without_numlock": null
+   },
+   "39": {
+    "code": "Digit0",
+    "key": null,
+    "plain": "0",
+    "shift": "=",
+    "altgr": "}",
+    "needs": [],
+    "without_numlock": null
+   },
+   "40": {
+    "code": "Enter",
+    "key": "Enter",
+    "plain": "\n",
+    "shift": "\n",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "41": {
+    "code": "Escape",
+    "key": "Escape",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "42": {
+    "code": "Backspace",
+    "key": "Backspace",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "43": {
+    "code": "Tab",
+    "key": "Tab",
+    "plain": "\t",
+    "shift": "\t",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "44": {
+    "code": "Space",
+    "key": null,
+    "plain": " ",
+    "shift": " ",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "45": {
+    "code": "Minus",
+    "key": null,
+    "plain": "ß",
+    "shift": "?",
+    "altgr": "\\",
+    "needs": [],
+    "without_numlock": null
+   },
+   "46": {
+    "code": "Equal",
+    "key": null,
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "47": {
+    "code": "BracketLeft",
+    "key": null,
+    "plain": "ü",
+    "shift": "Ü",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "48": {
+    "code": "BracketRight",
+    "key": null,
+    "plain": "+",
+    "shift": "*",
+    "altgr": "~",
+    "needs": [],
+    "without_numlock": null
+   },
+   "49": {
+    "code": "Backslash",
+    "key": null,
+    "plain": "#",
+    "shift": "'",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "50": {
+    "code": "Backslash",
+    "key": null,
+    "plain": "#",
+    "shift": "'",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "51": {
+    "code": "Semicolon",
+    "key": null,
+    "plain": "ö",
+    "shift": "Ö",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "52": {
+    "code": "Quote",
+    "key": null,
+    "plain": "ä",
+    "shift": "Ä",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "53": {
+    "code": "Backquote",
+    "key": null,
+    "plain": null,
+    "shift": "°",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "54": {
+    "code": "Comma",
+    "key": null,
+    "plain": ",",
+    "shift": ";",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "55": {
+    "code": "Period",
+    "key": null,
+    "plain": ".",
+    "shift": ":",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "56": {
+    "code": "Slash",
+    "key": null,
+    "plain": "-",
+    "shift": "_",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "57": {
+    "code": "CapsLock",
+    "key": "CapsLock",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "58": {
+    "code": "F1",
+    "key": "F1",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "59": {
+    "code": "F2",
+    "key": "F2",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "60": {
+    "code": "F3",
+    "key": "F3",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "61": {
+    "code": "F4",
+    "key": "F4",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "62": {
+    "code": "F5",
+    "key": "F5",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "63": {
+    "code": "F6",
+    "key": "F6",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "64": {
+    "code": "F7",
+    "key": "F7",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "65": {
+    "code": "F8",
+    "key": "F8",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "66": {
+    "code": "F9",
+    "key": "F9",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "67": {
+    "code": "F10",
+    "key": "F10",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "68": {
+    "code": "F11",
+    "key": "F11",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "69": {
+    "code": "F12",
+    "key": "F12",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "70": {
+    "code": "PrintScreen",
+    "key": "PrintScreen",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "71": {
+    "code": "ScrollLock",
+    "key": "ScrollLock",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "72": {
+    "code": "Pause",
+    "key": "Pause",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "73": {
+    "code": "Insert",
+    "key": "Insert",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "74": {
+    "code": "Home",
+    "key": "Home",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "75": {
+    "code": "PageUp",
+    "key": "PageUp",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "76": {
+    "code": "Delete",
+    "key": "Delete",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "77": {
+    "code": "End",
+    "key": "End",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "78": {
+    "code": "PageDown",
+    "key": "PageDown",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "79": {
+    "code": "ArrowRight",
+    "key": "ArrowRight",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "80": {
+    "code": "ArrowLeft",
+    "key": "ArrowLeft",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "81": {
+    "code": "ArrowDown",
+    "key": "ArrowDown",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "82": {
+    "code": "ArrowUp",
+    "key": "ArrowUp",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "83": {
+    "code": "NumLock",
+    "key": "NumLock",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "84": {
+    "code": "NumpadDivide",
+    "key": null,
+    "plain": "/",
+    "shift": "/",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "85": {
+    "code": "NumpadMultiply",
+    "key": null,
+    "plain": "*",
+    "shift": "*",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "86": {
+    "code": "NumpadSubtract",
+    "key": null,
+    "plain": "-",
+    "shift": "-",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "87": {
+    "code": "NumpadAdd",
+    "key": null,
+    "plain": "+",
+    "shift": "+",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "88": {
+    "code": "NumpadEnter",
+    "key": "Enter",
+    "plain": "\n",
+    "shift": "\n",
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "89": {
+    "code": "Numpad1",
+    "key": null,
+    "plain": "1",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "End"
+   },
+   "90": {
+    "code": "Numpad2",
+    "key": null,
+    "plain": "2",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "ArrowDown"
+   },
+   "91": {
+    "code": "Numpad3",
+    "key": null,
+    "plain": "3",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "PageDown"
+   },
+   "92": {
+    "code": "Numpad4",
+    "key": null,
+    "plain": "4",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "ArrowLeft"
+   },
+   "93": {
+    "code": "Numpad5",
+    "key": null,
+    "plain": "5",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "Clear"
+   },
+   "94": {
+    "code": "Numpad6",
+    "key": null,
+    "plain": "6",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "ArrowRight"
+   },
+   "95": {
+    "code": "Numpad7",
+    "key": null,
+    "plain": "7",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "Home"
+   },
+   "96": {
+    "code": "Numpad8",
+    "key": null,
+    "plain": "8",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "ArrowUp"
+   },
+   "97": {
+    "code": "Numpad9",
+    "key": null,
+    "plain": "9",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "PageUp"
+   },
+   "98": {
+    "code": "Numpad0",
+    "key": null,
+    "plain": "0",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "Insert"
+   },
+   "99": {
+    "code": "NumpadDecimal",
+    "key": null,
+    "plain": ",",
+    "shift": null,
+    "altgr": null,
+    "needs": [
+     "NumLock"
+    ],
+    "without_numlock": "Delete"
+   },
+   "100": {
+    "code": "IntlBackslash",
+    "key": null,
+    "plain": "<",
+    "shift": ">",
+    "altgr": "|",
+    "needs": [],
+    "without_numlock": null
+   },
+   "101": {
+    "code": "ContextMenu",
+    "key": "ContextMenu",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "103": {
+    "code": "NumpadEqual",
+    "key": null,
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "104": {
+    "code": "F13",
+    "key": "F13",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "105": {
+    "code": "F14",
+    "key": "F14",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "106": {
+    "code": "F15",
+    "key": "F15",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "107": {
+    "code": "F16",
+    "key": "F16",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "108": {
+    "code": "F17",
+    "key": "F17",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "109": {
+    "code": "F18",
+    "key": "F18",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "110": {
+    "code": "F19",
+    "key": "F19",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "111": {
+    "code": "F20",
+    "key": "F20",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "112": {
+    "code": "F21",
+    "key": "F21",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "113": {
+    "code": "F22",
+    "key": "F22",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "114": {
+    "code": "F23",
+    "key": "F23",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "115": {
+    "code": "F24",
+    "key": "F24",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "133": {
+    "code": "NumpadComma",
+    "key": null,
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "224": {
+    "code": "ControlLeft",
+    "key": "Control",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "225": {
+    "code": "ShiftLeft",
+    "key": "Shift",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "226": {
+    "code": "AltLeft",
+    "key": "Alt",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "227": {
+    "code": "MetaLeft",
+    "key": "Meta",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "228": {
+    "code": "ControlRight",
+    "key": "Control",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "229": {
+    "code": "ShiftRight",
+    "key": "Shift",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "230": {
+    "code": "AltRight",
+    "key": "AltGraph",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   },
+   "231": {
+    "code": "MetaRight",
+    "key": "Meta",
+    "plain": null,
+    "shift": null,
+    "altgr": null,
+    "needs": [],
+    "without_numlock": null
+   }
+  },
+  "dead": [
+   {
+    "code": "Backquote",
+    "shift": false,
+    "char": "^",
+    "combining": "̂"
+   },
+   {
+    "code": "Equal",
+    "shift": false,
+    "char": "´",
+    "combining": "́"
+   },
+   {
+    "code": "Equal",
+    "shift": true,
+    "char": "`",
+    "combining": "̀"
+   }
+  ],
+  "alt_code": {
+   "os": [
+    "windows"
+   ],
+   "needs": [
+    "NumLock"
+   ],
+   "hold": "AltLeft",
+   "prefix": "0",
+   "encoding": "windows-1252"
+  }
+ }
+}

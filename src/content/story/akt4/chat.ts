@@ -196,6 +196,7 @@ export const CHAT_SCENES: StoryScene[] = [
       jun('„Ausgenommen: ich.“ Ganz unten, WINZIG. Er macht alle klein, nur sich nicht. Typisch!!! 🔥'),
       ada('Wir brauchen jemanden, der die Stadt warnt. Laut. Juna, dein Kanal ist klein. Mach ihn wieder groß.'),
       jun('Dafür muss jemand meinen Namen groß schreiben. Ich darf nicht. Du darfst. Finger auf F und J!', {
+        on: { corne: { keys: ['KeyF', 'KeyJ'] } },
         choices: [ans('juna', 'Juna', 'Juna', [jun('JUNA! Mit großem J, von links gehalten! Mein Kanal ist wieder LAUT. 🎉')], { typed: 'Juna' })],
       }),
       ada('Ich muss euch etwas sagen. Über den, der im Turm wohnt. Nicht heute. Erst die Straße.'),
@@ -209,8 +210,8 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m4-l3'),
     lines: [
       kr('Die Straße ohne Schild liegt hinter dem Bahnhof. Das Schild ist leer. Der Pfeil zeigt bergauf.', obj('m4-l3', 0)),
-      ada('Für den Namen fehlt ein Buchstabe, den du noch nie getippt hast: ß. Ganz oben rechts, neben der 0.'),
-      ada('Rechter kleiner Finger, weit hoch. Ohne Umschalttaste. Dann zurück auf Ö.', { keys: ['Minus'] }),
+      ada('Für den Namen fehlt ein Buchstabe, den du noch nie getippt hast: ß. Ganz oben rechts, neben der 0.', { on: { corne: { text: 'Für den Namen fehlt ein Buchstabe, den du noch nie getippt hast: ß. Er liegt links neben dem H.' } } }),
+      ada('Rechter kleiner Finger, weit hoch. Ohne Umschalttaste. Dann zurück auf Ö.', { keys: ['Minus'], on: { corne: { text: 'Der rechte Zeigefinger geht über das H hinaus nach links zum ß. Dann zurück auf J. Ohne Umschalttaste.', keys: ['Minus'] } } }),
       jun('Ein ß! Das Eszett! Der Buchstabe, den niemand findet. Ich hab ihn mal mit SS geschrieben. Aus Trotz.', {
         choices: [
           ans('eszett', 'Was heißt ß?', 'Was ist das für ein Buchstabe?', [ada('Ein scharfes S. Straße, groß, Fuß. Er steht nie am Anfang. Darum hat er keine große Form.')]),
@@ -278,6 +279,7 @@ export const CHAT_SCENES: StoryScene[] = [
         card: { title: 'An der Treppe', text: 'Wenn es keine Buchstaben gibt, braucht niemand zehn Finger. Dann hat niemand mehr unrecht. Auch ich nicht. B.' },
       }),
       ada('„B.“ Kein Baron. Nur B. Schreib uns auf, wohin es geht. Rechter kleiner Finger, ganz hoch zum ß.', {
+        on: { corne: { text: '„B.“ Kein Baron. Nur B. Schreib uns auf, wohin es geht. Das ß tippt der rechte Zeigefinger.' } },
         choices: [ans('strasse', 'Straße', 'Straße', [kr('Straße. Mit ß. Die Straße hat einen Namen, und er führt zur Tür. Morgen stehen wir davor.')], { typed: 'Straße' })],
       }),
       kr('„Dann hat niemand mehr unrecht.“ Er will nicht gewinnen. Er will nicht mehr verlieren. Und jetzt?'),

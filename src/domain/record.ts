@@ -8,6 +8,7 @@ import { countDay, dayKey } from './days.ts';
 import { findLesson, findModule, lastLessonOf } from './course.ts';
 import { applyBackdoor, recordAttempt, type ExamEvaluation } from './exam.ts';
 import type { ScoredKeystroke } from './keyStats.ts';
+import type { KeyboardLayout } from './keyboard.ts';
 import { allMastered } from './mastery.ts';
 import type { ArcadeGame, ExerciseKind, HistoryEntry, Profile } from './profile.ts';
 import { averageApm, examState, lessonMastery, recordStrokes } from './progress.ts';
@@ -47,6 +48,8 @@ function conclude(prev: Profile, next: Profile, event: BadgeEvent, base: Omit<Re
 }
 
 export interface ExerciseInput {
+  /** Die Tastatur, auf der getippt wurde (`layoutOf` mit dem Ausweis der Verbindung) */
+  layout: KeyboardLayout;
   lessonId: string;
   kind: Exclude<ExerciseKind, 'exam'>;
   result: SessionResult;
@@ -55,13 +58,13 @@ export interface ExerciseInput {
 }
 
 export function recordExercise(p: Profile, input: ExerciseInput, rules: GameRules): Outcome {
-  const { lessonId, kind, result, scored, now } = input;
+  const { layout, lessonId, kind, result, scored, now } = input;
   const { module, lesson } = findLesson(rules.course, lessonId);
   const { rewards } = rules;
   const stars = starsFor(result, averageApm(p), rewards.stars);
   const full = xpFor(result, stars, rewards.xp);
   const xp = kind === 'warmup' ? Math.round(full * rewards.warmupXpFactor) : full;
-  const { stats, latches } = recordStrokes(rules.layout, p, scored, rules.course);
+  const { stats, latches } = recordStrokes(layout, p, scored, rules.course);
 
   const old = p.lessons[lessonId] ?? { exercises: 0, bestStars: 0, mastered: false, best: 0 };
   const counts = kind === 'exercise';
@@ -86,6 +89,8 @@ export function recordExercise(p: Profile, input: ExerciseInput, rules: GameRule
 }
 
 export interface ExamInput {
+  /** Die Tastatur, auf der getippt wurde (`layoutOf` mit dem Ausweis der Verbindung) */
+  layout: KeyboardLayout;
   moduleId: string;
   result: SessionResult;
   evaluation: ExamEvaluation;
@@ -94,13 +99,13 @@ export interface ExamInput {
 }
 
 export function recordExam(p: Profile, input: ExamInput, rules: GameRules): Outcome {
-  const { moduleId, result, evaluation, scored, now } = input;
+  const { layout, moduleId, result, evaluation, scored, now } = input;
   const passed = evaluation.passed;
   const { rewards } = rules;
   const stars = passed ? starsFor(result, averageApm(p), rewards.stars) : 1;
   const xp = passed ? rewards.examPassXp + xpFor(result, stars, rewards.xp) : rewards.examFailXp;
   const lessonId = lastLessonOf(findModule(rules.course, moduleId)).id;
-  const { stats, latches } = recordStrokes(rules.layout, p, scored, rules.course);
+  const { stats, latches } = recordStrokes(layout, p, scored, rules.course);
   const next: Profile = {
     ...p,
     xp: p.xp + xp,

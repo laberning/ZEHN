@@ -49,8 +49,8 @@ export const CHAT_SCENES: StoryScene[] = [
     trigger: briefing('m7-l1'),
     lines: [
       ada('Von Hupf, aus TIPPNIX: eine Preisliste für Bürgermeister. Die Zeichen fehlen, der Rest steht.', obj('m7-l1', 0)),
-      ada('@ und €: linker kleiner Finger auf Q, linker Mittelfinger auf E, der rechte Daumen hält Alt Gr. Dann zurück auf A und D.', { keys: ['AltRight', 'KeyQ', 'KeyE'] }),
-      ada('Am Mac heißt sie Wahltaste, die Zeichen liegen anders. Das Siegel zählt das Zeichen, nicht den Weg.'),
+      ada('@ und €: linker kleiner Finger auf Q, linker Mittelfinger auf E, der rechte Daumen hält Alt Gr. Dann zurück auf A und D.', { keys: ['AltRight', 'KeyQ', 'KeyE'], on: { corne: { text: 'Der linke Daumen hält „Symbole“. Die kleinen Finger tippen: @ auf Q, € auf Ü. Dann zurück auf A und Ö.', keys: ['LayerSymbols', 'KeyQ', 'BracketLeft'] } } }),
+      ada('Am Mac heißt sie Wahltaste, die Zeichen liegen anders. Das Siegel zählt das Zeichen, nicht den Weg.', { on: { corne: { text: 'Das Geheimfach kennst du von den Anführungszeichen. Das Siegel zählt das Zeichen, nicht den Weg.' } } }),
       jun('EINE PREISLISTE FÜR STÄDTE? Was kostet denn eine Stadt?!', {
         choices: [
           ans('fuerwen', 'Für wen?', 'Für wen ist die Liste?', [ada('Für Bürgermeister, die nie wieder tippen wollen. Hupf wollte nicht. Darum hat sie sie mitgenommen.')]),
@@ -118,9 +118,10 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m7-l1'),
     lines: [
-      ada('@ und € sitzen. Kleiner Finger und Mittelfinger links hoch, Daumen hält Alt Gr. Die Liste ist ganz.', obj('m7-l1', 1)),
+      ada('@ und € sitzen. Kleiner Finger und Mittelfinger links hoch, Daumen hält Alt Gr. Die Liste ist ganz.', { ...obj('m7-l1', 1), on: { corne: { text: '@ und € sitzen. Der linke Daumen hält, die kleinen Finger tippen. Die Liste ist ganz.' } } }),
       kr('Ganz unten: Bestellen bei otti@tippnix. Eine Adresse, mit @. Wer sie tippt, sieht ihre Bestellseite.'),
       ada('Nur lesen, nichts bestellen. Finger auf A und D, Daumen bereit, Blick zum Schirm.', {
+        on: { corne: { text: 'Nur lesen, nichts bestellen. Finger in die Grundstellung, Daumen bereit, Blick zum Schirm.' } },
         choices: [
           ans('adresse', 'otti@tippnix', 'otti@tippnix', [kr('Seite offen. Bestellt: Nebelhausen, Tastow. Und ein Posten ohne Preis: Zehn Finger, frisch. Gesucht.')], { typed: 'otti@tippnix' }),
         ],
@@ -137,8 +138,8 @@ export const CHAT_SCENES: StoryScene[] = [
     gives: ['blindflug-brille'],
     lines: [
       kr('Vom Tresor. An der Wand hing ein Plan, ich hab ihn fotografiert. Ohne Klammern ist er Kabelsalat.', obj('m7-l2', 0)),
-      ada('Die Klammern liegen auf 7, 8, 9 und 0: Zeigefinger, Mittelfinger, Ringfinger und kleiner Finger rechts, ganz hoch.', { keys: ['AltRight', 'Digit7', 'Digit8', 'Digit9', 'Digit0'] }),
-      ada('Daumen hält Alt Gr, zurück auf J K L Ö. Von Frau Hubbel: eine Brille, Gläser schwarz. Blindflug.', { item: 'blindflug-brille' }),
+      ada('Die Klammern liegen auf 7, 8, 9 und 0: Zeigefinger, Mittelfinger, Ringfinger und kleiner Finger rechts, ganz hoch.', { keys: ['AltRight', 'Digit7', 'Digit8', 'Digit9', 'Digit0'], on: { corne: { text: 'Der linke Mittelfinger macht Klammern auf, der Zeigefinger macht sie zu: { } auf E und R, [ ] auf C und V.', keys: ['LayerSymbols', 'KeyE', 'KeyR', 'KeyC', 'KeyV'] } } }),
+      ada('Daumen hält Alt Gr, zurück auf J K L Ö. Von Frau Hubbel: eine Brille, Gläser schwarz. Blindflug.', { item: 'blindflug-brille', on: { corne: { text: 'Der linke Daumen hält. Dann zurück auf D und F. Von Frau Hubbel: eine schwarze Brille. Blindflug.' } } }),
       ben('Vier Maschinen. Ich kannte drei. Die vierte stand hinten, unter einem Tuch. Ich habe nicht geguckt.', {
         choices: [
           ans('wasmacht', 'Was macht sie?', 'Was macht Maschine 4?', [kr('Steht nicht da. Nur ein Pfeil, der aus dem Plan rausführt. Zu uns. (Ich mag den Pfeil nicht.)')]),
@@ -207,9 +208,10 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m7-l2'),
     lines: [
-      ada('Die Klammern sitzen. Vier Finger rechts, ganz hoch, Daumen hält Alt Gr. Der Plan ist ganz.', obj('m7-l2', 1)),
+      ada('Die Klammern sitzen. Vier Finger rechts, ganz hoch, Daumen hält Alt Gr. Der Plan ist ganz.', { ...obj('m7-l2', 1), on: { corne: { text: 'Die Klammern sitzen. Der Mittelfinger macht auf, der Zeigefinger macht zu. Der Plan ist ganz.' } } }),
       kr('Maschine 4: Chat rein, lernt, Tippi raus. Sie hört auf Klammern: {stopp} hält sie eine Minute an.'),
       ada('Klammer auf, Wort, Klammer zu. Zeigefinger 7, Mittelfinger 8, Ringfinger 9, kleiner Finger 0.', {
+        on: { corne: { text: 'Halt das Geheimfach auf und tipp { auf E. Lass los und tipp das Wort. Dann wieder auf und } auf R.' } },
         choices: [
           ans('stopp', '{stopp}', '{stopp}', [kr('Maschine 4: steht. Tippi: still. Zum ersten Mal. Die Minute ist um. Sie bleibt still. Sie hört zu.')], { typed: '{stopp}' }),
         ],
@@ -228,9 +230,11 @@ export const CHAT_SCENES: StoryScene[] = [
       ben('Vorn im Laden, unterm Tresen: Ottis Handbuch. Ich habe es mitgenommen. Als Kunde. Mit Quittung.', obj('m7-l3', 0)),
       ada('Der Abschaltbefehl, Zeile für Zeile. Drei Zeichen fehlen: Backslash, Tilde, senkrechter Strich.'),
       ada('Backslash auf ß, Tilde auf +: rechter kleiner Finger, ganz oben rechts. Der Strich links neben Y: linker kleiner Finger.', {
+        on: { corne: { text: 'Der Zeigefinger tippt den Backslash auf N, der Mittelfinger den Strich auf K, der linke kleine Finger die Tilde auf Y.', keys: ['LayerSymbols', 'KeyN', 'KeyK', 'KeyZ'] } },
         keys: ['AltRight', 'Minus', 'BracketRight', 'IntlBackslash'],
       }),
       kr('Daumen hält Alt Gr, zurück auf Ö und A. Vier Zeilen, vier Maschinen: Wer sie tippt, hält sie an.', {
+        on: { corne: { text: 'Daumen hält. Dann zurück auf J, K und A. Vier Zeilen, vier Maschinen: Wer sie tippt, hält sie an.' } },
         choices: [
           ans('quittung', 'Quittung?', 'Du hast für das Handbuch eine Quittung?', [ben('Zwei Euro. Sie hat gelächelt und „Schätzchen“ gesagt. Sie weiß nicht, dass ich lesen kann.')]),
           ans('unddann', 'Und dann?', 'Und wenn die Maschinen stehen, was dann?', [ada('Dann kommt zurück, was eingebaut ist. Das O. Und Tippi hört auf zu reden. Oder fängt an zuzuhören.')]),
@@ -298,9 +302,10 @@ export const CHAT_SCENES: StoryScene[] = [
     chat: 'intern',
     trigger: mastered('m7-l3'),
     lines: [
-      ada('Backslash, Tilde, Strich sitzen. Kleine Finger links und rechts, Daumen hält Alt Gr. Folge: ganz.', obj('m7-l3', 1)),
+      ada('Backslash, Tilde, Strich sitzen. Kleine Finger links und rechts, Daumen hält Alt Gr. Folge: ganz.', { ...obj('m7-l3', 1), on: { corne: { text: 'Backslash, Strich und Tilde sitzen: Zeigefinger, Mittelfinger, kleiner Finger. Folge: ganz.' } } }),
       kr('Vier Zeilen, vier Maschinen. Heute Nacht tippst du sie. Vorher steht Bennos Satz noch ohne Antwort.'),
       ada('Antworte du. Für mich. Finger auf F und J, der Satz ist kurz. Du kennst ihn seit dem ersten Tag.', {
+        on: { corne: { keys: ['KeyF', 'KeyJ'] } },
         choices: [
           ans('anfang', 'Adas Satz', 'Zwei sind ein Anfang.', [ben('… Das hat sie mir nie gesagt. Damals nicht. Jetzt doch. Durch dich. Danke.')], { typed: 'Zwei sind ein Anfang.' }),
         ],

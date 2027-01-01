@@ -6,7 +6,7 @@ import { examTextLength, type ExamEvaluation } from './exam.ts';
 import type { Reward } from './record.ts';
 import { createRng } from './rng.ts';
 import { generateText } from './textGenerator.ts';
-import { applyKey, isDone, startTyping, type KeyPress, type SessionResult, type TypingState } from './typing.ts';
+import { applyKey, isDone, noteDiscarded, startTyping, type KeyPress, type SessionResult, type TypingState } from './typing.ts';
 
 export const COUNTDOWN_FROM = 3;
 export const COUNTDOWN_STEP_MS = 700;
@@ -37,6 +37,8 @@ export type ExamAction =
   | { type: 'begin' }
   | { type: 'countdown'; now: number }
   | { type: 'key'; ch: string; now: number }
+  /** ein verworfener Anschlag (Ziffernblock): zählt nicht, nur für den Hinweis auf eine eingerastete Ebene (`noteDiscarded`) */
+  | { type: 'discarded'; ch: string }
   | { type: 'tick'; now: number }
   | { type: 'recorded'; outcome: ExamOutcome }
   | { type: 'retry'; typing: TypingState };
@@ -83,6 +85,8 @@ export function examReducer(s: ExamRunState, a: ExamAction): ExamRunState {
         phase: isDone(k.typing) ? 'saving' : 'run',
       };
     }
+    case 'discarded':
+      return s.phase === 'run' ? { ...s, typing: noteDiscarded(s.typing, a.ch) } : s;
     case 'tick': {
       if (s.phase !== 'run') return s;
       const next = { ...s, now: a.now };

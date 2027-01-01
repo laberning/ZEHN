@@ -391,6 +391,18 @@ describe('Hauptquartier: Finger-Regel und Tipps', () => {
     expect(KRUEMEL_TIPS.allgemein.some((t) => screen.queryByText(t))).toBe(true);
   });
 
+  it('Krümels Tipp zu den Zahlen folgt der Tastatur: normal der Zahlenreihen-Tipp, auf der Corne einer zur Haltetaste', async () => {
+    const mods = ['m1', 'm2', 'm3', 'm4', 'm5'];
+    const lessons = Object.assign({}, ...mods.map((m) => masteredModule(COURSE, m)));
+    const exams = Object.fromEntries(mods.map((m) => [m, { attempts: 1, outcome: 'passed' as const }]));
+    const { unmount } = await renderApp(undefined, { profiles: [profile({ lessons, exams })], select: 'p1' });
+    expect(KRUEMEL_TIPS.digits.some((t) => screen.queryByText(t))).toBe(true);
+    unmount();
+    await renderApp(undefined, { profiles: [profile({ lessons, exams, keyboard: 'corne' })], select: 'p1' });
+    expect(KRUEMEL_TIPS.digits.some((t) => screen.queryByText(t))).toBe(false);
+    expect(screen.getByText(/Halte die Taste „Zahlen“ \(linker Daumen\)/)).toBeInTheDocument();
+  });
+
   it('steht der Einsatz von Modul 3 noch an, kommt noch kein Umschalt-Tipp', async () => {
     const lessons = Object.assign({}, masteredModule(COURSE, 'm1'), masteredModule(COURSE, 'm2'), masteredModule(COURSE, 'm3'));
     const exams = { m1: { attempts: 1, outcome: 'passed' as const }, m2: { attempts: 1, outcome: 'passed' as const } };

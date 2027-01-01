@@ -1,13 +1,69 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { codeLength } from '../../domain/arcade/tresor.ts';
 import { REGEN_LIVES } from '../../domain/arcade/regen.ts';
+import { COURSE } from '../../content/course.ts';
 import { mastered, profile } from '../../test/factories.ts';
+import { layerState, KEYNIK_KEYBOARD, LAYERS } from '../../test/keyboard.ts';
 import { renderApp } from '../../test/renderApp.tsx';
 
 const player = () => profile({ lessons: mastered('m1-l1') });
 
 describe('Spielhalle', () => {
+  it('auf der Corne kommen Codes in Blöcken: höchstens ein Wechsel der Haltetaste', async () => {
+    const all = mastered(...COURSE.modules.flatMap((m) => m.lessons.map((l) => l.id)));
+    const app = await renderApp(undefined, { profiles: [profile({ lessons: all, keyboard: 'corne' })], select: 'p1', screen: { name: 'arcade', game: 'tresor' } });
+    await app.press('{Enter}');
+    const holds = (code: string) => [...code].map((c) => KEYNIK_KEYBOARD.keystrokeFor(c)?.layer?.code ?? '');
+    for (let i = 0; i < 12; i++) {
+      const code = app.container.querySelector('.code')?.getAttribute('data-code') ?? '';
+      expect(code.length).toBeGreaterThanOrEqual(3);
+      expect(holds(code).filter((g, k, a) => k > 0 && g !== a[k - 1]).length, code).toBeLessThanOrEqual(1);
+      await app.type(code);
+    }
+  });
+
+  describe('Tastatur der Corne (ADR-0010)', () => {
+    const allDone = () => mastered(...COURSE.modules.flatMap((m) => m.lessons.map((l) => l.id)));
+    const cornePlayer = () => profile({ lessons: allDone(), keyboard: 'corne' });
+    const zahlen = layerState([LAYERS.numbers.number]);
+    const labels = (c: HTMLElement) => [...c.querySelectorAll('.arcade-keys .kb-key')].map((k) => k.textContent?.replace('✓', ''));
+
+    for (const game of ['regen', 'tresor'] as const) {
+      it(`${game}: das Bild zeigt den Zustand der Tastatur, „Ebenen live“ steht in seiner Ecke`, async () => {
+        const app = await renderApp(undefined, { profiles: [cornePlayer()], select: 'p1', screen: { name: 'arcade', game } });
+        act(() => {
+          app.store.getState().setKeyboardLink('live');
+          app.store.getState().setKeyboardState(zahlen);
+        });
+        expect(labels(app.container)).toContain('4');
+        const keys = app.container.querySelector('.arcade-keys')!;
+        expect(keys.querySelector('.arcade-board .kb-corner .keyboard-link')).toHaveTextContent(/Ebenen live/);
+        await app.press('{Enter}'); // auch im laufenden Spiel
+        expect(labels(app.container)).toContain('4');
+        expect(app.container.querySelectorAll('.keyboard-link')).toHaveLength(1);
+        act(() => app.store.getState().setKeyboardState(null));
+        expect(labels(app.container)).not.toContain('4');
+      });
+    }
+
+    it('mit Corne und WebHID, noch nicht verbunden: der Knopf „Tastatur verbinden“ steht da', async () => {
+      const app = await renderApp(undefined, { profiles: [cornePlayer()], select: 'p1', screen: { name: 'arcade', game: 'regen' } });
+      act(() => app.store.getState().setKeyboardLink('idle'));
+      expect(screen.getByRole('button', { name: 'Tastatur verbinden' })).toBeInTheDocument();
+    });
+
+    it('die normale Tastatur und ein Agent ohne Verbindung: unverändert, ohne „Tastatur verbinden“', async () => {
+      const normal = await renderApp(undefined, { profiles: [player()], select: 'p1', screen: { name: 'arcade', game: 'regen' } });
+      expect(normal.container.querySelector('.keyboard-link')).toBeNull();
+      expect(normal.container.querySelector('.arcade-keys .keyboard')).toBeInTheDocument();
+      normal.unmount();
+      const corne = await renderApp(undefined, { profiles: [cornePlayer()], select: 'p1', screen: { name: 'arcade', game: 'regen' } });
+      expect(corne.container.querySelector('.keyboard-link')).toBeNull(); // ohne WebHID (Status off)
+      expect(labels(corne.container)).not.toContain('4');
+    });
+  });
+
   it('ist ab dem ersten Auftrag im HQ erreichbar', async () => {
     const app = await renderApp(undefined, { profiles: [player()], select: 'p1' });
     await app.user.click(screen.getByRole('button', { name: /Buchstabenregen/ }));

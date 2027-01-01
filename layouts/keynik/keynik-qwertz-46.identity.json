@@ -1,0 +1,72 @@
+{
+ "format": 6,
+ "this_layout": {
+  "layout_name": "keynik-qwertz-46",
+  "layout_revision": 7,
+  "layout_hash": 2295710575
+ },
+ "layout": {
+  "id": "keynik-qwertz-46",
+  "description": {
+   "de": "Deutsches Layout für die Corne mit 46 Tasten, leicht zu lernen: Die Buchstaben stehen wie bei QWERTZ, Symbole, Zahlen, Pfeile und Medien liegen auf Ebenen, die die Daumen halten. Vorerst für Windows und Linux.",
+   "en": "German layout for the Corne with 46 keys, easy to learn: the letters lie as in QWERTZ; symbols, numbers, arrows and media are on layers held by the thumbs. For Windows and Linux for now."
+  },
+  "status": "draft",
+  "language": "de",
+  "family": "keynik-qwertz",
+  "keyboard": "corne46",
+  "system": "windows-linux",
+  "layer_count": 5
+ },
+ "keyboard": {
+  "id": "corne46",
+  "name": "Corne v4.1",
+  "description": {
+   "de": "Geteilte Tastatur mit 46 Tasten: je Hand 3 Reihen mit 6 Spalten, 2 Innentasten und 3 Daumentasten, Licht unter jeder Taste. Die Corne v4.1 von foostan, hier als Bausatz von YMDK mit Stecksockeln für die Schalter.",
+   "en": "Split keyboard with 46 keys: per hand 3 rows of 6 columns, 2 inner keys and 3 thumb keys, a light under every key. The Corne v4.1 by foostan, here as a kit by YMDK with hot swap sockets."
+  },
+  "status": "tested",
+  "vendor": "YMDK",
+  "url": "https://ymdkey.com/products/ymdk-split-keyboard-corne-v4-46-keys-ergonomic-hotswappable-40-layout-3d-resin-rgb-qmk-vial-all-key-programmable-mini-independent-gaming-keyboard-kit",
+  "hot_swap": true,
+  "chip": "RP2040",
+  "parts": 2,
+  "link": "cable",
+  "host": [
+   "usb"
+  ],
+  "usb": {
+   "vendor_id": 18003,
+   "product_id": 4
+  },
+  "key_count": 46,
+  "press_count": 46,
+  "knob_count": 0,
+  "leds": {
+   "per_key": 46,
+   "underglow": 0,
+   "max_brightness": 120
+  },
+  "displays": [],
+  "pointing": [],
+  "hash": 2898964743
+ },
+ "files": {
+  "family": "families/keynik-qwertz.yaml",
+  "layout": "layouts/keynik-qwertz-46.yaml",
+  "keyboard": "keyboards/corne46.yaml",
+  "keys": "keynik-qwertz-46.keys.json",
+  "board": "keynik-qwertz-46.board.json",
+  "protocol": "protocol.json",
+  "readme": "keynik-qwertz-46.README.md"
+ },
+ "sha256": {
+  "families/keynik-qwertz.yaml": "0d390299dfc5fc7b685bceaf6ba346f2471418f28a423c317e6d5cacc858edfc",
+  "keyboards/corne46.yaml": "c553aac9fb8894b4c7ea80202bd33e5522697bc0d89e4b49134b00247c733a66",
+  "keynik-qwertz-46.README.md": "4224b59ebe5e4d28f1e22564104f72ca0ee1439e68cd1c727d7ca1332189f25a",
+  "keynik-qwertz-46.board.json": "c34574c29e3fdad687fc9abbe01e075ab259fdb689868431947990c04fdd9e92",
+  "keynik-qwertz-46.keys.json": "dd6e8534ee4381cf232d6d46f43aac992645e523878b1214f287e0eb506cb809",
+  "layouts/keynik-qwertz-46.yaml": "85ca79d9421f43b01ba5e4ecb1d9aeb00a8da29403f0d61b6a436ccf094721c1",
+  "protocol.json": "84818f64429ff67d918da36b6387f8a2184c735f32fc6bbb4e9fa3427b65f9a8"
+ }
+}

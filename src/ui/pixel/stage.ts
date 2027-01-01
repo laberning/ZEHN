@@ -52,3 +52,15 @@ export function keysLift(boxTop: number, keysHeight: number, castHeight: number)
   const lift = castHeight + KEYS_GAP;
   return boxTop - KEYS_GAP - lift - keysHeight >= 0 ? lift : 0;
 }
+
+/**
+ * Kleinste Höhe einer Taste der kleinen Tastatur im Bilderbuch, in CSS-Pixeln. Das Bilderbuch kann nicht rollen, darum gibt das Bild dort unter
+ * die Mindestgröße der Platz-Regel nach (`keyboard.css`); darunter wären die Tasten kaum größer als ihre Zeichen (11 px) und das Bild verdeckte
+ * die Köpfe, ohne noch zu helfen: Dann bleibt es weg, der Text sagt, welche Taste gemeint ist.
+ */
+export const KEYS_MIN_UNIT = 18;
+
+/** Ob die kleine Tastatur im Bilderbuch bei dieser Tastenhöhe (`unit`, gemessen) zu sehen ist; 0 heißt „nicht gemessen“ (ohne Layout, Tests) */
+export function keysReadable(unit: number): boolean {
+  return unit === 0 || unit >= KEYS_MIN_UNIT;
+}

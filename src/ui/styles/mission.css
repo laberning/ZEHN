@@ -121,6 +121,26 @@
   margin: 0;
   white-space: pre;
 }
+/* Im Chat steht das Objekt in der Blase: Es passt sich ihr an, und Zeilen, die nicht hineinpassen (Bennos Tagebuch, Seiten aus dem Lieferbuch), brechen um,
+   statt über Karte und Blase zu ragen und den ganzen Verlauf waagerecht rollen zu lassen. `pre-wrap` behält Leerzeichen und Zeilenumbrüche der Daten
+   und bricht nur, wo eine Zeile zu lang ist. Die Karte mit Zeilen ist wie sonst 340 px breit (`.big`) oder so breit wie die Blase, wenn die schmaler
+   ist; nur eine längere Zeile macht sie breiter, so weit die Blase reicht. Die anderen Arten ragten nie hinaus und bleiben, wie sie waren, ebenso
+   andere Orte (Nachbesprechung, Siegel-Leiste, Akte). */
+.chat-bubble .story-object.kind-lines {
+  width: fit-content;
+  min-width: min(340px, 100%);
+  max-width: 100%;
+}
+.chat-bubble .so-lines p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* umbrochene Zeilen hängen ein, damit jede Zeile der Daten (ein Eintrag im Lieferbuch, ein Tag im Tagebuch) erkennbar bleibt; ohne Umbruch
+   ändert sich nichts. Nicht auf der Goldrand-Karte: Sie ist mittig gesetzt. */
+.chat-bubble .story-object:not(.goldcard) .so-lines p {
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
 /* Kleingedrucktes am Ende eines Objekts (Bennos Plakat: „Ausgenommen: ich.“) */
 .so-lines p.so-fine {
   font-size: 0.55em;
@@ -328,21 +348,19 @@
   gap: 4px;
 }
 
-/* Quer und niedrig mit Seitenleiste (Anordnung in typing.css): die Kopfzeile bricht um und wird kleiner */
-@media (max-height: 759px) and (min-aspect-ratio: 5/4) and (min-width: 700px) {
-  .with-side .mission-top {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 4px 10px;
-  }
-  .with-side .mission-top .back-btn {
-    font-size: 0.7rem;
-    padding: 3px 8px;
-    gap: 6px;
-  }
-  .with-side .mission-top .blind-toggle {
-    font-size: 0.8rem;
-    padding: 3px 8px;
-    text-align: left;
-  }
+/* Mit Seitenleiste (Anordnung in typing.css): die Kopfzeile bricht um und wird kleiner */
+.with-side .mission-top {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 10px;
+}
+.with-side .mission-top .back-btn {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  gap: 6px;
+}
+.with-side .mission-top .blind-toggle {
+  font-size: 0.8rem;
+  padding: 3px 8px;
+  text-align: left;
 }

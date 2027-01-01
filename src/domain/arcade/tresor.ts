@@ -2,7 +2,7 @@
 
 import { rngStream } from '../rng.ts';
 import type { KeyPress } from '../typing.ts';
-import { makeCode } from './common.ts';
+import { makeCode, type HoldGroups } from './common.ts';
 import { levelsDone } from './levels.ts';
 
 export const TRESOR_SECONDS = 60;
@@ -14,6 +14,8 @@ export type TresorEvent = 'key' | 'miss' | 'cracked' | 'vault';
 
 export interface TresorState {
   keys: readonly string[];
+  /** Haltetasten der Zeichen (Tastaturen mit Ebenen): Codes kommen in Blöcken; fehlt sie, mischen sie frei */
+  groups?: HoldGroups;
   code: string;
   typed: number;
   /** geöffnete Tresore (Start: Startlevel - 1) */
@@ -36,15 +38,15 @@ export interface TresorState {
 
 export const codeLength = (vault: number): number => Math.min(7, 3 + vault);
 
-function newCode(keys: readonly string[], vault: number, rng: number): { code: string; rng: number } {
+function newCode(keys: readonly string[], vault: number, rng: number, groups?: HoldGroups): { code: string; rng: number } {
   const stream = rngStream(rng);
-  return { code: makeCode(keys, codeLength(vault), stream.next), rng: stream.state() };
+  return { code: makeCode(keys, codeLength(vault), stream.next, groups), rng: stream.state() };
 }
 
 /** Startlevel n: man beginnt bei Tresor n (gleiche Zeit, längere Codes) */
-export function tresorStart(keys: readonly string[], seed: number, now: number, startLevel = 1): TresorState {
-  const { code, rng } = newCode(keys, startLevel - 1, seed >>> 0);
-  return { keys, code, typed: 0, vault: startLevel - 1, startLevel, lamps: 0, cracked: 0, score: 0, streak: 0, started: now, now, rng, shakeUntil: 0, openUntil: 0, over: false, events: [], press: null };
+export function tresorStart(keys: readonly string[], seed: number, now: number, startLevel = 1, groups?: HoldGroups): TresorState {
+  const { code, rng } = newCode(keys, startLevel - 1, seed >>> 0, groups);
+  return { keys, ...(groups ? { groups } : {}), code, typed: 0, vault: startLevel - 1, startLevel, lamps: 0, cracked: 0, score: 0, streak: 0, started: now, now, rng, shakeUntil: 0, openUntil: 0, over: false, events: [], press: null };
 }
 
 /** Zuletzt geöffneter Tresor (0: keiner) */
@@ -84,6 +86,6 @@ function typeInto(s: TresorState, ch: string, now: number): TresorState {
     openUntil = now + 900;
     events.push('vault');
   }
-  const { code, rng } = newCode(s.keys, vault, s.rng);
+  const { code, rng } = newCode(s.keys, vault, s.rng, s.groups);
   return { ...s, now, code, rng, typed: 0, streak, lamps, vault, score, openUntil, cracked: s.cracked + 1, events };
 }

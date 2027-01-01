@@ -6,6 +6,7 @@ import { HEAT_TEXTS } from '../../content/texts/akte.ts';
 import { formatDate } from '../../domain/format.ts';
 import { agentTitle } from '../../domain/profile.ts';
 import { useActions, useGame, useProfile } from '../../ui/app/game.ts';
+import { useKeyboardLayout } from '../../ui/hooks/useKeyboardLayout.ts';
 import { AvatarPic } from '../../ui/components/Characters.tsx';
 import { HeatLegend } from '../../ui/components/HeatLegend.tsx';
 import { Keyboard } from '../../ui/components/Keyboard.tsx';
@@ -31,10 +32,12 @@ export function Akte() {
   // Solange die Rückfrage offen ist, gehört Esc ihr
   useKey('Escape', deleting ? null : () => go({ name: 'hq' }));
   const [tab, setTab] = useState<Tab>('akte');
+  // Welche Ebene die Wärmekarte zeigt (Haltetaste); ohne Wahl die Buchstaben, bei gehaltener Umschalt- oder Alt-Gr-Taste deren Zeichen
+  const [layer, setLayer] = useState<string | undefined>(undefined);
   // Stichtag „letzte 7 Tage“ einmal beim Öffnen festhalten – Rendern bleibt rein
   const [openedAt] = useState(now);
-  const view = akteView(p, rules, openedAt);
-  const { keys, heat, heatScale, shakyText: shaky, movementTexts, tempo, avgApm: avg, avgWindow, exercises } = view;
+  const view = akteView(p, rules, openedAt, useKeyboardLayout());
+  const { keys, heat, layers, levelsText, heatScale, shakyText: shaky, movementTexts, tempo, avgApm: avg, avgWindow, exercises } = view;
 
   const download = () => downloadBackup(p, now());
 
@@ -81,8 +84,19 @@ export function Akte() {
 
             <section>
               <h2>Tastatur-Wärmekarte</h2>
-              <p className="muted">{HEAT_TEXTS.intro} {HEAT_TEXTS.levels}</p>
-              <Keyboard learned={new Set(keys)} heat={heat} small />
+              <p className="muted">{[HEAT_TEXTS.intro, levelsText].filter(Boolean).join(' ')}</p>
+              {layers.length > 0 && (
+                <div className="row" role="group" aria-label="Ebene der Wärmekarte">
+                  {[{ code: undefined, name: 'Buchstaben' }, ...layers].map((l) => (
+                    <button key={l.code ?? 'base'} className={layer === l.code ? 'sel' : ''} aria-pressed={layer === l.code} onClick={() => setLayer(l.code)}>
+                      {l.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="heat-board">
+                <Keyboard learned={new Set(keys)} heat={heat} layer={layer} small />
+              </div>
               <HeatLegend scale={heatScale} />
               {shaky && <p className="shaky">{shaky}</p>}
               {movementTexts.map((t) => (

@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { mastered, profile } from '../../test/factories.ts';
 import { RULES, STORY } from '../rules.ts';
-import { hqView } from './hq.ts';
 import { sourceHintsFor } from './common.ts';
+import { hqOf } from '../../test/views.ts';
 
 describe('sourceHintsFor: woher ein gesperrtes Ding kommt', () => {
   const p = profile();
@@ -26,7 +26,7 @@ describe('sourceHintsFor: woher ein gesperrtes Ding kommt', () => {
   it('verdient, aber noch nicht überreicht: „ist unterwegs“ – auch auf der gesperrten Fall-Karte', () => {
     const waiting = profile({ badges: { tastsinn: 1, tresorknacker: 1 }, lessons: mastered('m1-l1', 'm1-l2'), seen: ['briefing:m1-l3'] });
     expect(sourceHintsFor(waiting, RULES, STORY)({ badge: 'tastsinn' }, 'cuffed')).toBe('Ist unterwegs – kommt am Ende deines nächsten Durchgangs');
-    const kringel = hqView(waiting, RULES, STORY).extra.find((c) => c.id === 'kringels-briefkasten')!;
+    const kringel = hqOf(waiting, RULES, STORY).extra.find((c) => c.id === 'kringels-briefkasten')!;
     expect(kringel).toMatchObject({ locked: true, hint: 'Braucht: Stethoskop. Ist unterwegs – kommt am Ende deines nächsten Durchgangs.' });
   });
 

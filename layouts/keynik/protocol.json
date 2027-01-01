@@ -1,0 +1,213 @@
+{
+ "protocol": "keynik-state",
+ "version": 2,
+ "magic": [
+  75,
+  78
+ ],
+ "packet_bytes": 32,
+ "byte_order": "little-endian",
+ "transport": {
+  "hid_usage_page": 65376,
+  "hid_usage": 97,
+  "note": "the raw HID interface that VIA uses"
+ },
+ "request": {
+  "magic": {
+   "offset": 0,
+   "size": 2,
+   "type": "uint",
+   "since": 1,
+   "triggers_report": false,
+   "description": "bytes 0x4B 0x4E (\"KN\")"
+  },
+  "command": {
+   "offset": 2,
+   "size": 1,
+   "type": "uint",
+   "since": 1,
+   "triggers_report": false,
+   "description": "the command"
+  },
+  "argument": {
+   "offset": 3,
+   "size": 1,
+   "type": "uint",
+   "since": 1,
+   "triggers_report": false,
+   "description": "argument of the command, otherwise 0"
+  }
+ },
+ "commands": {
+  "identify": {
+   "number": 1,
+   "answer": "identity",
+   "since": 1,
+   "description": "Who are you? Protocol, layout and its revision"
+  },
+  "get_state": {
+   "number": 2,
+   "answer": "state",
+   "since": 1,
+   "description": "Read the current state"
+  },
+  "subscribe": {
+   "number": 3,
+   "answer": "state",
+   "since": 1,
+   "description": "Subscribe to change reports for `argument` seconds (1 to 255), 0 unsubscribes"
+  }
+ },
+ "kinds": {
+  "identify": {
+   "number": 1,
+   "payload": "identity"
+  },
+  "get_state": {
+   "number": 2,
+   "payload": "state"
+  },
+  "subscribe": {
+   "number": 3,
+   "payload": "state"
+  },
+  "change": {
+   "number": 128,
+   "payload": "state"
+  },
+  "unknown": {
+   "number": 255,
+   "payload": "unknown"
+  }
+ },
+ "header": {
+  "magic": {
+   "offset": 0,
+   "size": 2,
+   "type": "uint",
+   "since": 1,
+   "triggers_report": false,
+   "description": "bytes 0x4B 0x4E (\"KN\")"
+  },
+  "kind": {
+   "offset": 2,
+   "size": 1,
+   "type": "uint",
+   "since": 1,
+   "triggers_report": false,
+   "description": "what this packet is, see kinds"
+  },
+  "version": {
+   "offset": 3,
+   "size": 1,
+   "type": "uint",
+   "since": 1,
+   "triggers_report": false,
+   "description": "protocol version"
+  }
+ },
+ "payloads": {
+  "identity": {
+   "layer_count": {
+    "offset": 4,
+    "size": 1,
+    "type": "uint",
+    "since": 1,
+    "triggers_report": false,
+    "description": "number of layers in the firmware"
+   },
+   "layout_revision": {
+    "offset": 5,
+    "size": 1,
+    "type": "uint",
+    "since": 1,
+    "triggers_report": false,
+    "description": "revision of the layout (`revision` in its source)"
+   },
+   "layout_hash": {
+    "offset": 6,
+    "size": 4,
+    "type": "uint",
+    "since": 1,
+    "triggers_report": false,
+    "description": "fingerprint of exactly this layout, computed from its source. Keys remapped in VIA do not change it"
+   },
+   "layout_name": {
+    "offset": 10,
+    "size": 22,
+    "type": "ascii",
+    "since": 1,
+    "triggers_report": false,
+    "description": "name of the layout"
+   }
+  },
+  "state": {
+   "top_layer": {
+    "offset": 4,
+    "size": 1,
+    "type": "uint",
+    "since": 1,
+    "triggers_report": true,
+    "description": "number of the highest active layer"
+   },
+   "mods": {
+    "offset": 5,
+    "size": 1,
+    "type": "bits",
+    "since": 1,
+    "triggers_report": true,
+    "description": "held modifiers, as in the USB keyboard report: bit 0 Ctrl, 1 Shift, 2 Alt, 3 GUI, 4 to 7 the same on the right"
+   },
+   "oneshot_mods": {
+    "offset": 6,
+    "size": 1,
+    "type": "bits",
+    "since": 1,
+    "triggers_report": true,
+    "description": "one-shot modifiers waiting for the next key, same bits"
+   },
+   "subscription_seconds": {
+    "offset": 7,
+    "size": 1,
+    "type": "uint",
+    "since": 1,
+    "triggers_report": false,
+    "description": "seconds until the subscription ends, 0 = not subscribed"
+   },
+   "layers": {
+    "offset": 8,
+    "size": 4,
+    "type": "bits",
+    "since": 1,
+    "triggers_report": true,
+    "description": "active layers, held or locked (bit 2 = layer 2)"
+   },
+   "locked_layers": {
+    "offset": 12,
+    "size": 4,
+    "type": "bits",
+    "since": 1,
+    "triggers_report": true,
+    "description": "those of them that are locked. A layer in `layers` but not here is only held"
+   },
+   "default_layers": {
+    "offset": 16,
+    "size": 4,
+    "type": "bits",
+    "since": 1,
+    "triggers_report": true,
+    "description": "default layers"
+   }
+  },
+  "unknown": {
+   "command": {
+    "offset": 4,
+    "size": 1,
+    "type": "uint",
+    "since": 1,
+    "triggers_report": false,
+    "description": "the command this firmware does not know"
+   }
+  }
+ }
+}

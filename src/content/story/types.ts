@@ -5,7 +5,7 @@ import type { ExtraCase } from '../../domain/cases.ts';
 import type { Line } from '../../domain/dialog.ts';
 import type { StoryScene } from '../../domain/scenes.ts';
 import type { StoryObject } from '../../domain/storyObject.ts';
-import type { ExamStory, Fallakte, FallaktenDamage, LessonStory, ModuleLabel } from '../../domain/book.ts';
+import type { ExamStory, Fallakte, FallaktenDamage, Handover, LessonStory, ModuleLabel } from '../../domain/book.ts';
 
 /**
  * Prüfprofil eines Akts für die Inhaltstests:
@@ -25,8 +25,8 @@ export interface ActCheck {
 export interface ActContent {
   module: Module;
   label: ModuleLabel;
-  /** Bilderbuch: Prolog (nur Akt 1), Szenen je Auftrag, Einsatz-Story */
-  book: { prolog?: Line[]; lessons: Record<string, LessonStory>; exam: ExamStory };
+  /** Bilderbuch: Prolog und Übergaben anderer Tastaturen (nur Akt 1), Szenen je Auftrag, Einsatz-Story */
+  book: { prolog?: Line[]; handover?: Handover; lessons: Record<string, LessonStory>; exam: ExamStory };
   /** Haupt-Szenen im Chat (Briefing, Stufen, Abschlüsse, Szene nach dem Einsatz) */
   chat: StoryScene[];
   side: StoryScene[];

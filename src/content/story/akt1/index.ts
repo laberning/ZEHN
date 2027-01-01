@@ -4,7 +4,7 @@
 import type { Module } from '../../../domain/course.ts';
 import { WORDS_GRUNDREIHE } from '../../words.de.ts';
 import type { ActContent } from '../types.ts';
-import { EXAM, LABEL, LESSON_STORY, PROLOG } from './book.ts';
+import { EXAM, HANDOVER, LABEL, LESSON_STORY, PROLOG } from './book.ts';
 import { CASES, CASE_SCENES } from './cases.ts';
 import { CHAT_SCENES } from './chat.ts';
 import { FALLAKTE } from './fallakte.ts';
@@ -32,7 +32,7 @@ const MODULE: Module = {
 export const AKT1: ActContent = {
   module: MODULE,
   label: LABEL,
-  book: { prolog: PROLOG, lessons: LESSON_STORY, exam: EXAM },
+  book: { prolog: PROLOG, handover: HANDOVER, lessons: LESSON_STORY, exam: EXAM },
   chat: CHAT_SCENES,
   side: SIDE_SCENES,
   cases: CASES,

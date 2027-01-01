@@ -1,13 +1,17 @@
 // Die eine Stelle, an der Tastendrücke zum Tippen ausgewertet werden (Übungen, Einsatz, Spielhalle).
 
 import { useEffect, useState } from 'react';
+import { shiftHandOf } from '../../domain/keyboard.ts';
 import { useGameStore } from '../app/game.ts';
 import { useLatest } from './useLatest.ts';
 
 /** Entwickler-Abkürzung (nur `npm run dev`): diese Taste tippt den Rest der Runde fehlerfrei */
 export const SKIP_KEY = 'F9';
 /** Abstand der fehlerfreien Anschläge der Abkürzung: zügig, aber im Rahmen jedes Tempo-Riegels */
-export const SKIP_GAP_MS = 150;
+const SKIP_GAP_MS = 150;
+
+/** `KeyboardEvent.location` einer Taste des Ziffernblocks (`DOM_KEY_LOCATION_NUMPAD`) */
+const NUMPAD_LOCATION = 3;
 
 /** Buchstabe, der mit Feststelltaste anders aussieht (a → A) */
 const changesWithCaps = (ch: string) => ch.toLowerCase() !== ch.toUpperCase();
@@ -20,8 +24,10 @@ export interface CharOptions {
 /**
  * Ruft `onChar(zeichen, jetzt, { shift })` für jedes getippte Zeichen auf.
  * Ignoriert: Wiederholungen beim Gedrückthalten, Sondertasten, Tottasten, Browser-Kürzel (Strg/Cmd) und den Ziffernblock
- * (`Numpad…`): gelernt wird der Griff zur Zahlenreihe über den Buchstaben, nicht die Ziffer irgendwoher. Eine verworfene Ziffer
- * meldet der Rückgabewert `numpad` (bis zum nächsten gültigen Anschlag), damit der Bildschirm es erklären kann.
+ * (`Numpad…` oder `location` 3): gelernt wird der Griff zur Zahlenreihe über den Buchstaben, nicht die Ziffer irgendwoher. Eine verworfene Ziffer
+ * meldet der Rückgabewert `numpad` (bis zum nächsten gültigen Anschlag), damit der Bildschirm es erklären kann. Jedes verworfene Zeichen des
+ * Ziffernblocks geht an `onDiscarded(zeichen)`: Es zählt nicht, kann aber eine eingerastete Ebene verraten (auf der Zahlen-Ebene der Keynik-Tastatur
+ * sendet der Platz des h die `/` des Ziffernblocks).
  * `shift` ist die gehaltene Umschalt-Hand (aus keydown/keyup von `ShiftLeft`/`ShiftRight`, beim Verlassen des Fensters zurückgesetzt);
  * unbekannt (Bildschirmtastatur, beide gedrückt, keine Codes) heißt `undefined`. Nur die Übungsrunde wertet es aus.
  * AltGr (unter Windows Strg+Alt) wird durchgelassen.
@@ -30,9 +36,15 @@ export interface CharOptions {
  * `rest`: der noch zu tippende Text. Nur im Dev-Modus tippt `SKIP_KEY` ihn fehlerfrei zu Ende –
  * zum Überspringen von Übungen beim Entwickeln; im fertigen Spiel gibt es die Abkürzung nicht.
  */
-export function useTypingInput(active: boolean, onChar: (ch: string, now: number, o?: CharOptions) => void, rest?: string): { capsLock: boolean; numpad: boolean } {
+export function useTypingInput(
+  active: boolean,
+  onChar: (ch: string, now: number, o?: CharOptions) => void,
+  rest?: string,
+  onDiscarded?: (ch: string) => void,
+): { capsLock: boolean; numpad: boolean } {
   const store = useGameStore();
   const handler = useLatest(onChar);
+  const discarded = useLatest(onDiscarded);
   const restRef = useLatest(rest);
   const [capsLock, setCapsLock] = useState(false);
   const [numpad, setNumpad] = useState(false);
@@ -43,8 +55,8 @@ export function useTypingInput(active: boolean, onChar: (ch: string, now: number
     const held = { left: false, right: false };
     const hand = (): CharOptions => ({ shift: held.left === held.right ? undefined : held.left ? 'left' : 'right' });
     const track = (down: boolean) => (e: KeyboardEvent) => {
-      if (e.code === 'ShiftLeft') held.left = down;
-      else if (e.code === 'ShiftRight') held.right = down;
+      const side = shiftHandOf(e.code);
+      if (side) held[side] = down;
     };
     const onDown = track(true);
     const onUp = track(false);
@@ -64,8 +76,9 @@ export function useTypingInput(active: boolean, onChar: (ch: string, now: number
       if ((e.ctrlKey && !e.altKey) || e.metaKey) return;
       if (e.key === ' ' || e.key === "'" || e.key === '/') e.preventDefault(); // kein Scrollen / keine Schnellsuche
       if (e.repeat || e.key.length !== 1) return;
-      if (e.code?.startsWith('Numpad')) {
+      if (e.code?.startsWith('Numpad') || e.location === NUMPAD_LOCATION) {
         if (/^\d$/.test(e.key)) setNumpad(true); // andere Ziffernblock-Tasten zählen auch nicht, lassen den Hinweis aber stehen
+        discarded.current?.(e.key);
         return;
       }
       setNumpad(false);
@@ -81,6 +94,6 @@ export function useTypingInput(active: boolean, onChar: (ch: string, now: number
       window.removeEventListener('keyup', onUp);
       window.removeEventListener('blur', reset);
     };
-  }, [active, store, handler, restRef]);
+  }, [active, store, handler, restRef, discarded]);
   return { capsLock: active && capsLock, numpad: active && numpad };
 }

@@ -5,11 +5,12 @@ import { COURSE } from '../content/course.ts';
 import { TEST_MASTERY as M, strokes } from '../test/factories.ts';
 import { allWords, keysUpTo } from './course.ts';
 import { SHIFT_LEFT, SHIFT_RIGHT, UMLAUTE_GROSS, charsOf, isShiftKey, learnKey, learnKeys, STANDARD } from './keyboard.ts';
-import { describeKey, keyName } from './format.ts';
+import { describeKey, keyName, keyRuleText, keyWithFinger, roundAdvice, unitHow } from './format.ts';
 import { applyKeystrokes, updateKeyStat, type KeyStats } from './keyStats.ts';
 import { blockingLatch, isMastered, masteryScore, sealOf, sealScore, weakness } from './mastery.ts';
 import { createRng, nextRandom, pickWeighted, rngStream } from './rng.ts';
 import { charWeights, generateText, lengthForDuration, usableWords } from './textGenerator.ts';
+import { KEYNIK_KEYBOARD } from '../test/keyboard.ts';
 
 describe('Tastatur (QWERTZ)', () => {
   it('ordnet Finger und Shift-Seite richtig zu', () => {
@@ -241,5 +242,34 @@ describe('Textgenerator', () => {
     expect(lengthForDuration(1000, 90, limits)).toBe(400);
     expect(lengthForDuration(null, 60, limits)).toBe(40);
     expect(lengthForDuration(null, 10, limits)).toBe(40);
+  });
+});
+
+describe('Finger-Sätze der Corne (Haltetaste)', () => {
+  it('der Griff nennt den Finger der Taste und den, der die Ebene hält; Daumen mit Seite', () => {
+    expect(describeKey(KEYNIK_KEYBOARD, '4')).toBe('4 – rechter Zeigefinger, linker Daumen hält Zahlen');
+    expect(describeKey(KEYNIK_KEYBOARD, '{')).toBe('{ – linker Mittelfinger, linker Daumen hält Symbole');
+    expect(describeKey(KEYNIK_KEYBOARD, '0')).toBe('0 – rechter Daumen, linker Daumen hält Zahlen');
+    expect(describeKey(KEYNIK_KEYBOARD, ' ')).toBe('Leertaste – linker Daumen');
+    expect(describeKey(KEYNIK_KEYBOARD, '!')).toBe('Ausrufezeichen – rechter Daumen + linke Shift-Taste');
+    expect(describeKey(KEYNIK_KEYBOARD, 'k')).toBe('K – rechter Mittelfinger');
+  });
+
+  it('der Rückweg: nach einem Griff auf eine Ebene „dann zurück auf J“', () => {
+    expect(unitHow(KEYNIK_KEYBOARD, '4')).toBe('rechter Zeigefinger, linker Daumen hält Zahlen, dann zurück auf J');
+    expect(unitHow(KEYNIK_KEYBOARD, '0')).toBe('rechter Daumen, linker Daumen hält Zahlen, dann zurück auf Enter');
+    expect(unitHow(KEYNIK_KEYBOARD, 'k')).toBe('rechter Mittelfinger, bleib auf der Grundreihe');
+  });
+
+  it('Rundenhinweise und Ratgeber-Sätze nennen die Haltetaste', () => {
+    expect(roundAdvice(KEYNIK_KEYBOARD, { kind: 'key', unit: '4', misses: 3 })).toBe('Die 4 ging dreimal daneben: rechter Zeigefinger, linker Daumen hält Zahlen, dann zurück auf J.');
+    expect(keyWithFinger(KEYNIK_KEYBOARD, '@')).toBe('At-Zeichen (linker kleiner Finger, linker Daumen hält Symbole)');
+    expect(keyRuleText(KEYNIK_KEYBOARD, ['7', '8'])).toBe('7 – rechter Zeigefinger, linker Daumen hält Zahlen · 8 – rechter Mittelfinger, linker Daumen hält Zahlen');
+  });
+
+  it('die normale Tastatur sagt weiter dasselbe', () => {
+    expect(describeKey(STANDARD, '4')).toBe('4 – linker Zeigefinger');
+    expect(describeKey(STANDARD, '@')).toBe('@ – linker kleiner Finger + Alt Gr');
+    expect(unitHow(STANDARD, ' ')).toBe('Daumen, locker über der Leertaste bleiben');
   });
 });

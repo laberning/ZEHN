@@ -39,9 +39,13 @@ export function missKind(layout: KeyboardLayout, stroke: Pick<HowStroke, 'expect
   const { expected, typed } = stroke;
   if (stroke.correct || typed === undefined || typed === expected) return null;
   if (next !== undefined && typed === next) return 'ahead';
-  const want = layout.keystrokeFor(expected)?.key;
-  const got = layout.keystrokeFor(typed)?.key;
-  if (!want || !got) return null;
+  const wantStroke = layout.keystrokeFor(expected);
+  const gotStroke = layout.keystrokeFor(typed);
+  if (!wantStroke || !gotStroke) return null;
+  const want = wantStroke.key;
+  const got = gotStroke.key;
+  // Eine vergessene oder falsche Haltetaste ist kein Rutscher in eine Nachbarreihe oder zur anderen Hand
+  if (wantStroke.layer?.code !== gotStroke.layer?.code) return null;
   if (got.finger === want.finger && Math.abs(got.row - want.row) === 1) return got.row < want.row ? 'up' : 'down';
   if (got.finger === mirrorFinger(want.finger) && got.row === want.row) return 'hand';
   return null;

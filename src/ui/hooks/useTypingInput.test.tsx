@@ -9,11 +9,11 @@ import { clockEnv, soundRecorder } from '../../test/factories.ts';
 import { GameProvider } from '../app/GameProvider.tsx';
 import { useTypingInput } from './useTypingInput.ts';
 
-function setup() {
+function setup(onDiscarded?: (ch: string) => void) {
   const store = createGameStore({ repo: memoryRepository([]), sound: soundRecorder(), env: clockEnv() });
   const wrapper = ({ children }: { children: ReactNode }) => <GameProvider store={store}>{children}</GameProvider>;
   const onChar = vi.fn();
-  renderHook(() => useTypingInput(true, onChar), { wrapper });
+  renderHook(() => useTypingInput(true, onChar, undefined, onDiscarded), { wrapper });
   return onChar;
 }
 
@@ -26,6 +26,22 @@ describe('useTypingInput', () => {
     fireEvent.keyDown(window, { key: '4', code: 'Numpad4' });
     fireEvent.keyDown(window, { key: ',', code: 'NumpadDecimal' });
     expect(onChar).toHaveBeenCalledTimes(1);
+  });
+
+  it('verworfene Ziffernblock-Anschläge gehen an onDiscarded (die / der Zahlen-Ebene der Corne kommt als NumpadDivide), nie an onChar', () => {
+    const onDiscarded = vi.fn();
+    const onChar = setup(onDiscarded);
+    fireEvent.keyDown(window, { key: '/', code: 'NumpadDivide', location: 3 });
+    fireEvent.keyDown(window, { key: '/', code: 'NumpadDivide', shiftKey: true }); // Umschalt ändert auf der Ziffernseite nichts
+    fireEvent.keyDown(window, { key: '/', location: 3 }); // ohne Platz, nur mit der Lage auf dem Ziffernblock
+    fireEvent.keyDown(window, { key: '4', code: 'Numpad4' });
+    expect(onDiscarded.mock.calls.map((c) => c[0])).toEqual(['/', '/', '/', '4']);
+    expect(onChar).not.toHaveBeenCalled();
+    // die / und die Ziffern der Zahlenreihe zählen wie immer
+    fireEvent.keyDown(window, { key: '/', code: 'Digit7', shiftKey: true });
+    fireEvent.keyDown(window, { key: '4', code: 'Digit4' });
+    expect(onChar.mock.calls.map((c) => c[0])).toEqual(['/', '4']);
+    expect(onDiscarded).toHaveBeenCalledTimes(4);
   });
 
   it('Buchstaben zählen weiter', () => {

@@ -2,7 +2,8 @@
 // (BookContent, Teil von StoryContent, siehe domain/storyContent.ts). Die Texte stehen in content/story/, verdrahtet in app/rules.ts.
 // StoryRef liegt hier (nicht in story.ts), damit story.ts -> storyContent.ts -> book.ts keinen Kreis bildet.
 
-import type { Line } from './dialog.ts';
+import type { Line, OtherKeyboardId } from './dialog.ts';
+import type { KeyboardId } from './keyboard.ts';
 import type { Profile } from './profile.ts';
 import { isLogged } from './scenes.ts';
 import type { PictureId, PortraitPictureId } from './storyObject.ts';
@@ -13,11 +14,18 @@ import type { PictureId, PortraitPictureId } from './storyObject.ts';
  */
 export type StoryRef =
   | { kind: 'prolog' }
+  | { kind: 'handover' }
   | { kind: 'briefing'; lessonId: string }
   | { kind: 'mastered'; lessonId: string }
   | { kind: 'examIntro'; moduleId: string }
   | { kind: 'examSuccess'; moduleId: string }
   | { kind: 'examBackdoor'; moduleId: string };
+
+/**
+ * Die Übergabe einer anderen Tastatur: ein eigenes Bilderbuch-Stück nach dem Prolog, nur für neue Agenten dieser Tastatur. Verlangt einen Eintrag
+ * für jede eingebaute Tastatur außer der normalen; `'same'` heißt, es gibt keine Übergabe (die normale Tastatur hat keine).
+ */
+export type Handover = Readonly<Record<OtherKeyboardId, readonly Line[] | 'same'>>;
 
 /** Bilderbuch-Szenen eines Auftrags (nur große Momente; alles andere erzählt der Chat) */
 export interface LessonStory {
@@ -95,7 +103,7 @@ export interface Fallakte {
 /** Der Teil des Story-Bündels, den die Nachschlagefunktionen brauchen */
 export interface BookContent {
   /** Bilderbuch: Prolog, Szenen je Auftrag, Einsatz-Story je Modul */
-  book: { prolog: readonly Line[]; lessons: Readonly<Record<string, LessonStory>>; exams: Readonly<Record<string, ExamStory>> };
+  book: { prolog: readonly Line[]; handover?: Handover; lessons: Readonly<Record<string, LessonStory>>; exams: Readonly<Record<string, ExamStory>> };
   /** Beschriftung je Modul */
   labels: Readonly<Record<string, ModuleLabel>>;
   /** Fallakte je Modul */
@@ -135,11 +143,20 @@ export function moduleLabel(story: Pick<BookContent, 'labels'>, moduleId: string
   return story.labels[moduleId];
 }
 
-/** Bilderbuch-Zeilen zu einem Verweis (leer, wenn es dazu nichts gibt; nur die Einsatz-Story wirft wie `examStory`) */
-export function storyLines(story: Pick<BookContent, 'book'>, ref: StoryRef): readonly Line[] {
+/** Die Übergabe für die Tastatur (leer: es gibt keine) */
+export function handoverLines(story: Pick<BookContent, 'book'>, keyboard: KeyboardId): readonly Line[] {
+  if (keyboard === 'standard') return [];
+  const h = story.book.handover?.[keyboard];
+  return h === undefined || h === 'same' ? [] : h;
+}
+
+/** Bilderbuch-Zeilen zu einem Verweis (leer, wenn es dazu nichts gibt; nur die Einsatz-Story wirft wie `examStory`); die Übergabe hängt von der Tastatur ab, die Fassungen der Zeilen wählt `availableLines` */
+export function storyLines(story: Pick<BookContent, 'book'>, ref: StoryRef, keyboard: KeyboardId): readonly Line[] {
   switch (ref.kind) {
     case 'prolog':
       return story.book.prolog;
+    case 'handover':
+      return handoverLines(story, keyboard);
     case 'briefing':
       return story.book.lessons[ref.lessonId]?.briefing ?? [];
     case 'mastered':

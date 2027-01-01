@@ -3,28 +3,17 @@
 .keyboard {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 12px;
   background: #0b1020;
   border: 1px solid var(--line);
   border-radius: 14px;
   user-select: none;
-  max-width: 860px;
-  margin: 0 auto;
-  width: 100%;
-  /* Tasten richten sich nach der Breite: schmale Tastaturen werden flacher statt gequetscht.
-     Eine Reihe ist 15 Tasten breit; 70px = Abstände zwischen den Tasten */
-  container-type: inline-size;
-  --kb-unit: calc((100cqi - 70px) / 15);
 }
 .kb-row {
   display: flex;
-  gap: 5px;
 }
 .kb-key {
   --finger: var(--f-thumb);
   position: relative;
-  height: min(46px, var(--kb-unit));
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -32,7 +21,6 @@
   justify-content: center;
   border-radius: 7px;
   font-family: var(--mono);
-  font-size: min(0.95rem, calc(var(--kb-unit) * 0.45));
   line-height: 1.05;
   background: color-mix(in srgb, var(--finger) 18%, #141b30);
   border: 1px solid color-mix(in srgb, var(--finger) 55%, transparent);
@@ -42,19 +30,11 @@
     transform 0.06s,
     background 0.1s;
 }
-.keyboard.small .kb-key {
-  height: min(36px, var(--kb-unit));
-  font-size: min(0.8rem, calc(var(--kb-unit) * 0.45));
-}
 .kb-shift {
-  font-size: 0.65rem;
   opacity: 0.7;
 }
 .kb-altgr {
   position: absolute;
-  right: 4px;
-  bottom: 1px;
-  font-size: 0.6rem;
   line-height: 1;
   opacity: 0.7;
 }
@@ -62,7 +42,6 @@
   background: #11172a;
   border-color: #222c4a;
   color: #56648a;
-  font-size: 0.7rem;
 }
 .kb-key.off {
   background: #10152a;
@@ -92,8 +71,6 @@
 .kb-key.bump::after {
   content: '';
   position: absolute;
-  bottom: 6px;
-  width: 10px;
   height: 2px;
   border-radius: 2px;
   background: currentColor;
@@ -141,40 +118,191 @@
   animation: fade 0.5s ease-out forwards;
 }
 
-/* Wenig Höhe (kleine Laptops, Tablets quer): Tasten und Schrift folgen der Fensterhöhe, Abstände enger.
-   Ab 760 px Höhe bleibt alles wie am großen Monitor. */
-@media (max-height: 759px) {
-  .kb-key {
-    height: min(46px, var(--kb-unit), 5.5vh);
-    font-size: min(0.95rem, calc(var(--kb-unit) * 0.45), 2.2vh);
-  }
-  .keyboard.small .kb-key {
-    height: min(36px, var(--kb-unit), 5.5vh);
-    font-size: min(0.8rem, calc(var(--kb-unit) * 0.45), 2.2vh);
-  }
-  .keyboard {
-    gap: 3px;
-    padding: 8px;
-  }
-  .kb-row {
-    gap: 3px;
-  }
-  .desk-keyboard {
-    margin-top: 4px;
-  }
-  .desk-keyboard .keyboard {
-    border-bottom-width: 5px;
-    box-shadow: 0 8px 14px rgba(0, 0, 0, 0.5);
+/* Freie Form (Keynik-Tastatur): Die Tasten stehen an ihren Plätzen im Bild, in Prozent von Breite und Höhe (`.kb-free`, Seitenverhältnis aus der Form). */
+.kb-free {
+  position: relative;
+  margin: 0 auto;
+}
+.kb-free .kb-key {
+  position: absolute;
+}
+/* Eine Ebenentaste, deren Ebene gilt, leuchtet (ADR-0010). */
+.kb-key.live-on {
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 45%, transparent);
+  color: #fff;
+}
+/* Eingerastete Ebene: Die Ebenentaste trägt zusätzlich zum Leuchten ein kleines Schloss über dem Namen. Es steht im Fluss der Taste (Spalte, mittig),
+   nicht darüber: So verdeckt es die Beschriftung nie. An der kleinsten Taste (26 px) bleiben für zwei Zeilen Namen (7 px) und das Schloss
+   (5 px breit, 6 px hoch) 22 px Innenhöhe, es passt; wächst die Taste, wachsen Schloss und Namen mit der Einheit. */
+.kb-lock {
+  flex: none;
+  display: block;
+  width: max(5px, calc(var(--kb-unit, 46px) * 0.18));
+  height: auto;
+  margin-bottom: 1px;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* Die Taste, die ihre Ebene einrastet, trägt dasselbe Wort wie die Haltetaste („Zahlen“) und dazu dasselbe Schloss mit offenem Bügel, schwächer: Es sagt
+   „rastet ein“, ohne den Namen um ein Wort zu verlängern (das längste Wort steuert die Schrift aller Namen). */
+.kb-lock.weak {
+  opacity: 0.6;
+}
+
+/* ==== Platz und Einheit ====
+   Eine Rechnung für die Größe des Bildes, auf allen Bildschirmen (Tippphase, Spielhalle, Akte, Bilderbuch, Chat). Der Bildschirm stellt einen Platzhalter (`.kb-slot`) in seine Spalte und sagt nur, wie viel Platz er gibt;
+   das Bild rechnet daraus seine Einheit `--kb-unit`, die Höhe einer Taste:
+
+     Einheit = min(Höchstgröße, Breite des Platzes / Breite des Bildes in Einheiten, Höhe des Platzes / Höhe des Bildes in Einheiten)
+
+   Breite und Höhe des Bildes in Einheiten (`--kb-w`, `--kb-h`) folgen aus den Daten der Tastatur, die `Keyboard.tsx` als `--kb-cols` und `--kb-rows`
+   hineingibt (Tastengrößen breit und hoch: breiteste Reihe und Zahl der Reihen, bei einer freien Form die Maße der Form), und aus Abstand, Innenabstand
+   und Rand. Auch die sind Vielfache der Einheit. Die freie Form bleibt bei jeder Größe dasselbe Bild, nur kleiner (`.kb-free` ist so breit wie ihre
+   Spalten); die normale Form bleibt so breit wie der Platz, ihre Tasten werden flacher, wenn die Höhe knapp ist.
+   Der Platzhalter ist so breit wie der Bildschirm ihm Platz lässt (höchstens 860 px; die Spalte ist dafür ein Container der Breite) und so hoch,
+   wie das Bild bei dieser Breite und der Höchstgröße wird (`height`). Wird die Spalte knapp, gibt der Platzhalter nach (Flex), aber nie unter die
+   Mindestgröße (`min-height`). Reicht der Platz dann nicht, rollt die Seite. Der Platzhalter ist ein Größen-Container: Seine Breite und Höhe sind
+   `cqi` und `cqh`. */
+.kb-slot {
+  --kb-max: 46px; /* Höchstgröße: Höhe einer Taste */
+  --kb-min: 26px; /* Mindestgröße: Die Zeichen auf den Tasten bleiben mindestens 11 px groß (siehe `.kb-key` unten) */
+  --kb-gap: 0.1088; /* Abstand zwischen Tasten, in Einheiten (5 px bei 46 px) */
+  --kb-pad: 0.2609; /* Innenabstand des Rahmens (12 px bei 46 px) */
+  --kb-edge: 0.0219; /* Rand oben und seitlich (1 px bei 46 px; die Spur mehr, weil der Browser Ränder auf ganze Pixel abrundet) */
+  --kb-sole: 0.0219; /* Rand unten: der Tisch verstärkt ihn */
+  --kb-w: calc(var(--kb-cols) + (var(--kb-cols) - 1) * var(--kb-gap) + 2 * var(--kb-pad) + 2 * var(--kb-edge));
+  --kb-h: calc(var(--kb-rows) + (var(--kb-rows) - 1) * var(--kb-gap) + 2 * var(--kb-pad) + var(--kb-edge) + var(--kb-sole));
+  --kb-slot-w: min(100cqi, 860px); /* so breit wie die Spalte des Bildschirms, die dafür ein Container der Breite sein muss (`container-type: inline-size`) */
+  --kb-slot-h: calc(var(--kb-slot-w) / var(--kb-w) * var(--kb-h)); /* so hoch, wie das Bild bei dieser Breite wird */
+  container-type: size;
+  position: relative; /* Bezug der freien Ecke (`.kb-corner`) */
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  /* Höchstgröße; das halbe Pixel fängt die Rundung der Layout-Einheiten ab (bei der Höchstgröße rechnet die Höhe nie 45,99 px) */
+  height: min(calc(var(--kb-max) * var(--kb-h) + 0.5px), var(--kb-slot-h));
+  /* Mindestgröße, nie über der Höhe bei dieser Breite (schmale Fenster: das Bild folgt der Breite, ohne Leerraum darunter) */
+  min-height: min(calc(var(--kb-min) * var(--kb-h)), var(--kb-slot-h));
+  /* gibt nach, wenn die Spalte knapp wird; der Monitor schrumpft nicht unter seinen Boden (Reihenfolge des Nachgebens: `typing.css`, „Tippphase“) */
+  flex: 0 1 auto;
+}
+.kb-slot.small {
+  --kb-max: 36px;
+}
+.kb-slot.free {
+  --kb-gap: 0; /* die Plätze der freien Form enthalten ihre Abstände schon */
+  /* Lesbare Namen: Die Namen auf den Tasten („Symbole“, „halten“, „Esc“, „Programm“) sind mindestens `--kb-name-font` groß und bleiben
+     in der Taste, solange das Bild mindestens `--kb-name-unit` groß ist: Das längste Wort ohne Trennstelle hat `--kb-names` Zeichen (aus den Daten,
+     `Keyboard.tsx`); ein Zeichen der Schrift ist 0,56 Schrifthöhen breit (Monospace mit enger Laufweite, siehe oben); dazu zwei Ränder von 1 px,
+     1 px Innenabstand je Seite und 1 px Spielraum für die Rundung der Schrift (bei acht Zeichen 36,4 px). Eine Taste ist so breit wie hoch (eine Einheit). Muss das Bild kleiner
+     werden, werden die Namen mit ihm kleiner (`--kb-name-floor` unten), bis zur Mindestgröße des Bildes (`--kb-min`); erst dann rollt die Seite. */
+  --kb-name-font: 7px;
+  /* nur Messgröße für den Layout-Test (`e2e/layout.spec.ts`), keine Regel liest sie */
+  --kb-name-unit: calc(var(--kb-names) * 0.56 * var(--kb-name-font) + 5px);
+}
+.keyboard,
+.kb-corner {
+  --kb-unit: min(var(--kb-max), calc(100cqi / var(--kb-w)), calc(100cqh / var(--kb-h)));
+}
+.keyboard {
+  width: 100%;
+  gap: calc(var(--kb-unit) * var(--kb-gap));
+  padding: calc(var(--kb-unit) * var(--kb-pad));
+  border-width: calc(var(--kb-unit) * var(--kb-edge)) calc(var(--kb-unit) * var(--kb-edge)) calc(var(--kb-unit) * var(--kb-sole));
+  border-radius: calc(var(--kb-unit) * 0.3);
+}
+.keyboard .kb-row {
+  gap: calc(var(--kb-unit) * var(--kb-gap));
+}
+/* Schrift und Maße der Tasten hängen nur an der Einheit; die Zeichen sind mindestens 11 px groß */
+.keyboard .kb-key {
+  height: var(--kb-unit);
+  font-size: max(11px, calc(var(--kb-unit) * 0.3304));
+  border-radius: calc(var(--kb-unit) * 0.152);
+}
+/* Die kleinen Zeichen (Umschalt- und Alt-Gr-Ebene, Tab, Strg …) behalten eine Untergrenze, sonst wären sie an der Mindestgröße 5 bis 6 px klein; zwei
+   Zeilen (9 px und 11 px) passen auch dann in die Taste */
+.keyboard .kb-shift {
+  font-size: max(9px, calc(var(--kb-unit) * 0.226));
+}
+.keyboard .kb-altgr {
+  right: calc(var(--kb-unit) * 0.087);
+  bottom: calc(var(--kb-unit) * 0.022);
+  font-size: max(8px, calc(var(--kb-unit) * 0.209));
+}
+.keyboard:not(.free) .kb-key.deco {
+  font-size: max(9px, calc(var(--kb-unit) * 0.2435));
+}
+.keyboard .kb-key.bump::after {
+  bottom: calc(var(--kb-unit) * 0.13);
+  width: calc(var(--kb-unit) * 0.217);
+}
+.keyboard .kb-check {
+  right: calc(var(--kb-unit) * 0.065);
+  font-size: max(8px, calc(var(--kb-unit) * 0.2435));
+}
+.keyboard .kb-free {
+  width: calc(var(--kb-unit) * var(--kb-cols));
+}
+/* Namen der freien Form im Platzhalter: ab `--kb-name-unit` nie unter der Mindestschrift; ist das Bild kleiner (wenig Platz, Handy hochkant), schrumpft
+   die Untergrenze so weit, dass das längste Wort noch in die Taste passt (Reihenfolge: Bild bis `--kb-name-unit` mit 7 px, dann kleinere Namen, dann rollt die Seite). */
+.keyboard.free {
+  --kb-name-floor: min(var(--kb-name-font), calc((var(--kb-unit) - 5px) / (0.56 * var(--kb-names))));
+}
+/* Namen ohne Zeichen auf der freien Form (Tab, Strg, Programm, Desktop←, die Ebenentasten): klein, sie brechen um (am Bindestrich, sonst überall).
+   Das längste Wort ohne Trennstelle, „Programm“ (8 Zeichen Monospace, mit enger Laufweite 0,56 em je Zeichen), ist bei 0,18 Tastenbreiten Schrift 0,81
+   Tastenbreiten lang und passt ungeteilt hinein. */
+.keyboard.free .kb-key.kb-name {
+  font-size: max(var(--kb-name-floor), min(0.7rem, calc(var(--kb-unit) * 0.18)));
+  letter-spacing: -0.04em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 0 1px;
+}
+.keyboard.free .kb-hold {
+  font-size: max(var(--kb-name-floor), min(0.6rem, calc(var(--kb-unit) * 0.2)));
+  letter-spacing: -0.04em;
+  line-height: 1;
+  opacity: 0.85;
+}
+/* Handy: Die Seite wächst ohnehin mit dem Inhalt, der Platzhalter folgt der Breite (kein Mindestmaß, sonst bliebe unter dem Bild Leerraum) */
+@media (max-width: 599px) {
+  .kb-slot {
+    min-height: 0;
   }
 }
 
-/* Quer und niedrig mit Seitenleiste (Anordnung in typing.css): Die Tastatur wird schmaler als das Fenster, die gewonnene Höhe
-   geht an die Tasten (höher als sonst, nach Fensterhöhe), Beschriftung mindestens 11 px. Nur dort – Spielhalle und Funk bleiben. */
-@media (max-height: 759px) and (min-aspect-ratio: 5/4) and (min-width: 700px) {
-  .with-side .kb-key {
-    height: min(46px, var(--kb-unit), 7vh);
-    height: min(46px, var(--kb-unit), 7dvh);
-    font-size: max(11px, min(0.95rem, calc(var(--kb-unit) * 0.45), 3.1vh));
-    font-size: max(11px, min(0.95rem, calc(var(--kb-unit) * 0.45), 3.1dvh));
-  }
+/* Freie Ecke rechts unten im Bild der Keynik-Tastatur, neben den Daumentasten: „Tastatur verbinden“, „Ebenen live“, Hinweis. Lage und Größe kommen aus
+   den Daten (`cornerOf`), in Tastengrößen ab der Ecke der Form; die Einheit ist die des Bildes, die Ecke wächst und schrumpft also mit ihm. Das Bild
+   steht oben in der Mitte des Platzhalters, von dort aus rechnet die Lage. */
+.kb-corner {
+  position: absolute;
+  left: calc(50% + var(--kb-unit) * (var(--kb-corner-x) - var(--kb-cols) / 2 + 0.2));
+  top: calc(var(--kb-unit) * (var(--kb-edge) + var(--kb-pad) + var(--kb-corner-y) + 0.2));
+  width: calc(var(--kb-unit) * (var(--kb-corner-w) - 0.2));
+  height: calc(var(--kb-unit) * (var(--kb-corner-h) - 0.2));
+}
+.keyboard-link {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: calc(var(--kb-unit) * 0.08);
+  text-align: center;
+  line-height: 1.15;
+  font-size: max(9px, calc(var(--kb-unit) * 0.28));
+  color: #9fb0d4;
+}
+.keyboard-link .kb-live {
+  color: var(--green);
+}
+.keyboard-link button {
+  min-height: calc(var(--kb-unit) * 0.5);
+  padding: 0 4px;
+  justify-content: center;
+  border-radius: calc(var(--kb-unit) * 0.152);
+  font: inherit;
 }

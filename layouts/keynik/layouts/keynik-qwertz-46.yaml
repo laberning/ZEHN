@@ -1,0 +1,136 @@
+# keynik-qwertz-46: the key assignment of the Corne with 46 keys.
+# Fields and rules: docs/source.md. What characters and key names send is in the family, the texts for readers are in
+# keynik-qwertz-46.texts.de.yaml.
+
+# ---------- Who it is ----------
+name: keynik-qwertz-46
+revision: 7
+about:
+  description:
+    de: >-
+      Deutsches Layout für die Corne mit 46 Tasten, leicht zu lernen: Die Buchstaben stehen wie bei QWERTZ, Symbole, Zahlen,
+      Pfeile und Medien liegen auf Ebenen, die die Daumen halten. Vorerst für Windows und Linux.
+    en: >-
+      German layout for the Corne with 46 keys, easy to learn: the letters lie as in QWERTZ; symbols, numbers,
+      arrows and media are on layers held by the thumbs. For Windows and Linux for now.
+  status: draft
+  language: de
+
+# ---------- What it builds on ----------
+family: keynik-qwertz
+keyboard: corne46
+system: windows-linux
+
+# ---------- The layers ----------
+# In the order they are taught. keys: one line per row, left hand (outside to inside) || right hand (inside to outside).
+layers:
+  letters:
+    title: Buchstaben
+    number: 0
+    keys: |
+      Tab    q  w  e  r  t  Esc   ||  Win    z  u  i  o  p  ü
+      Ctrl   a  s  d  f  g  Alt   ||  ß      h  j  k  l  ö  ä
+      Shift  y  x  c  v  b        ||         n  m  ,  .  -  RShift
+             numbers  symbols  Space ||  Enter  arrows  Bksp
+    light: {color: white, show: []}  # nothing lights up on the lowest layer
+
+  arrows:
+    title: Pfeile
+    number: 1
+    keys: |
+      ·      ·  ·  ·  ·     Bksp  ·  ||  ·    Tab←   PgUp  ↑         Del       Tab→   AltTab
+      ·      ·  ·  ·  Home  End   ·  ||  ·    Word←  ←     ↓         →         Word→  off
+      ·      ·  ·  ·  ·     ·        ||       Back   PgDn  DelWord←  DelWord→  Fwd    ·
+                         ·  ·  ·     ||  off  ·  Bksp
+    # Arrows and W A S D in the layer's colour, larger steps turquoise, deleting red. Tabs, history and program stay dark.
+    like_base: [Bksp]
+    light: {color: blue, show: [arrow, move, delete], highlight: [w, a, s, d]}
+
+  symbols:
+    title: Symbole
+    number: 3
+    keys: |
+      ^      @  $  {  }  °  ·  ||  ·  *  "  &  off  %  €
+      ·      #  <  (  )  >  ·  ||  ·  /  '  |  !  +  =
+      ·      ~  §  [  ]  ´     ||     \  `  ,  .  -  ·
+                      ·  ·  off ||  ·  ·  Bksp
+    like_base: [",", ".", "-", Bksp]  # grey on the printout like transparent keys
+    light: {color: green, show: [bracket, math, symbol, currency]}
+
+  numbers:  # finished. Still to check on the real keyboard: . on the place of N and , under the left index finger
+    title: Zahlen
+    number: 2
+    keys: |
+      ·      ·  ·  ·  ·  :  ·  ||  ·  *  7  8  9  %  €
+      ·      ·  ·  ·  ·  ,  ·  ||  ·  /  4  5  6  +  =
+      ·      ·  ·  ·  ·  ·     ||     .  1  2  3  -  ·
+                      ·  ·  ·  ||  ·  0  Bksp
+    send:
+      "/": NumpadDivide  # the / of the number pad: Ctrl + / works in IDEs too. Not with the symbols, as some terminals reinterpret the number pad in Vim
+    like_base: [Bksp]
+    light: {color: yellow, show: [num, math, symbol]}  # without currency: € does not light up here
+
+  media:
+    title: Medien
+    number: 4
+    when: [symbols, arrows]
+    keys: |
+      ·      Mute      Vol+  Play   Bri+  WinNext   ·   ||  ·  off  F7  F8  F9  F12  off
+      ·      Prev      Vol-  Next   Bri-  MicMute   ·   ||  off  off  F4  F5  F6  F11  off
+      ·      Desktop←  Ins   PrtSc  Menu  Desktop→      ||     off  F1  F2  F3  F10  ·
+                                    ·  ·  ·             ||  ·  ·  Bksp
+    like_base: [Bksp]
+    light: {color: purple, show: [nav, fkey]}
+
+# ---------- Keys pressed together ----------
+# keys: keys of the lowest layer. send: the result. name: the label on a printout. For example:
+#   - {keys: [j, k], send: Escape, name: Esc}
+# No pair at present: J + K as Esc came up in fast typing instead of the letters, and every j and k arrived only
+# after the waiting time.
+combos: []
+
+# ---------- Shift + key gives something else (key overrides) ----------
+# Per layer, and only without Ctrl, Alt and Windows, so that shortcuts like Ctrl + Shift + Backspace work.
+key_overrides:
+  # An override holds only for keys written on its layer, not for transparent ones.
+  letters:
+    # Only on this layer. So Bksp is written on the others instead of ·: Shift + Backspace stays a Backspace there,
+    # else deleting would turn into ! after marking with Shift + arrows.
+    replace: {Bksp: "!"}
+  arrows:
+    keep: [Tab←, Tab→]  # else Shift reverses Tab→, and both would go backwards
+  numbers:
+    # On the number side Shift changes nothing. The other characters there (* / % = :) contain Shift already.
+    # Vial holds at most 32 overrides; with these it is 31.
+    keep: "0123456789+-.,€"
+  symbols:
+    # A Shift still held does not change these, else + would become *. The other symbols contain Shift already or are macros.
+    keep: "+#<{}[]\\@€~|´"
+
+# ---------- Timing ----------
+settings:
+  double_tap_lock: true
+  combo_term: 50  # keys count as pressed together if they arrive within 50 ms (only for pairs, none at present)
+  tapping_term: 200  # from 200 ms on a key counts as held
+  permissive_hold: true  # or at once if another key is pressed and released meanwhile. No key has two meanings at present
+  chordal_hold: false  # true: a key with two meanings counts as held only with a key of the other hand (QMK CHORDAL_HOLD)
+  flow_tap_term: 0  # ms. Above 0: pressed shortly after a letter it is always tapped (QMK FLOW_TAP_TERM), 0 switches it off
+
+# ---------- Everyday hotkeys ----------
+# The list is layout/hotkeys/de.yaml; `keynik check` says which of it cannot be pressed.
+hotkeys:
+  left_hand: required  # the left-hand must-haves fail the check if they need the right hand
+
+# ---------- Light ----------
+# For our firmware (QMK with VIA); Vial cannot do this. The rules are a beginning and still being tuned.
+# A key is coloured by its category, not by its place; a layer's key lights only while the layer is held or locked.
+lights:
+  # percent of the keyboard's maximum brightness: 100 is as bright as it may
+  brightness: 100  # with fresh settings. VIA can change it, dim follows in proportion
+  dim: 25  # the brightness of "dim", at most brightness
+  transparent: "off"  # transparent keys on higher layers: "off" or "dim" (in the colour of the key below)
+  other: "off"  # keys whose category the layer does not list under show
+  anchors: dim
+  indicators:
+    layer_active: {color: layer}  # the key of a held or locked layer: "layer" = the layer's colour, else a name from colors
+    one_shot: {color: white}  # the key of a remembered Windows key (WinNext), as long as it is remembered

@@ -19,5 +19,5 @@
     "skipLibCheck": true
   },
   "include": ["src"],
-  "exclude": ["src/architecture.test.ts", "src/pipeline.test.ts"]
+  "exclude": ["src/architecture.test.ts", "src/pipeline.test.ts", "src/dev/emulatorInput.dist.test.ts", "src/keynikCopies.test.ts"]
 }

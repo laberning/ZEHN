@@ -183,10 +183,15 @@
 }
 .speaker-pic-gap {
   flex: none;
-  width: 34px;
+  width: var(--chat-face);
 }
 
 .chat-log {
+  /* Maße einer Nachricht: Gesicht (`SpeakerPic`, 34 px), Abstand zur Blase, Innenabstand und Rand der Blase */
+  --chat-face: 34px;
+  --chat-gap: 8px;
+  --chat-pad: 12px;
+  --chat-edge: 1px;
   container-type: inline-size;
   flex: 1;
   min-height: 0;
@@ -207,7 +212,7 @@
 }
 .chat-msg {
   display: flex;
-  gap: 8px;
+  gap: var(--chat-gap);
   align-items: flex-start;
   max-width: 82%;
 }
@@ -223,9 +228,9 @@
 }
 .chat-bubble {
   background: var(--panel2);
-  border: 1px solid var(--line);
+  border: var(--chat-edge) solid var(--line);
   border-radius: 4px 14px 14px 14px;
-  padding: 6px 12px;
+  padding: 6px var(--chat-pad);
   line-height: 1.4;
 }
 .chat-msg:not(.first) .chat-bubble {
@@ -367,17 +372,44 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-/* Die Blase ist so breit wie ihr Inhalt; die Tastatur bekommt deshalb eine feste Breite,
-   höchstens die Breite des Verlaufs ohne Gesicht und Blasenrand (80px) */
+/* Mini-Tastatur in einer Nachricht. Die Blase ist so breit wie ihr Inhalt; das Bild bekommt deshalb eine feste Breite: 480 px in der Blase
+   (100cqi ist die Breite des Verlaufs, `.chat-log`). Ist der Verlauf zu schmal, um 480 px neben dem Gesicht in der Blase zu fassen (Tablet hochkant,
+   Handy), bekommt die Nachricht eine Blase in der ganzen Breite des Verlaufs, die Text und Bild ganz umschließt; das Gesicht steht dann über der Blase,
+   statt daneben Platz zu nehmen. Die Blase greift dafür etwas in den Rand des Verlaufs und hat weniger Innenabstand, damit die Tasten über der
+   Mindestgröße bleiben (26 px, `keyboard.css`); am Handy folgt das Bild der Breite. */
 .chat-keys {
   margin-top: 6px;
-  width: min(480px, calc(100cqi - 80px));
+  width: 480px;
+  container-type: inline-size; /* der Platzhalter des Tastaturbilds rechnet mit dieser Breite (`keyboard.css`) */
 }
 .chat-msg:has(.chat-keys) {
   max-width: 100%;
 }
 .chat-msg:has(.chat-keys) .chat-bubble {
   min-width: 0;
+}
+@container (max-width: 559px) {
+  /* 559 px: unter 480 px Bild + Gesicht, Abstand, Innenabstände und Ränder der Blase (68 px) + 12 px Luft */
+  .chat-msg:has(.chat-keys) {
+    --chat-bleed: 11px; /* so weit greift die Blase in den Rand des Verlaufs (14 px) */
+    flex-wrap: wrap;
+    row-gap: 4px;
+    margin-inline: calc(-1 * var(--chat-bleed));
+    max-width: calc(100% + 2 * var(--chat-bleed));
+  }
+  .chat-msg:has(.chat-keys) .speaker-pic {
+    margin-left: var(--chat-bleed); /* das Gesicht bleibt in der Spalte der anderen Gesichter */
+  }
+  .chat-msg:has(.chat-keys) .speaker-pic-gap {
+    display: none;
+  }
+  .chat-msg:has(.chat-keys) .chat-bubble {
+    flex: 1 1 100%;
+    padding-inline: 7px;
+  }
+  .chat-keys {
+    width: 100%;
+  }
 }
 .chat-choices {
   display: flex;

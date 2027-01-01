@@ -3,7 +3,9 @@
 
 import type { Course } from '../domain/course.ts';
 import { lessonOrder } from '../domain/course.ts';
-import type { ChatId, Line } from '../domain/dialog.ts';
+import { linesForKeyboard, type ChatId, type Line } from '../domain/dialog.ts';
+import type { KeyboardId } from '../domain/keyboard.ts';
+import { ALL_KEYBOARD_LAYOUTS } from '../domain/keyboards.ts';
 import type { StoryScene } from '../domain/scenes.ts';
 import { COURSE } from '../content/course.ts';
 import { ACTS, STAGED_ACTS, storyOf } from '../content/story/acts.ts';
@@ -33,6 +35,12 @@ export const actScenes = (act: (typeof ALL_ACTS)[number]): StoryScene[] => [...a
 
 /** Szenen aller Akte, dazu das Training und die akt-neutralen Belohnungs-Szenen */
 export const ALL_SCENES: readonly StoryScene[] = [...ALL_ACTS.flatMap(actScenes), ...TRAINING.scenes, ...TRAINING.caseScenes, ...REWARD_SCENES];
+/** Die Kennungen aller eingebauten Tastaturen: Längen, Regel 13 und Tasten der Briefings laufen für jede */
+export const KEYBOARD_IDS: readonly KeyboardId[] = [...new Set(ALL_KEYBOARD_LAYOUTS.map((k) => k.id))]; // je Kennung einmal: mehrere Belegungen tragen dieselbe
+
+/** Die Szenen in der Fassung einer Tastatur (Text und Tasten der Zeilen, Reaktionen eingeschlossen) */
+export const scenesFor = (keyboard: KeyboardId): StoryScene[] => ALL_SCENES.map((s) => ({ ...s, lines: linesForKeyboard(s.lines, keyboard) }));
+
 export const ALL_CASES = [...ALL_ACTS.flatMap((a) => a.cases), ...TRAINING.cases];
 export const OBJECTS = ALL_ACTS.flatMap((a) => a.objects);
 export const LESSON_STORY: Record<string, LessonStory> = Object.assign({}, ...ALL_ACTS.map((a) => a.book.lessons));
